@@ -17,6 +17,7 @@ The sim stays in **en-US**. The instructor speaks **Brazilian Portuguese** over 
 | `resources/SBBI/` | Flight plans (`.fms`) and situations (`.sit`) for SBBI |
 | `resources/branding/` | Aeroclube do Paraná logo used by the checklists |
 | `plugins/` | Plugins and scenery installed on this machine, plus base setup |
+| `hardware/` | Controller configs and setup (Logitech/Saitek Pro Flight Yoke) |
 | `CLAUDE.md` | Project rules |
 
 ## Quick start
