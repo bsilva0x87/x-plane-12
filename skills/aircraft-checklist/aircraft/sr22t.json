@@ -1,0 +1,409 @@
+{
+  "id": "sr22t",
+  "lang": "pt-BR",
+  "organization": "AEROCLUBE DO PARANÁ",
+  "logo": "logo-aeroclube-pr.png",
+  "logo_has_name": true,
+  "title": "CIRRUS SR22T",
+  "short": "SR22T",
+  "subtitle": "NORMAL & EMERGENCY CHECKLIST — COLD & DARK",
+  "sim": "X-PLANE 12 · LAMINAR RESEARCH CIRRUS SR22",
+  "variant": "SR22T TURBO · PERSPECTIVE (G1000) · CAPS",
+  "revision": "REV 1 · 2026-12-05",
+  "output_name": "SR22T - Checklist Normal e Emergencia (Cold & Dark).pdf",
+  "disclaimer": "USO EXCLUSIVO EM SIMULAÇÃO. Baseado no POH/AFM Cirrus SR22T (Seções 3 e 4) e adaptado ao SR22T do X-Plane 12. Valores variam por geração (G5/G6/G7): as velocidades seguem o modelo de voo do X-Plane, com as diferenças do POH indicadas. Não substitui o POH/AFM real. Itens sem efeito no sim são mantidos para formar o hábito (leia em voz alta: desafio → resposta).",
+  "sources": [
+    "Cirrus SR22T Pilot's Operating Handbook / AFM — Sec. 3 (Emergency) e 4 (Normal)",
+    "X-Plane Cirrus SR22 Pilot Operating Manual (Laminar Research, incluso na pasta da aeronave)",
+    "NTSB AIR-22-04 (uso da bomba de combustível BOOST no SR22T); materiais de treinamento Cirrus"
+  ],
+  "blocks": [
+    {
+      "num": "00", "title": "Sim Setup", "phase": "X-PLANE 12",
+      "items": [
+        {"c": "Flight Configuration — Aircraft", "r": "CIRRUS SR22"},
+        {"c": "Start with engines running", "r": "UNCHECKED"},
+        {"c": "Location", "r": "RAMP / PARKING"},
+        {"c": "Weather / Time", "r": "SET"},
+        {"c": "Fuel & Payload (≤3600 lb)", "r": "SET · WITHIN LIMITS"},
+        {"c": "Pitch trim up/down binding", "r": "CHECK"},
+        {"xp": "O SR22 não tem roda de compensador: o trim é elétrico. Use A1/A2 do yoke (pitch trim) e confira o indicador no side stick."}
+      ]
+    },
+    {
+      "num": "01", "title": "Preflight — Cabin", "phase": "COLD & DARK",
+      "items": [
+        {"c": "Required Documents / POH", "r": "ON BOARD"},
+        {"c": "Weight & Balance", "r": "CHECKED"},
+        {"c": "CAPS Handle Safety Pin", "r": "REMOVE"},
+        {"c": "Parking Brake", "r": "SET", "hw": "Puxe o manete além do batente (detent) → parking brake."},
+        {"c": "Ignition Switch", "r": "OFF"},
+        {"c": "Avionics Master", "r": "OFF"},
+        {"c": "BAT 1 & BAT 2", "r": "ON", "hw": "T1 = BAT 1 ON. BAT 2: clique no painel."},
+        {"c": "Fuel Quantity (L / R)", "r": "CHECK"},
+        {"c": "Annunciators (CAS)", "r": "CHECK"},
+        {"c": "Flaps", "r": "100% · CHECK"},
+        {"c": "Exterior Lights", "r": "CHECK"},
+        {"c": "Pitot Heat", "r": "ON 30 SEC · OFF"},
+        {"c": "BAT 1 & BAT 2", "r": "OFF"},
+        {"c": "Alternate Air", "r": "OFF (PUSH IN)"},
+        {"xp": "O SR22 não tem beacon: o strobe é ligado antes da partida para avisar quem está na rampa."}
+      ]
+    },
+    {
+      "num": "02", "title": "Exterior Inspection", "phase": "WALKAROUND",
+      "items": [
+        {"c": "Ailerons (full deflection)", "r": "FREE & CORRECT"},
+        {"c": "Elevator (full deflection)", "r": "FREE & CORRECT"},
+        {"c": "Rudder (full deflection)", "r": "FREE & CORRECT"},
+        {"c": "Flaps", "r": "EXTENDED · SECURE"},
+        {"c": "Fuel Quantity (visual) / Sumps", "r": "CHECK · DRAIN"},
+        {"c": "Engine Oil (6–8 qt)", "r": "CHECK"},
+        {"c": "TKS Fluid (if equipped)", "r": "CHECK"},
+        {"c": "Pitot Cover / Tie-downs / Chocks", "r": "REMOVED"},
+        {"c": "CAPS Cover / Strap Area", "r": "INTACT"},
+        {"xp": "Use a vista externa e mova o yoke em cada eixo. Combustível e peso no menu Fuel & Payload."}
+      ]
+    },
+    {
+      "num": "03", "title": "Before Starting Engine", "phase": "GROUND",
+      "items": [
+        {"c": "Preflight Inspection", "r": "COMPLETE"},
+        {"c": "Passenger Briefing (incl. CAPS)", "r": "COMPLETE"},
+        {"c": "Seats / Belts / Harness", "r": "ADJUST & SECURE"},
+        {"c": "Cabin Doors", "r": "CLOSED & LATCHED"},
+        {"c": "Brakes", "r": "TEST & SET"},
+        {"c": "Circuit Breakers", "r": "IN"},
+        {"c": "Avionics Master", "r": "OFF"},
+        {"c": "Electrical Equipment", "r": "OFF"},
+        {"c": "Alternate Air", "r": "OFF (PUSH IN)"},
+        {"c": "Power Lever", "r": "IDLE"},
+        {"c": "Mixture", "r": "CUTOFF"},
+        {"c": "Fuel Selector", "r": "FULLEST TANK"},
+        {"xp": "Seletor do sim só tem LEFT / RIGHT / OFF (sem BOTH). Clique na maçaneta interna para fechar a porta."}
+      ]
+    },
+    {
+      "num": "04", "title": "Engine Start", "phase": "COLD",
+      "items": [
+        {"c": "BAT 1 & BAT 2", "r": "ON", "hw": "T1 = BAT 1 ON."},
+        {"c": "Strobe Lights", "r": "ON"},
+        {"c": "Mixture", "r": "FULL RICH"},
+        {"c": "Power Lever", "r": "OPEN 1/4 INCH"},
+        {"c": "Fuel Pump", "r": "BOOST", "xp": "Bomba de combustível (PRIME/BOOST) não está modelada no X-Plane: leia e siga."},
+        {"c": "Propeller Area", "r": "CLEAR"},
+        {"c": "Ignition Switch", "r": "START"},
+        {"c": "Power Lever", "r": "1000 RPM"},
+        {"c": "Oil Pressure (30 SEC MAX)", "r": "CHECK GREEN"},
+        {"c": "ALT 1 & ALT 2", "r": "ON", "hw": "T3 = ALT 1 ON. ALT 2: clique no painel."},
+        {"c": "Avionics Master", "r": "ON"},
+        {"c": "Volts / Amps / Engine Parameters", "r": "CHECK"},
+        {"c": "Fuel Pump", "r": "AS REQUIRED"},
+        {"note": "Partida em frio (abaixo de ~20 °F): PRIME conforme o POH antes de dar partida. Motor quente: sem prime."},
+        {"warn": "Sem pressão de óleo em 30 s → mixture cutoff, corte o motor."}
+      ]
+    },
+    {
+      "num": "05", "title": "Before Taxi", "phase": "GROUND",
+      "items": [
+        {"c": "PFD / MFD / Backup Instruments", "r": "CHECK"},
+        {"c": "ATIS / Clearance", "r": "OBTAINED"},
+        {"c": "Altimeter (PFD & standby)", "r": "SET (QNH)"},
+        {"c": "Flight Plan (FMS)", "r": "LOADED"},
+        {"c": "Elevator Trim", "r": "TAKEOFF"},
+        {"c": "Flight Controls (pitch/roll/yaw)", "r": "FREE & CORRECT"},
+        {"c": "NAV Lights", "r": "ON"},
+        {"c": "Landing Light (taxi)", "r": "ON"},
+        {"c": "Transponder", "r": "ON (GND)"},
+        {"c": "Parking Brake", "r": "RELEASE"},
+        {"c": "Brakes", "r": "CHECK"},
+        {"xp": "Não há farol de táxi separado: a luz de pouso serve para os dois. Use a pista de táxi com freio diferencial (sem nose steering)."}
+      ]
+    },
+    {
+      "num": "06", "title": "Before Takeoff — Run-up", "phase": "HOLDING POINT", "page_break": true,
+      "items": [
+        {"c": "Parking Brake", "r": "SET"},
+        {"c": "Doors", "r": "LATCHED"},
+        {"c": "CAPS Pin", "r": "CONFIRM REMOVED"},
+        {"c": "Fuel Quantity", "r": "CONFIRM"},
+        {"c": "Fuel Selector", "r": "FULLEST TANK"},
+        {"c": "Mixture", "r": "FULL RICH"},
+        {"c": "Flaps", "r": "50% · CHECK"},
+        {"c": "Elevator Trim", "r": "TAKEOFF"},
+        {"c": "Power Lever", "r": "2000 RPM"},
+        {"c": "Alternate Air", "r": "CHECK · OFF"},
+        {"c": "Ignition L / R / BOTH", "r": "150 DROP · 75 DIFF"},
+        {"c": "Engine Parameters / Volts", "r": "CHECK"},
+        {"c": "Power Lever", "r": "IDLE · THEN 1000 RPM"},
+        {"c": "Flight Instruments / HSI / Standby", "r": "CHECK & SET"},
+        {"c": "Autopilot", "r": "OFF · PRESELECT"},
+        {"c": "Departure Briefing (incl. CAPS alt.)", "r": "COMPLETE"},
+        {"c": "Fuel Pump", "r": "BOOST"},
+        {"c": "Strobe / Landing Lights", "r": "ON", "hw": "B1 = LANDING LIGHTS ON."},
+        {"c": "Transponder", "r": "ALT"},
+        {"c": "Parking Brake", "r": "RELEASE"},
+        {"xp": "RPM do run-up varia: SR22T 2000 RPM, SR22 aspirado 1700 RPM. A chave de partida do X-Plane gira por L / R / BOTH / START."}
+      ]
+    },
+    {
+      "num": "07", "title": "Takeoff", "phase": "RUNWAY",
+      "items": [
+        {"sub": "Normal"},
+        {"c": "Flaps", "r": "50%"},
+        {"c": "Fuel Pump", "r": "BOOST"},
+        {"c": "Mixture", "r": "FULL RICH"},
+        {"c": "Power Lever", "r": "FULL FORWARD"},
+        {"c": "Engine Parameters (2700 RPM)", "r": "CHECK"},
+        {"c": "Rudder", "r": "AS REQUIRED"},
+        {"c": "Elevator Control (73 KIAS)", "r": "ROTATE"},
+        {"c": "Climb (positive rate)", "r": "101 KIAS (VY)"},
+        {"c": "Flaps (>85 KIAS, obstacles clear)", "r": "UP"},
+        {"sub": "Short field"},
+        {"c": "Flaps", "r": "50%"},
+        {"c": "Brakes", "r": "HOLD"},
+        {"c": "Power Lever", "r": "FULL FORWARD"},
+        {"c": "Brakes", "r": "RELEASE"},
+        {"c": "Elevator Control (73 KIAS)", "r": "ROTATE"},
+        {"c": "Climb (obstacles)", "r": "88 KIAS (VX)"},
+        {"warn": "Bomba em BOOST — nunca HIGH BOOST/PRIME na decolagem (NTSB)."}
+      ]
+    },
+    {
+      "num": "08", "title": "Climb", "phase": "AIRBORNE",
+      "items": [
+        {"c": "Flaps", "r": "CONFIRM UP"},
+        {"c": "Airspeed (cruise climb)", "r": "110–120 KIAS"},
+        {"c": "Power Lever", "r": "FULL FORWARD"},
+        {"c": "Mixture", "r": "FULL RICH"},
+        {"c": "Engine Temps (CHT / TIT)", "r": "MONITOR"},
+        {"c": "Autopilot", "r": "AS REQUIRED"},
+        {"c": "Landing Light (above 1000 AGL)", "r": "OFF", "hw": "B2 = LANDING LIGHTS OFF."}
+      ]
+    },
+    {
+      "num": "09", "title": "Cruise", "phase": "AIRBORNE",
+      "items": [
+        {"c": "Power Lever", "r": "SET"},
+        {"c": "Mixture", "r": "LEAN AS REQUIRED"},
+        {"c": "Fuel Pump", "r": "AS REQUIRED"},
+        {"c": "Fuel Tanks", "r": "SWITCH HOURLY"},
+        {"c": "Fuel Imbalance", "r": "MONITOR"},
+        {"c": "Altimeter", "r": "SET"},
+        {"xp": "Sem BOTH: troque o tanque periodicamente para manter o equilíbrio lateral."}
+      ]
+    },
+    {
+      "num": "10", "title": "Descent", "phase": "AIRBORNE",
+      "items": [
+        {"c": "ATIS / Arrival Briefing", "r": "COMPLETE"},
+        {"c": "Altimeter", "r": "SET"},
+        {"c": "Fuel Selector", "r": "FULLEST TANK"},
+        {"c": "Power Lever", "r": "AS REQUIRED"},
+        {"c": "Mixture", "r": "AS REQUIRED"},
+        {"c": "Cabin Heat / Defrost", "r": "AS REQUIRED"}
+      ]
+    },
+    {
+      "num": "11", "title": "Before Landing", "phase": "APPROACH",
+      "items": [
+        {"c": "Seats / Belts / Harness", "r": "SECURE"},
+        {"c": "Fuel Pump", "r": "BOOST"},
+        {"c": "Mixture", "r": "FULL RICH"},
+        {"c": "Flaps (≤150 KIAS)", "r": "50%"},
+        {"c": "Landing Light", "r": "ON"},
+        {"c": "Autopilot", "r": "AS REQUIRED"}
+      ]
+    },
+    {
+      "num": "12", "title": "Landing", "phase": "FINAL", "page_break": true,
+      "items": [
+        {"sub": "Normal"},
+        {"c": "Flaps (≤110 KIAS)", "r": "100%"},
+        {"c": "Airspeed (final)", "r": "80–85 KIAS"},
+        {"c": "Power Lever", "r": "AS REQUIRED"},
+        {"c": "Autopilot", "r": "OFF"},
+        {"c": "Touchdown", "r": "MAIN WHEELS FIRST"},
+        {"c": "Braking", "r": "AS REQUIRED", "hw": "Botão D (vermelho, direita) = freio de roda enquanto pressionado."},
+        {"sub": "Short field"},
+        {"c": "Flaps", "r": "100%"},
+        {"c": "Airspeed (final)", "r": "78 KIAS"},
+        {"c": "Power (obstacle cleared)", "r": "IDLE"},
+        {"c": "Brakes", "r": "MAXIMUM"},
+        {"sub": "Balked landing (go-around)"},
+        {"c": "Power Lever", "r": "FULL FORWARD", "memory": true},
+        {"c": "Flaps", "r": "50%", "memory": true},
+        {"c": "Airspeed", "r": "80 KIAS", "memory": true},
+        {"c": "Flaps (>85 KIAS, positive climb)", "r": "UP"}
+      ]
+    },
+    {
+      "num": "13", "title": "After Landing", "phase": "RUNWAY CLEAR",
+      "items": [
+        {"c": "Flaps", "r": "UP"},
+        {"c": "Fuel Pump", "r": "OFF"},
+        {"c": "Strobe Lights", "r": "OFF"},
+        {"c": "Landing Light (taxi)", "r": "AS REQUIRED"},
+        {"c": "Transponder", "r": "GND / STBY"},
+        {"c": "Elevator Trim", "r": "TAKEOFF"}
+      ]
+    },
+    {
+      "num": "14", "title": "Shutdown & Securing", "phase": "PARKING",
+      "items": [
+        {"c": "Parking Brake", "r": "SET", "hw": "Puxe o manete além do batente de idle."},
+        {"c": "Power Lever", "r": "IDLE"},
+        {"c": "Fuel Pump", "r": "OFF"},
+        {"c": "Avionics Master", "r": "OFF"},
+        {"c": "Exterior Lights (except strobe)", "r": "OFF"},
+        {"c": "Mixture", "r": "CUTOFF"},
+        {"c": "Ignition Switch (after stop)", "r": "OFF"},
+        {"c": "Strobe Lights", "r": "OFF"},
+        {"c": "ALT 1 & ALT 2", "r": "OFF", "hw": "T4 = ALT 1 OFF."},
+        {"c": "BAT 1 & BAT 2", "r": "OFF", "hw": "T2 = BAT 1 OFF."},
+        {"c": "Fuel Selector", "r": "OFF"},
+        {"c": "CAPS Handle Safety Pin", "r": "INSERT"},
+        {"c": "Hobbs / Tach / Logbook", "r": "RECORD"},
+        {"xp": "TIT alto após voo: deixe 1000 RPM por alguns minutos antes do corte (resfriamento do turbo)."}
+      ],
+      "end": "END OF NORMAL PROCEDURES"
+    },
+    {
+      "num": "E1", "title": "CAPS Deployment", "phase": "EMERGENCY", "kind": "emergency", "page_break": true,
+      "items": [
+        {"c": "Airspeed", "r": "≤140 KIAS"},
+        {"c": "Mixture (if time permits)", "r": "CUTOFF"},
+        {"c": "Activation Handle Cover", "r": "REMOVE", "memory": true},
+        {"c": "Activation Handle (both hands)", "r": "PULL STRAIGHT DOWN", "memory": true},
+        {"sub": "After deployment"},
+        {"c": "Mixture", "r": "CUTOFF"},
+        {"c": "Fuel Selector", "r": "OFF"},
+        {"c": "Fuel Pump", "r": "OFF"},
+        {"c": "ELT", "r": "ON"},
+        {"c": "BAT 1 & 2 / ALT 1 & 2", "r": "OFF"},
+        {"c": "Ignition Switch", "r": "OFF"},
+        {"c": "Seat Belts / Harness", "r": "TIGHT"},
+        {"c": "Loose Items", "r": "SECURED"},
+        {"c": "Body Position", "r": "EMERGENCY LANDING"},
+        {"xp": "No X-Plane: power lever em IDLE e clique na alça CAPS no teto. Vpd: 140 KIAS (G5+); POHs antigos: 133 KIAS."}
+      ]
+    },
+    {
+      "num": "E2", "title": "Engine Failure — Takeoff (Low Alt.)", "phase": "EMERGENCY", "kind": "emergency",
+      "items": [
+        {"c": "Airspeed", "r": "80 KIAS", "memory": true},
+        {"c": "Mixture", "r": "CUTOFF"},
+        {"c": "Fuel Selector", "r": "OFF"},
+        {"c": "Fuel Pump", "r": "OFF"},
+        {"c": "Ignition Switch", "r": "OFF"},
+        {"c": "Flaps", "r": "AS REQUIRED"},
+        {"c": "BAT 1 & 2 / ALT 1 & 2", "r": "OFF"},
+        {"warn": "Pouse em frente. CAPS só acima da altura mínima do briefing."}
+      ]
+    },
+    {
+      "num": "E3", "title": "Engine Failure — In Flight", "phase": "EMERGENCY", "kind": "emergency",
+      "items": [
+        {"c": "Airspeed (best glide)", "r": "88 KIAS", "memory": true},
+        {"c": "Fuel Selector", "r": "SWITCH TANKS"},
+        {"c": "Fuel Pump", "r": "BOOST"},
+        {"c": "Mixture", "r": "FULL RICH"},
+        {"c": "Alternate Air", "r": "ON (PULL)"},
+        {"c": "Ignition Switch", "r": "CHECK BOTH"},
+        {"c": "Power Lever", "r": "SLOWLY TO FULL"},
+        {"note": "Sem partida: pouso forçado (E4) ou CAPS (E1), conforme altura e terreno. POH G6: best glide 92 KIAS @ 3600 lb."}
+      ]
+    },
+    {
+      "num": "E4", "title": "Forced Landing — No Power", "phase": "EMERGENCY", "kind": "emergency",
+      "items": [
+        {"c": "Airspeed (best glide)", "r": "88 KIAS"},
+        {"c": "Radio / Transponder", "r": "MAYDAY · 7700"},
+        {"c": "Mixture", "r": "CUTOFF"},
+        {"c": "Fuel Selector", "r": "OFF"},
+        {"c": "Fuel Pump", "r": "OFF"},
+        {"c": "Ignition Switch", "r": "OFF"},
+        {"c": "Flaps (landing assured)", "r": "100%"},
+        {"c": "BAT 1 & 2 / ALT 1 & 2", "r": "OFF"},
+        {"c": "Seat Belts / Harness", "r": "TIGHT"},
+        {"c": "Touchdown", "r": "MINIMUM SPEED"}
+      ]
+    },
+    {
+      "num": "E5", "title": "Engine Fire — During Start", "phase": "EMERGENCY", "kind": "emergency",
+      "items": [
+        {"c": "Mixture", "r": "CUTOFF", "memory": true},
+        {"c": "Fuel Pump", "r": "OFF", "memory": true},
+        {"c": "Fuel Selector", "r": "OFF"},
+        {"c": "Power Lever", "r": "FULL FORWARD"},
+        {"c": "Ignition Switch", "r": "START (CONTINUE)"},
+        {"c": "If flames persist — BAT / ALT", "r": "OFF"},
+        {"c": "Airplane", "r": "EVACUATE"}
+      ]
+    },
+    {
+      "num": "E6", "title": "Engine Fire — In Flight", "phase": "EMERGENCY", "kind": "emergency",
+      "items": [
+        {"c": "Mixture", "r": "CUTOFF", "memory": true},
+        {"c": "Fuel Pump", "r": "OFF", "memory": true},
+        {"c": "Fuel Selector", "r": "OFF"},
+        {"c": "Airflow Selector (heat)", "r": "OFF"},
+        {"c": "Power Lever", "r": "IDLE"},
+        {"c": "Ignition Switch", "r": "OFF"},
+        {"c": "Cabin Vents", "r": "OPEN"},
+        {"c": "Landing", "r": "FORCED (E4) / CAPS (E1)"}
+      ]
+    },
+    {
+      "num": "E7", "title": "Electrical Fire / Smoke", "phase": "EMERGENCY", "kind": "emergency",
+      "items": [
+        {"c": "BAT 1 & 2 / ALT 1 & 2", "r": "OFF", "memory": true},
+        {"c": "Vents", "r": "OPEN"},
+        {"c": "Avionics Master", "r": "OFF"},
+        {"c": "All Other Switches", "r": "OFF"},
+        {"c": "Fire Extinguisher", "r": "ACTIVATE"},
+        {"c": "Flight", "r": "LAND AS SOON AS POSSIBLE"},
+        {"note": "Instrumentos standby ficam na barra de BAT 1; religue só o essencial, um a um."}
+      ]
+    },
+    {
+      "num": "E8", "title": "Alternator Failure (ALT 1 / ALT 2)", "phase": "ABNORMAL", "kind": "emergency",
+      "items": [
+        {"c": "Failed ALT Breaker", "r": "CHECK · RESET ONCE"},
+        {"c": "Failed ALT Switch", "r": "OFF · ON"},
+        {"c": "If no recovery — ALT", "r": "OFF"},
+        {"c": "Electrical Load", "r": "REDUCE"},
+        {"c": "Flight", "r": "LAND AS SOON AS PRACTICAL"},
+        {"xp": "Treino de pane: Failures → Electrical → Alternator 1/2."}
+      ]
+    },
+    {
+      "type": "table", "num": "V", "title": "Speeds & Limits (KIAS)", "page_break": true,
+      "header": ["SPEED", "KIAS", "DESCRIPTION"],
+      "rows": [
+        ["VR", "73", "Rotation (flaps 50%)"],
+        ["VX", "88", "Best angle of climb"],
+        ["VY", "101", "Best rate of climb (sim)"],
+        ["CLIMB", "110–120", "Cruise climb"],
+        ["VG", "88", "Best glide (sim)"],
+        ["VA", "133", "Maneuvering (sim)"],
+        ["VFE", "150", "Max flaps 50%"],
+        ["VFE", "110", "Max flaps 100%"],
+        ["VNO", "178", "Max structural cruising"],
+        ["VNE", "204", "Never exceed"],
+        ["VS", "70", "Stall, clean"],
+        ["VSO", "60", "Stall, flaps 100%"],
+        ["APP", "80–85", "Final, flaps 100%"],
+        ["SHORT", "78", "Short-field final"],
+        ["GO-AR", "80", "Balked landing, flaps 50%"],
+        ["VPD", "140", "Max CAPS deployment (G5+)"],
+        ["XWIND", "21 kt", "Max demonstrated crosswind"]
+      ],
+      "notes": [
+        "Valores do modelo X-Plane. POH G6 3600 lb: Vy 108 · Vg 92 · Va 140 · Vno 176 · Vne 205 · Vpd 140.",
+        "Ignição: queda máx 150 RPM, diferença máx 75 RPM. MTOW 3600 lb.",
+        "Combustível: 92 gal total · ~18 GPH em cruzeiro (sim). Seletor LEFT/RIGHT/OFF."
+      ]
+    }
+  ]
+}

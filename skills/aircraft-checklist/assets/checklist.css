@@ -1,0 +1,73 @@
+/* Aircraft checklist — black & white, monospace, A5 portrait (reads well on the AviTab tablet). */
+@page {
+  size: A5 portrait;
+  margin: 11mm 9mm 13mm 9mm;
+  @bottom-left { content: "__FOOTER_LEFT__"; font: italic 500 6.2pt 'CL Mono', Menlo, 'Courier New', monospace; color: #444; }
+  @bottom-right { content: "PÁG " counter(page) "/" counter(pages); font: italic 800 6.6pt 'CL Mono', Menlo, 'Courier New', monospace; color: #000; }
+}
+@page :first { @bottom-left { content: none; } @bottom-right { content: none; } }
+
+:root { --ink: #000; --mid: #4a4a4a; --soft: #8a8a8a; --hair: #bdbdbd; --tint: #ececec; --paper: #fff; }
+* { box-sizing: border-box; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+html, body { margin: 0; background: var(--paper); color: var(--ink); }
+body { font-family: 'CL Mono', 'SF Mono', Menlo, 'Courier New', monospace; font-size: 7.9pt; line-height: 1.32; font-weight: 400; }
+
+/* ---------- cover ---------- */
+.cover { display: flex; flex-direction: column; align-items: center; text-align: center; break-after: page; padding-top: 4mm; }
+.cover .logo { width: 52mm; height: auto; }
+.cover .org { margin-top: 3mm; font-weight: 800; font-style: italic; font-size: 12pt; letter-spacing: .06em; text-transform: uppercase; }
+.cover .rule { width: 100%; height: 0; border-top: 2.4pt solid var(--ink); border-bottom: .6pt solid var(--ink); padding-top: 1.2pt; margin: 4mm 0 5mm; }
+.cover h1 { margin: 0; font-size: 16pt; font-weight: 800; letter-spacing: .02em; line-height: 1.1; }
+.cover .subtitle { margin-top: 2mm; font-size: 9.5pt; font-weight: 700; font-style: italic; }
+.cover .meta { margin-top: 5mm; width: 100%; border-top: 1.2pt solid var(--ink); border-bottom: 1.2pt solid var(--ink); text-align: left; }
+.cover .meta div { padding: 1.3mm 0; border-bottom: .5pt solid var(--hair); }
+.cover .meta div:last-child { border-bottom: 0; }
+.cover .meta b { display: inline-block; width: 22mm; font-weight: 800; font-style: italic; }
+.cover .toc { list-style: none; padding: 0; margin: 5mm 0 0; width: 100%; text-align: left; columns: 2; column-gap: 5mm; font-size: 7.2pt; }
+.cover .toc li { padding: .55mm 0 .55mm 7mm; text-indent: -7mm; border-bottom: .4pt dotted var(--soft); break-inside: avoid; }
+.cover .toc .num { display: inline-block; width: 7mm; text-indent: 0; font-weight: 800; }
+.cover .disclaimer { margin-top: 6mm; padding: 2mm 0; border-top: 1.2pt solid var(--ink); border-bottom: .5pt solid var(--ink); font-style: italic; font-size: 6.8pt; text-align: left; width: 100%; }
+.cover .sources { margin-top: 2mm; font-size: 5.9pt; color: var(--mid); text-align: left; width: 100%; }
+.cover .sources b { color: var(--ink); font-style: italic; }
+
+/* ---------- sections ---------- */
+.sec { break-inside: avoid; margin: 0 0 3.2mm; }
+.sec.brk { break-before: page; }
+.sec h2 { display: flex; align-items: center; margin: 0 0 1.2mm; padding: 1.1mm 2mm 1.1mm 0; background: var(--ink); color: var(--paper);
+  font-size: 8.6pt; font-weight: 800; font-style: italic; letter-spacing: .05em; text-transform: uppercase; }
+.sec h2 .num { display: inline-block; min-width: 9mm; margin-right: 2mm; padding: 0 1.5mm; background: var(--paper); color: var(--ink); text-align: center; font-style: normal; }
+.sec h2 .phase { margin-left: auto; font-size: 6.2pt; font-weight: 500; letter-spacing: .1em; color: #cfcfcf; }
+
+.item { display: flex; align-items: baseline; padding: .55mm 0; border-bottom: .35pt solid var(--tint); }
+.item .n { flex: 0 0 5.2mm; padding-right: 1.4mm; text-align: right; color: var(--soft); font-weight: 500; font-size: 6.6pt; font-variant-numeric: tabular-nums; }
+.item .c { flex: 0 1 auto; font-weight: 500; }
+.item .dots { flex: 1 1 4mm; margin: 0 1.2mm; border-bottom: .9pt dotted var(--mid); transform: translateY(-.6mm); min-width: 3mm; }
+.item .r { flex: 0 1 auto; max-width: 58%; text-align: right; font-weight: 800; text-transform: uppercase; }
+/* memory item: inverted number chip + heavy italic, no fill, no side stripe */
+.item.mem .n { flex-basis: 4mm; margin-right: 1.2mm; padding: .15mm 0; background: var(--ink); color: var(--paper);
+  font-weight: 800; text-align: center; }
+.item.mem .c { font-weight: 800; font-style: italic; }
+
+.sub { margin: 1.4mm 0 .5mm; font-weight: 800; font-style: italic; font-size: 7.2pt; letter-spacing: .04em; text-transform: uppercase; border-bottom: .8pt solid var(--ink); }
+.note { margin: .5mm 0 .9mm; font-style: italic; font-size: 6.6pt; color: var(--mid); line-height: 1.28; }
+.note.indent { margin-left: 5.2mm; }
+.note .tag { display: inline-block; padding: 0 .8mm; border: .6pt solid var(--mid); font-style: normal; font-weight: 800; font-size: 5.6pt; letter-spacing: .06em; color: var(--ink); }
+.note.xp .tag { background: var(--ink); color: var(--paper); border-color: var(--ink); }
+.note.hw .tag { background: var(--tint); }
+.warn { margin: 1mm 0; padding: 1mm 1.5mm; border: 1pt solid var(--ink); font-weight: 800; font-style: italic; font-size: 7pt; text-transform: uppercase; }
+.end { margin-top: 1mm; text-align: center; font-size: 6.4pt; font-weight: 800; font-style: italic; letter-spacing: .12em; color: var(--mid); }
+
+/* emergency: hatched band, double frame */
+.sec.emergency { border: 1.6pt double var(--ink); padding: 0 1.5mm 1mm; }
+.sec.emergency h2 { margin: 0 -1.5mm 1.2mm; color: var(--ink);
+  background: repeating-linear-gradient(135deg, #fff 0 1.6mm, #d4d4d4 1.6mm 3.2mm); border-bottom: 1.2pt solid var(--ink); }
+.sec.emergency h2 .num { background: var(--ink); color: var(--paper); }
+.sec.emergency h2 .phase { color: var(--ink); }
+
+/* tables (speeds / limits) */
+.sec.table table { width: 100%; border-collapse: collapse; font-size: 7.4pt; }
+.sec.table th { text-align: left; font-weight: 800; font-style: italic; border-bottom: 1pt solid var(--ink); padding: .6mm 1mm; }
+.sec.table td { padding: .55mm 1mm; border-bottom: .35pt solid var(--hair); }
+.sec.table td:first-child { font-weight: 800; }
+.sec.table td:nth-child(2) { font-weight: 800; text-align: right; white-space: nowrap; }
+.sec.table tr:nth-child(even) td { background: #f6f6f6; }

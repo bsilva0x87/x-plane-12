@@ -1,0 +1,450 @@
+{
+  "id": "c750",
+  "lang": "pt-BR",
+  "organization": "AEROCLUBE DO PARANÁ",
+  "logo": "logo-aeroclube-pr.png",
+  "logo_has_name": true,
+  "title": "CESSNA CITATION X",
+  "short": "C750",
+  "subtitle": "NORMAL & EMERGENCY CHECKLIST — COLD & DARK",
+  "sim": "X-PLANE 12 · LAMINAR RESEARCH CITATION X",
+  "variant": "MODEL 750 · AE3007C (FADEC) · FMZ FMS",
+  "revision": "REV 1 · 2026-12-06",
+  "output_name": "C750 - Checklist Normal e Emergencia (Cold & Dark).pdf",
+  "disclaimer": "USO EXCLUSIVO EM SIMULAÇÃO. Baseado no AFM/AOM do Citation X (Model 750) e adaptado ao Citation X do X-Plane 12. Valores incertos estão indicados nas notas. Não substitui o AFM/QRH real. Itens sem efeito no sim são mantidos para formar o hábito (desafio → resposta, em voz alta).",
+  "sources": [
+    "Cessna Citation X (750) AFM/AOM — Limitações, Normal, Emergência",
+    "X-Plane Citation X Pilot Operating Manual e FMS Manual (Laminar)",
+    "Guias de estudo de tripulação CE-750 (conferência cruzada)"
+  ],
+  "blocks": [
+    {
+      "num": "00", "title": "Sim Setup", "phase": "X-PLANE 12",
+      "items": [
+        {"c": "Flight Configuration — Aircraft", "r": "CITATION X"},
+        {"c": "Start with engines running", "r": "UNCHECKED"},
+        {"c": "Location", "r": "RAMP / PARKING"},
+        {"c": "Weather / Time", "r": "SET"},
+        {"c": "Fuel & Payload (W&B)", "r": "SET · WITHIN LIMITS"},
+        {"c": "Joystick axes (thrust / reversers / brakes)", "r": "CHECK"},
+        {"xp": "Use as tabelas de carga do manual do sim (Load Sheet). Em SBBI voe leve: combustível só para a etapa + reserva e sem passageiros (ver bloco 08)."}
+      ]
+    },
+    {
+      "num": "01", "title": "Power-Up — Cockpit", "phase": "COLD & DARK",
+      "items": [
+        {"c": "Documents / AFM / QRH", "r": "ON BOARD"},
+        {"c": "Parking Brake", "r": "SET"},
+        {"c": "Thrust Levers", "r": "CUTOFF"},
+        {"c": "Landing Gear Lever", "r": "DOWN"},
+        {"c": "Speedbrake Handle", "r": "RETRACTED"},
+        {"c": "Flap Lever", "r": "UP"},
+        {"c": "Circuit Breakers", "r": "IN"},
+        {"c": "BATT 1 & BATT 2", "r": "ON"},
+        {"c": "Battery Voltage", "r": "CHECK 24V MIN"},
+        {"c": "STBY PWR", "r": "ON · CHECK"},
+        {"c": "EMERG LT", "r": "ARM"},
+        {"c": "Ignition L / R", "r": "NORM"},
+        {"c": "FADEC L / R", "r": "NORM"},
+        {"c": "Fuel Boost L / R", "r": "NORM"},
+        {"c": "CTR WING XFER L / R", "r": "OFF"},
+        {"c": "Gear Lights", "r": "3 GREEN"},
+        {"c": "Fire Warning / Annunciators", "r": "TEST"},
+        {"c": "Fuel Quantity (min 500 lb/wing)", "r": "CHECK"},
+        {"c": "Oxygen (crew masks / PASS OXY)", "r": "CHECK · AUTO"},
+        {"xp": "Painel ELEC & ENGINE START fica no console central (Multi-Function Panel). STBY PWR alimenta os instrumentos standby; no sim é usado principalmente em pane elétrica."}
+      ]
+    },
+    {
+      "num": "02", "title": "Exterior Inspection", "phase": "WALKAROUND",
+      "items": [
+        {"c": "Hydraulic A AUX PUMP", "r": "ON"},
+        {"c": "Ailerons (full deflection)", "r": "FREE & CORRECT"},
+        {"c": "Elevator (full deflection)", "r": "FREE & CORRECT"},
+        {"c": "Rudder (full deflection)", "r": "FREE & CORRECT"},
+        {"c": "Hydraulic A AUX PUMP", "r": "OFF"},
+        {"c": "Pitot / Static / AOA Covers", "r": "REMOVED"},
+        {"c": "Engine Inlets / Exhaust", "r": "CLEAR"},
+        {"c": "Engine Oil (12 qt · 4 qt low max)", "r": "CHECK"},
+        {"c": "Tires / Brakes / Struts", "r": "CHECK"},
+        {"c": "Chocks / Tie-downs / GPU", "r": "REMOVED"},
+        {"xp": "No sim os comandos de voo são hidráulicos: sem a bomba A AUX as superfícies não se movem com os motores parados. Use a vista externa para ver cada superfície."}
+      ]
+    },
+    {
+      "num": "03", "title": "Before Start — APU", "phase": "GROUND",
+      "items": [
+        {"c": "Cabin Door", "r": "CLOSED & LOCKED"},
+        {"c": "Seats / Belts / Harness", "r": "ADJUST & SECURE"},
+        {"c": "Passenger Briefing", "r": "COMPLETE"},
+        {"c": "GND REC / ANTI COLL", "r": "GND REC (BEACON)"},
+        {"c": "APU MASTER", "r": "ON"},
+        {"c": "APU TEST", "r": "PRESS (≤6 SEC)"},
+        {"c": "APU START", "r": "LIFT · HOLD · RELEASE"},
+        {"c": "APU RPM / EGT", "r": "100% · CHECK"},
+        {"c": "APU GENERATOR", "r": "ON"},
+        {"c": "APU BLEED AIR (2 min after start)", "r": "ON"},
+        {"c": "AVIONICS POWER", "r": "ON"},
+        {"c": "EICAS POWER", "r": "ON"},
+        {"c": "EICAS / CAS Messages", "r": "CHECK"},
+        {"c": "ATIS / Clearance", "r": "OBTAINED"},
+        {"c": "FMS (POS INIT · FPLN · PERF INIT)", "r": "PROGRAMMED"},
+        {"c": "Altimeters (PFD & standby)", "r": "SET (QNH)"},
+        {"xp": "Manual do sim liga o BLEED logo após 100% RPM; o AFM pede ~2 min de aquecimento do APU antes do bleed. Pressão mínima de duto para partida: 25 PSI."},
+        {"note": "APU: máx. 31.000 ft para partida/operação. Gerador: 300 A no solo, 200 A em voo."}
+      ]
+    },
+    {
+      "num": "04", "title": "Engine Start (FADEC)", "phase": "APU BLEED",
+      "items": [
+        {"c": "Engine Area", "r": "CLEAR"},
+        {"c": "EICAS Mode", "r": "ENGINE / ELEC"},
+        {"c": "Thrust Lever (R)", "r": "IDLE"},
+        {"c": "ENGINE START R", "r": "PRESS"},
+        {"c": "N2 Rotation / Ignition / Fuel Flow", "r": "CHECK"},
+        {"c": "ITT (max 800 °C start)", "r": "MONITOR"},
+        {"c": "Oil Pressure", "r": "RISING"},
+        {"c": "N2 Idle (≈61%) · Start light", "r": "STABLE · OUT"},
+        {"c": "Thrust Lever (L)", "r": "IDLE"},
+        {"c": "ENGINE START L", "r": "PRESS"},
+        {"c": "ITT / Oil Pressure / N2", "r": "MONITOR"},
+        {"c": "LH GEN / RH GEN", "r": "ON"},
+        {"c": "Volts / Amps", "r": "CHECK"},
+        {"note": "Partida anormal (ITT subindo rápido, sem N2, sem pressão de óleo, hung start): Thrust Lever → CUTOFF (item de memória) e ENGINE START DISENGAGE. Arranque: 3 partidas seguidas, depois 25 min de resfriamento. Não engaje o starter acima de 25% N2."},
+        {"xp": "O FADEC agenda ignição e combustível sozinho. Ordem R → L conforme o manual do sim. Alguns AFM pedem o manete em CUTOFF até a ignição (~10–14% N2) — no sim deixe em IDLE antes do START, como manda o manual Laminar."}
+      ]
+    },
+    {
+      "num": "05", "title": "After Start", "phase": "GROUND",
+      "items": [
+        {"c": "APU BLEED AIR", "r": "OFF"},
+        {"c": "APU GENERATOR", "r": "OFF"},
+        {"c": "APU STOP", "r": "PRESS · HOLD · RELEASE"},
+        {"c": "APU MASTER (after spool-down)", "r": "OFF"},
+        {"c": "CTR WING XFER L / R", "r": "NORM"},
+        {"c": "Pressurization (ALT SEL)", "r": "NORM · SET"},
+        {"c": "PACs / Bleed Select", "r": "AS REQUIRED"},
+        {"c": "Hydraulic Pressure A / B", "r": "CHECK"},
+        {"c": "ANTISKID", "r": "ON"},
+        {"c": "Anti-ice (pitot/static)", "r": "ON"},
+        {"c": "NAV Lights", "r": "ON"},
+        {"c": "CAS Messages", "r": "CHECK"},
+        {"xp": "Desligar o APU é opcional se houver calor/frio na rampa (PACs). Lembre que o APU não opera acima de 31.000 ft."}
+      ]
+    },
+    {
+      "num": "06", "title": "Before Taxi / Taxi", "phase": "GROUND",
+      "items": [
+        {"c": "SEAT BELT LTS", "r": "ON"},
+        {"c": "Flaps", "r": "SET 5° (OR 15°)"},
+        {"c": "Stabilizer Trim", "r": "SET T/O"},
+        {"c": "Flight Controls (pitch/roll/yaw)", "r": "FREE & CORRECT"},
+        {"c": "Transponder", "r": "STBY"},
+        {"c": "Taxi Light", "r": "ON"},
+        {"c": "GND IDLE", "r": "NORM"},
+        {"c": "Parking Brake", "r": "RELEASE"},
+        {"c": "Brakes / Nosewheel Tiller", "r": "CHECK"},
+        {"c": "Flight Instruments (turning)", "r": "CHECK"},
+        {"xp": "Manual do sim: trim de estabilizador -6.0° para decolagem; no avião real o trim vai na faixa verde de T/O conforme o CG. Tiller pode ser atribuído a um eixo do joystick."}
+      ]
+    },
+    {
+      "num": "07", "title": "Before Takeoff", "phase": "HOLDING POINT",
+      "items": [
+        {"c": "FMS TAKEOFF data (V1 · VR · V2)", "r": "SET · BUGS"},
+        {"c": "Takeoff N1 (EICAS)", "r": "CHECK"},
+        {"c": "Flaps", "r": "CHECK 5° / 15°"},
+        {"c": "Stabilizer Trim", "r": "T/O (GREEN)"},
+        {"c": "Speedbrakes", "r": "RETRACTED"},
+        {"c": "Fuel (balance ≤400 lb)", "r": "CHECK"},
+        {"c": "Anti-ice", "r": "AS REQUIRED"},
+        {"c": "Autopilot / FD / Altitude Preselect", "r": "SET"},
+        {"c": "Altimeters", "r": "SET · CROSS-CHECK"},
+        {"c": "Departure Briefing (V1 · eng. fail)", "r": "COMPLETE"},
+        {"c": "CAS Messages", "r": "NONE"},
+        {"c": "Landing Lights L / R", "r": "ON"},
+        {"c": "ANTI COLL (strobes)", "r": "ON"},
+        {"c": "Taxi Light", "r": "OFF"},
+        {"c": "Transponder", "r": "TA/RA (ALT)"},
+        {"note": "V-speeds dependem de peso, flape, altitude e temperatura: leia na página TAKEOFF do FMS (PERF) ou no AFM e ajuste os bugs. O manual do sim cita VR 145 KIAS apenas como valor representativo."},
+        {"xp": "Se a página TAKEOFF do FMS do sim vier vazia, preencha PERF INIT (peso, combustível) antes — sem PERF os dados não aparecem."}
+      ]
+    },
+    {
+      "num": "08", "title": "Takeoff", "phase": "RUNWAY", "page_break": true,
+      "items": [
+        {"c": "Brakes", "r": "HOLD"},
+        {"c": "Thrust Levers", "r": "TO DETENT"},
+        {"c": "N1 / ITT (max 888 °C · 5 min)", "r": "CHECK"},
+        {"c": "Brakes", "r": "RELEASE"},
+        {"c": "Airspeed alive · 80 KT", "r": "CROSS-CHECK"},
+        {"c": "V1", "r": "GO"},
+        {"c": "VR", "r": "ROTATE"},
+        {"c": "V2 (pitch for V2 – V2+10)", "r": "FLY"},
+        {"c": "Positive Rate", "r": "GEAR UP"},
+        {"c": "Flaps (above V2+10 · 400 AGL+)", "r": "UP"},
+        {"c": "Yaw Damper / Autopilot", "r": "AS REQUIRED"},
+        {"warn": "SBBI (Bacacheri): pista ~1.400 m; a cabeceira 18 tem ~300 m deslocados. Voe LEVE (pouco combustível, sem pax) e confira as distâncias de decolagem e pouso no FMS/AFM antes de sair."},
+        {"xp": "O sim não tem detentes reais de TO/CLB: avance até o N1 alvo de decolagem mostrado no EICAS. Não há auto-throttle."}
+      ]
+    },
+    {
+      "num": "09", "title": "Climb", "phase": "AIRBORNE",
+      "items": [
+        {"c": "Thrust Levers", "r": "CLB (N1 SET)"},
+        {"c": "Below FL100", "r": "250 KIAS MAX"},
+        {"c": "Climb Schedule (PERF INIT)", "r": "FLC / VNAV"},
+        {"c": "Landing Lights (FL100)", "r": "OFF"},
+        {"c": "SEAT BELT LTS", "r": "AS REQUIRED"},
+        {"c": "Transition Altitude", "r": "ALTIMETERS STD"},
+        {"c": "Pressurization", "r": "CHECK"},
+        {"c": "Fuel / CTR WING XFER", "r": "MONITOR"},
+        {"note": "Brasil: 250 KIAS máximo abaixo do FL100 (Regras do Ar, ICA 100-12). VMO acima de 8.000 ft = 350 KIAS; troca para Mach na altitude de crossover (botão C/O)."}
+      ]
+    },
+    {
+      "num": "10", "title": "Cruise", "phase": "AIRBORNE", "page_break": true,
+      "items": [
+        {"c": "Thrust", "r": "SET (CRZ N1)"},
+        {"c": "Mach (max MMO 0.92)", "r": "CHECK"},
+        {"c": "Altimeters", "r": "STD · CROSS-CHECK"},
+        {"c": "Fuel Balance (≤400 lb)", "r": "MONITOR"},
+        {"c": "Cabin Altitude / Diff. Press.", "r": "CHECK"},
+        {"c": "Engine Instruments / CAS", "r": "MONITOR"},
+        {"note": "Turbulência: 300 KIAS / M 0.90. Teto 51.000 ft (cabine ~8.000 ft). Consumo em cruzeiro ~2.900 lb/h (manual do sim)."}
+      ]
+    },
+    {
+      "num": "11", "title": "Descent", "phase": "AIRBORNE",
+      "items": [
+        {"c": "ATIS / Arrival Briefing", "r": "COMPLETE"},
+        {"c": "FMS Arrival / Approach", "r": "LOADED"},
+        {"c": "VREF (FMS) / Minimums", "r": "SET"},
+        {"c": "Pressurization (landing elev.)", "r": "SET"},
+        {"c": "Anti-ice", "r": "AS REQUIRED"},
+        {"c": "Transition Level", "r": "ALTIMETERS QNH"},
+        {"c": "Below FL100", "r": "250 KIAS · LIGHTS ON"}
+      ]
+    },
+    {
+      "num": "12", "title": "Approach / Before Landing", "phase": "APPROACH",
+      "items": [
+        {"c": "SEAT BELT LTS", "r": "ON"},
+        {"c": "Flaps 5° (≤250 KIAS)", "r": "SET"},
+        {"c": "Flaps 15° (≤210 KIAS)", "r": "SET"},
+        {"c": "Landing Gear (≤210 KIAS)", "r": "DOWN · 3 GREEN"},
+        {"c": "Flaps FULL 35° (≤180 KIAS)", "r": "SET"},
+        {"c": "Speedbrakes (by 500 AGL)", "r": "RETRACTED"},
+        {"c": "Approach Speed", "r": "VREF + WIND"},
+        {"c": "Landing Lights", "r": "ON"},
+        {"c": "ANTISKID / Hydraulics", "r": "ON · CHECK"},
+        {"c": "Autopilot (by minimums)", "r": "OFF"},
+        {"note": "Speedbrakes: não usar abaixo de 500 ft AGL nem abaixo de VREF+15. Flapes e trem só abaixo do FL180."}
+      ]
+    },
+    {
+      "num": "13", "title": "Landing", "phase": "FINAL", "page_break": true,
+      "items": [
+        {"sub": "Normal"},
+        {"c": "Threshold Speed", "r": "VREF"},
+        {"c": "Thrust Levers (flare)", "r": "IDLE"},
+        {"c": "Touchdown", "r": "MAINS FIRST"},
+        {"c": "Nosewheel", "r": "LOWER"},
+        {"c": "Speedbrakes", "r": "EXTEND"},
+        {"c": "Thrust Reversers", "r": "AS REQUIRED"},
+        {"c": "Brakes", "r": "AS REQUIRED"},
+        {"c": "Reversers (60 KIAS)", "r": "IDLE REVERSE"},
+        {"warn": "SBBI 18: com ~300 m de cabeceira deslocada sobram ~1.100 m para pouso. Use FULL, VREF exato, toque no ponto e reverso — se não estabilizado a 500 ft, arremeta."},
+        {"sub": "Go-around"},
+        {"c": "Thrust Levers", "r": "TO DETENT", "memory": true},
+        {"c": "Pitch (GA mode)", "r": "ROTATE", "memory": true},
+        {"c": "Flaps", "r": "15°", "memory": true},
+        {"c": "Positive Rate", "r": "GEAR UP"},
+        {"c": "Airspeed", "r": "V2 – V2+10"},
+        {"c": "Flaps (above V2+10)", "r": "UP"},
+        {"c": "Missed Approach", "r": "FLY · ATC"}
+      ]
+    },
+    {
+      "num": "14", "title": "After Landing", "phase": "RUNWAY CLEAR", "page_break": true,
+      "items": [
+        {"c": "Thrust Reversers", "r": "STOWED"},
+        {"c": "Speedbrakes", "r": "RETRACTED"},
+        {"c": "Flaps", "r": "UP"},
+        {"c": "Stabilizer Trim", "r": "RESET T/O"},
+        {"c": "Landing Lights / Strobes", "r": "OFF"},
+        {"c": "Taxi Light", "r": "ON"},
+        {"c": "Transponder", "r": "STBY"},
+        {"c": "Anti-ice", "r": "OFF"},
+        {"c": "APU (if required)", "r": "START"}
+      ]
+    },
+    {
+      "num": "15", "title": "Shutdown & Securing", "phase": "PARKING",
+      "items": [
+        {"c": "Parking Brake", "r": "SET"},
+        {"c": "Thrust Levers (after ITT stable)", "r": "CUTOFF"},
+        {"c": "SEAT BELT LTS", "r": "OFF"},
+        {"c": "CTR WING XFER L / R", "r": "OFF"},
+        {"c": "LH GEN / RH GEN", "r": "OFF"},
+        {"c": "APU (if running)", "r": "STOP · MASTER OFF"},
+        {"c": "Exterior Lights / GND REC", "r": "OFF"},
+        {"c": "AVIONICS POWER", "r": "OFF"},
+        {"c": "EICAS POWER", "r": "OFF"},
+        {"c": "STBY PWR / EMERG LT", "r": "OFF"},
+        {"c": "BATT 1 & BATT 2", "r": "OFF"},
+        {"c": "Cabin Door", "r": "OPEN"},
+        {"c": "Chocks / Covers / Logbook", "r": "INSTALL · RECORD"},
+        {"note": "Deixe os motores em idle ~1 min antes do corte para estabilizar a ITT. Desligue o STBY PWR e o EMERG LT antes das baterias para não drenar a bateria de emergência."}
+      ],
+      "end": "END OF NORMAL PROCEDURES"
+    },
+    {
+      "num": "E1", "title": "Rejected Takeoff (before V1)", "phase": "EMERGENCY", "kind": "emergency", "page_break": true,
+      "items": [
+        {"c": "Thrust Levers", "r": "IDLE", "memory": true},
+        {"c": "Brakes", "r": "MAXIMUM", "memory": true},
+        {"c": "Speedbrakes", "r": "EXTEND", "memory": true},
+        {"c": "Thrust Reversers", "r": "AS REQUIRED"},
+        {"c": "Airplane", "r": "STOP · PARK BRAKE"},
+        {"c": "ATC", "r": "NOTIFY"},
+        {"note": "Fogo ou dano grave: siga para E9 (evacuação). Freios quentes após RTO: não taxie para perto de pessoas."}
+      ]
+    },
+    {
+      "num": "E2", "title": "Engine Failure after V1", "phase": "EMERGENCY", "kind": "emergency",
+      "items": [
+        {"c": "Takeoff", "r": "CONTINUE"},
+        {"c": "VR", "r": "ROTATE"},
+        {"c": "Airspeed", "r": "V2"},
+        {"c": "Positive Rate", "r": "GEAR UP"},
+        {"c": "Rudder / Trim", "r": "CENTER BALL"},
+        {"c": "Acceleration Alt. (1500 AGL)", "r": "FLAPS UP · ACCEL"},
+        {"c": "Single-Engine Climb", "r": "190 KIAS MIN"},
+        {"c": "Thrust Lever (failed eng.)", "r": "CUTOFF"},
+        {"c": "Hydraulic A AUX PUMP", "r": "ON"},
+        {"c": "Anti-ice WING", "r": "XOVER (if icing)"},
+        {"c": "Fuel Crossfeed", "r": "AS REQUIRED"},
+        {"c": "Land", "r": "NEAREST SUITABLE"},
+        {"note": "Confirme o motor certo antes do CUTOFF (Identify · Verify). Pouso monomotor: flapes 15°, VREF+10 recomendado como referência — confira no AFM."}
+      ]
+    },
+    {
+      "num": "E3", "title": "Engine Fire (Ground or Flight)", "phase": "EMERGENCY", "kind": "emergency",
+      "items": [
+        {"c": "Thrust Lever (affected)", "r": "IDLE"},
+        {"c": "ENG FIRE switch (affected)", "r": "LIFT GUARD · PRESS"},
+        {"c": "Thrust Lever (affected)", "r": "CUTOFF"},
+        {"c": "Fire Bottle", "r": "DISCHARGE"},
+        {"c": "Fire persists after 30 sec", "r": "2ND BOTTLE"},
+        {"c": "Hydraulic A AUX PUMP", "r": "ON"},
+        {"c": "Land / Evacuate (ground)", "r": "ASAP · E9"},
+        {"xp": "No sim, pressionar a luz ENGINE FIRE descarrega o extintor e o motor não pode ser religado depois."}
+      ]
+    },
+    {
+      "num": "E4", "title": "Engine Start Malfunction", "phase": "ABNORMAL", "kind": "emergency",
+      "items": [
+        {"c": "Thrust Lever (affected)", "r": "CUTOFF", "memory": true},
+        {"c": "ENGINE START DISENGAGE", "r": "PRESS"},
+        {"c": "Dry Motor (if fuel in engine)", "r": "AS REQUIRED"},
+        {"note": "Cada ciclo de motoramento a seco conta como uma partida (limite 3, depois 25 min)."}
+      ]
+    },
+    {
+      "num": "E5", "title": "Dual Engine Flameout", "phase": "EMERGENCY", "kind": "emergency",
+      "items": [
+        {"c": "Oxygen Masks (if press. factor)", "r": "ON · 100%", "memory": true},
+        {"c": "Crew Communications", "r": "ESTABLISHED", "memory": true},
+        {"c": "STBY PWR", "r": "ON"},
+        {"c": "LOAD SHED", "r": "AS REQUIRED"},
+        {"c": "Ignition L / R", "r": "ON"},
+        {"c": "Thrust Levers", "r": "IDLE"},
+        {"c": "APU (below 31,000 ft)", "r": "START · BLEED ON"},
+        {"c": "ENGINE START (assisted)", "r": "PRESS"},
+        {"c": "Transponder / Radio", "r": "7700 · MAYDAY"},
+        {"c": "No relight", "r": "FORCED LANDING"},
+        {"note": "Velocidade de planeio do AFM não foi encontrada em fonte pública — mantenha ~200–220 KIAS como referência (incerto). Não engaje o starter acima de 25% N2."}
+      ]
+    },
+    {
+      "num": "E6", "title": "Cabin Altitude — Emergency Descent", "phase": "EMERGENCY", "kind": "emergency",
+      "items": [
+        {"c": "Oxygen Masks", "r": "ON · 100%", "memory": true},
+        {"c": "Crew Communications", "r": "ESTABLISHED", "memory": true},
+        {"c": "PASS OXY", "r": "ON (DEPLOY)"},
+        {"c": "Thrust Levers", "r": "IDLE"},
+        {"c": "Speedbrakes", "r": "EXTEND"},
+        {"c": "Autopilot / Heading", "r": "DESCEND · TURN OFF AWY"},
+        {"c": "Airspeed (if no damage)", "r": "VMO / MMO"},
+        {"c": "Level-off", "r": "10,000 FT OR MEA"},
+        {"c": "Transponder / ATC", "r": "7700 · MAYDAY"},
+        {"note": "Com suspeita de dano estrutural, desça em velocidade menor. Gear não pode ser baixado acima do FL180."}
+      ]
+    },
+    {
+      "num": "E7", "title": "Smoke / Fire / Fumes", "phase": "EMERGENCY", "kind": "emergency", "page_break": true,
+      "items": [
+        {"c": "Oxygen Masks & Goggles", "r": "ON · EMERG", "memory": true},
+        {"c": "Crew Communications", "r": "ESTABLISHED", "memory": true},
+        {"c": "Source", "r": "IDENTIFY · ISOLATE"},
+        {"c": "Pressurization / Bleed source", "r": "AS REQUIRED"},
+        {"c": "Smoke removal (CABIN DUMP)", "r": "AS REQUIRED"},
+        {"c": "Land", "r": "NEAREST SUITABLE"}
+      ]
+    },
+    {
+      "num": "E8", "title": "Reverser Unlock / Dual GEN Fail", "phase": "ABNORMAL", "kind": "emergency",
+      "items": [
+        {"sub": "Thrust reverser unlock / deploy in flight"},
+        {"c": "STOW EMER (affected)", "r": "ON", "memory": true},
+        {"c": "Thrust Lever (affected)", "r": "IDLE"},
+        {"c": "Airspeed", "r": "REDUCE"},
+        {"sub": "Dual generator failure"},
+        {"c": "LH GEN / RH GEN", "r": "RESET · ON"},
+        {"c": "STBY PWR", "r": "ON"},
+        {"c": "Electrical Load / LOAD SHED", "r": "REDUCE · AS REQ."},
+        {"c": "APU (below 31,000 ft)", "r": "START · GEN ON"},
+        {"c": "Land", "r": "AS SOON AS PRACTICAL"}
+      ]
+    },
+    {
+      "num": "E9", "title": "Emergency Evacuation", "phase": "EMERGENCY", "kind": "emergency",
+      "items": [
+        {"c": "Parking Brake", "r": "SET", "memory": true},
+        {"c": "Thrust Levers", "r": "CUTOFF", "memory": true},
+        {"c": "ENG FIRE switches", "r": "PRESS (AS REQ.)"},
+        {"c": "ATC", "r": "NOTIFY"},
+        {"c": "BATT 1 & BATT 2", "r": "OFF"},
+        {"c": "Evacuate", "r": "UPWIND"}
+      ]
+    },
+    {
+      "type": "table", "num": "V", "title": "Speeds & Limits", "page_break": true,
+      "header": ["SPEED", "KIAS", "DESCRIPTION"],
+      "rows": [
+        ["V1/VR/V2", "FMS", "Takeoff — weight/flap dependent"],
+        ["VREF", "FMS", "Landing ref., flaps FULL"],
+        ["VMO", "270", "Sea level – 8,000 ft"],
+        ["VMO", "350", "8,000 – 30,650 ft"],
+        ["MMO", "0.92", "Above 30,650 ft"],
+        ["VFE", "250", "Slats / flaps 5°"],
+        ["VFE", "210", "Flaps 15°"],
+        ["VFE", "180", "Flaps FULL (35°)"],
+        ["VLO/VLE", "210", "Gear operate / extended"],
+        ["TURB", "300", "Turbulence (M 0.90)"],
+        ["VENR", "190", "Min. single-engine en route"],
+        ["ATC", "250", "Max below FL100 (Brazil)"],
+        ["TIRE", "182", "Max tire ground speed (kt)"],
+        ["SPDBRK", "VREF+15", "Min speed · not below 500 AGL"],
+        ["TAILWIND", "10 kt", "Max takeoff/landing tailwind"]
+      ],
+      "notes": [
+        "ITT: partida 800 °C · decolagem 888 °C (5 min) · contínuo 850 °C. Óleo: alerta ~34 PSI, máx 127 °C. Idle ~61% N2.",
+        "Arranque: 3 partidas seguidas → 25 min de resfriamento. APU: máx. 31.000 ft; bleed 2 min após partida.",
+        "MTOW 36.100 lb (35.700 nos primeiros) · combustível 13.000 lb (mín. 500 lb/asa p/ decolagem; desbalanço máx 400 lb).",
+        "Flapes/trem só abaixo do FL180 · teto 51.000 ft · altitude máx. de decolagem 14.000 ft. Motores RR/Allison AE3007C 6.442 lbf."
+      ]
+    }
+  ]
+}

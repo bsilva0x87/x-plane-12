@@ -1,0 +1,442 @@
+{
+  "id": "c172sp",
+  "lang": "pt-BR",
+  "organization": "AEROCLUBE DO PARANÁ",
+  "logo": "logo-aeroclube-pr.png",
+  "logo_has_name": true,
+  "title": "CESSNA 172SP SKYHAWK",
+  "short": "C172SP",
+  "subtitle": "NORMAL & EMERGENCY CHECKLIST — COLD & DARK",
+  "sim": "X-PLANE 12 · LAMINAR RESEARCH C172SP",
+  "variant": "STEAM (G530/G430) · NOTAS P/ G1000",
+  "revision": "REV 1 · 2026-12-05",
+  "output_name": "C172SP - Checklist Normal e Emergencia (Cold & Dark).pdf",
+  "disclaimer": "USO EXCLUSIVO EM SIMULAÇÃO. Baseado no POH Cessna 172S (Seção 3 e 4) e adaptado ao C172SP do X-Plane 12. Não substitui o POH/AFM da aeronave real. Itens sem efeito no simulador são mantidos para formar o hábito do procedimento real (leia em voz alta: desafio → resposta).",
+  "sources": [
+    "Cessna 172S Skyhawk SP — Pilot's Operating Handbook, Sec. 3 (Emergency) e 4 (Normal)",
+    "X-Plane C172 Pilot Operating Manual (Laminar Research, incluso na pasta da aeronave)",
+    "Checklists 172S de escolas de voo (normal/emergência) para conferência cruzada"
+  ],
+  "blocks": [
+    {
+      "num": "00", "title": "Sim Setup", "phase": "X-PLANE 12",
+      "items": [
+        {"c": "Flight Configuration — Aircraft", "r": "C172SP (STEAM)"},
+        {"c": "Start with engines running", "r": "UNCHECKED"},
+        {"c": "Location", "r": "RAMP / PARKING"},
+        {"c": "Weather / Time", "r": "SET"},
+        {"c": "Fuel & Payload (W&B)", "r": "SET · WITHIN LIMITS"},
+        {"c": "Joystick profile", "r": "LOADED · AXES CHECK"},
+        {"xp": "Cold & dark = aeronave carrega com tudo desligado. Confira no menu Flight Configuration antes de clicar em Start Flight."}
+      ]
+    },
+    {
+      "num": "01", "title": "Preflight — Cabin", "phase": "COLD & DARK",
+      "items": [
+        {"c": "Pitot Tube Cover", "r": "REMOVE"},
+        {"c": "Pilot's Operating Handbook", "r": "AVAILABLE"},
+        {"c": "Weight & Balance", "r": "CHECKED"},
+        {"c": "Parking Brake", "r": "SET", "hw": "Puxe o manete além do batente (detent) → toggle parking brake."},
+        {"c": "Control Wheel Lock", "r": "REMOVE"},
+        {"c": "Magnetos", "r": "OFF"},
+        {"c": "Avionics Switch (BUS 1 & BUS 2)", "r": "OFF"},
+        {"c": "Master Switch (ALT & BAT)", "r": "ON", "hw": "T1 = BAT ON · T3 = ALT ON."},
+        {"c": "Volts", "r": "CHECK 24V MIN"},
+        {"c": "Fuel Quantity Indicators", "r": "CHECK"},
+        {"c": "Avionics Switch (BUS 1)", "r": "ON"},
+        {"c": "Avionics Cooling Fan", "r": "CHECK AUDIBLE"},
+        {"c": "Avionics Switch (BUS 1)", "r": "OFF"},
+        {"c": "Static Pressure Alternate Source", "r": "OFF (IN)"},
+        {"c": "Fuel Selector Valve", "r": "BOTH"},
+        {"c": "Fuel Shutoff Valve", "r": "ON (PUSH IN)"},
+        {"c": "Wing Flaps", "r": "EXTEND (FULL)", "hw": "Alavanca azul toda para trás = flapes 30°."},
+        {"c": "Pitot Heat", "r": "ON 30 SEC · OFF"},
+        {"c": "Exterior Lights (all)", "r": "ON · CHECK · OFF"},
+        {"c": "Master Switch (ALT & BAT)", "r": "OFF", "hw": "T4 = ALT OFF · T2 = BAT OFF."},
+        {"c": "Elevator Trim", "r": "TAKEOFF"},
+        {"xp": "G1000: STBY BATT → TEST (20 s, luz TEST acesa) → ARM, antes do MASTER ON."}
+      ]
+    },
+    {
+      "num": "02", "title": "Exterior Inspection", "phase": "WALKAROUND",
+      "items": [
+        {"c": "Ailerons (full deflection)", "r": "FREE & CORRECT"},
+        {"c": "Elevator (full deflection)", "r": "FREE & CORRECT"},
+        {"c": "Rudder (full deflection)", "r": "FREE & CORRECT"},
+        {"c": "Flaps", "r": "EXTENDED · SECURE"},
+        {"c": "Beacon / NAV / Strobe / Taxi / LDG", "r": "CHECKED"},
+        {"c": "Fuel Quantity (visual)", "r": "CHECK"},
+        {"c": "Fuel Sumps (13 points)", "r": "DRAIN · CHECK"},
+        {"c": "Engine Oil (min 5 qt · max 8 qt)", "r": "CHECK"},
+        {"c": "Tires / Struts", "r": "CHECK"},
+        {"c": "Tie-downs / Chocks", "r": "REMOVED"},
+        {"xp": "No X-Plane 12: use a vista externa (Shift+8 / câmera livre) e mova o yoke em cada eixo para ver as superfícies. Combustível e peso no menu Fuel & Payload."}
+      ]
+    },
+    {
+      "num": "03", "title": "Before Starting Engine", "phase": "GROUND",
+      "items": [
+        {"c": "Preflight Inspection", "r": "COMPLETE"},
+        {"c": "Passenger Briefing", "r": "COMPLETE"},
+        {"c": "Seats & Seat Belts", "r": "ADJUST & LOCK"},
+        {"c": "Brakes", "r": "TEST & SET"},
+        {"c": "Circuit Breakers", "r": "CHECK IN"},
+        {"c": "Electrical Equipment", "r": "OFF"},
+        {"c": "Avionics Switch (BUS 1 & BUS 2)", "r": "OFF"},
+        {"c": "Fuel Selector Valve", "r": "BOTH"},
+        {"c": "Fuel Shutoff Valve", "r": "ON (PUSH IN)"},
+        {"c": "Doors", "r": "CLOSED & LOCKED"}
+      ]
+    },
+    {
+      "num": "04", "title": "Starting Engine — Normal", "phase": "COLD",
+      "items": [
+        {"c": "Throttle", "r": "OPEN 1/4 INCH"},
+        {"c": "Mixture", "r": "IDLE CUTOFF"},
+        {"c": "Propeller Area", "r": "CLEAR"},
+        {"c": "Master Switch (ALT & BAT)", "r": "ON", "hw": "T1 (BAT) + T3 (ALT)."},
+        {"c": "Beacon", "r": "ON"},
+        {"c": "Fuel Pump", "r": "ON"},
+        {"c": "Mixture", "r": "FULL RICH 3–5 SEC"},
+        {"c": "Mixture", "r": "IDLE CUTOFF"},
+        {"c": "Fuel Pump", "r": "OFF"},
+        {"c": "Magnetos", "r": "START"},
+        {"c": "Mixture (when engine starts)", "r": "ADVANCE TO RICH"},
+        {"c": "Magnetos", "r": "BOTH"},
+        {"c": "Oil Pressure (30 SEC MAX)", "r": "CHECK GREEN"},
+        {"c": "Ammeter / Volts", "r": "CHECK CHARGING"},
+        {"c": "NAV Lights", "r": "AS REQUIRED"},
+        {"c": "Avionics Switch (BUS 1 & BUS 2)", "r": "ON", "hw": "T5 = AVIONICS ON."},
+        {"xp": "Fuel flow deve subir a 3–5 GPH durante o prime. Segure a chave em START (tecla ou arraste) até o motor pegar; não arranque por mais de 10 s seguidos."},
+        {"warn": "Sem pressão de óleo em 30 s (60 s em frio) → corte o motor."}
+      ]
+    },
+    {
+      "num": "05", "title": "Starting Engine — Hot / Flooded", "phase": "ABNORMAL START",
+      "items": [
+        {"sub": "Hot engine"},
+        {"c": "Throttle", "r": "OPEN 1/2 INCH"},
+        {"c": "Mixture", "r": "IDLE CUTOFF"},
+        {"c": "Fuel Pump", "r": "OFF (NO PRIME)"},
+        {"c": "Magnetos", "r": "START"},
+        {"c": "Mixture (when engine fires)", "r": "ADVANCE TO RICH"},
+        {"sub": "Flooded engine"},
+        {"c": "Throttle", "r": "1/2 TO FULL OPEN"},
+        {"c": "Mixture", "r": "IDLE CUTOFF"},
+        {"c": "Fuel Pump", "r": "OFF"},
+        {"c": "Magnetos", "r": "START"},
+        {"c": "Throttle (when engine fires)", "r": "RETARD"},
+        {"c": "Mixture", "r": "ADVANCE TO RICH"}
+      ]
+    },
+    {
+      "num": "06", "title": "After Start / Before Taxi", "phase": "GROUND",
+      "items": [
+        {"c": "Throttle", "r": "1000 RPM"},
+        {"c": "Flaps", "r": "RETRACT (UP)", "hw": "Alavanca azul toda à frente."},
+        {"c": "Radios / Intercom", "r": "ON & SET"},
+        {"c": "ATIS / Clearance", "r": "OBTAINED"},
+        {"c": "Altimeter", "r": "SET (QNH)"},
+        {"c": "Heading Indicator", "r": "SET TO COMPASS"},
+        {"c": "GPS (G530/G430) / Flight Plan", "r": "LOADED"},
+        {"c": "Transponder", "r": "SQUAWK SET · STBY"},
+        {"c": "Taxi Light", "r": "ON"},
+        {"c": "Parking Brake", "r": "RELEASE"},
+        {"c": "Brakes", "r": "CHECK"},
+        {"xp": "Contact ATC (gatilho E do yoke) abre a janela de ATC do X-Plane / PTT na rede."}
+      ]
+    },
+    {
+      "num": "07", "title": "Taxi", "phase": "GROUND",
+      "items": [
+        {"c": "Taxi Speed", "r": "BRISK WALK"},
+        {"c": "Turn Coordinator", "r": "BALL OUT · WINGS"},
+        {"c": "Heading Indicator / Compass", "r": "TURN CORRECTLY"},
+        {"c": "Attitude Indicator", "r": "STABLE"},
+        {"c": "Flight Controls (wind)", "r": "POSITION FOR WIND"}
+      ]
+    },
+    {
+      "num": "08", "title": "Before Takeoff — Run-up", "phase": "HOLDING POINT", "page_break": true,
+      "items": [
+        {"c": "Parking Brake", "r": "SET"},
+        {"c": "Seat Backs / Belts", "r": "UPRIGHT · SECURE"},
+        {"c": "Cabin Doors", "r": "CLOSED & LOCKED"},
+        {"c": "Flight Controls", "r": "FREE & CORRECT"},
+        {"c": "Flight Instruments", "r": "CHECK & SET"},
+        {"c": "Fuel Quantity", "r": "CHECK"},
+        {"c": "Mixture", "r": "RICH"},
+        {"c": "Fuel Selector Valve", "r": "RECHECK BOTH"},
+        {"c": "Elevator Trim", "r": "TAKEOFF"},
+        {"c": "Throttle", "r": "1800 RPM"},
+        {"c": "Magnetos L / R / BOTH", "r": "150 DROP · 50 DIFF"},
+        {"c": "Vacuum (Suction)", "r": "CHECK GREEN"},
+        {"c": "Engine Instruments / Ammeter", "r": "CHECK"},
+        {"c": "Throttle", "r": "CHECK IDLE"},
+        {"c": "Throttle", "r": "1000 RPM OR LESS"},
+        {"c": "Throttle Friction Lock", "r": "ADJUST"},
+        {"c": "COM / NAV Radios", "r": "SET"},
+        {"c": "Autopilot", "r": "OFF"},
+        {"c": "Wing Flaps", "r": "UP – 10°"},
+        {"c": "Departure Briefing", "r": "COMPLETE"},
+        {"c": "Strobe / Landing Lights", "r": "ON", "hw": "B1 = LANDING LIGHTS ON."},
+        {"c": "Transponder", "r": "ALT"},
+        {"c": "Parking Brake", "r": "RELEASE"},
+        {"xp": "Run-up: chave de magneto R → BOTH → L → BOTH (clique no switch). O manual do X-Plane sugere 1700 RPM; o POH real usa 1800 RPM."}
+      ]
+    },
+    {
+      "num": "09", "title": "Takeoff", "phase": "RUNWAY",
+      "items": [
+        {"sub": "Normal"},
+        {"c": "Wing Flaps", "r": "0° – 10°"},
+        {"c": "Throttle", "r": "FULL OPEN"},
+        {"c": "Mixture (above 3000 ft: max RPM)", "r": "RICH"},
+        {"c": "Engine Instruments / Airspeed alive", "r": "CHECK"},
+        {"c": "Elevator Control (55 KIAS)", "r": "ROTATE"},
+        {"c": "Climb Speed", "r": "70–80 KIAS"},
+        {"c": "Wing Flaps (if extended)", "r": "RETRACT AT SAFE ALT"},
+        {"sub": "Short field"},
+        {"c": "Wing Flaps", "r": "10°"},
+        {"c": "Brakes", "r": "APPLY"},
+        {"c": "Throttle", "r": "FULL OPEN"},
+        {"c": "Mixture", "r": "RICH / MAX RPM"},
+        {"c": "Brakes", "r": "RELEASE"},
+        {"c": "Elevator Control", "r": "SLIGHTLY TAIL LOW"},
+        {"c": "Climb Speed (obstacles)", "r": "56 KIAS"},
+        {"c": "Wing Flaps (after 60 KIAS)", "r": "RETRACT SLOWLY"}
+      ]
+    },
+    {
+      "num": "10", "title": "Climb", "phase": "AIRBORNE",
+      "items": [
+        {"c": "Airspeed (en route)", "r": "75–85 KIAS"},
+        {"c": "Airspeed (max perf. Vy)", "r": "74 KIAS"},
+        {"c": "Throttle", "r": "FULL OPEN"},
+        {"c": "Mixture (above 3000 ft)", "r": "LEAN FOR MAX RPM"},
+        {"c": "Landing Light (above 1000 AGL)", "r": "AS REQUIRED", "hw": "B2 = LANDING LIGHTS OFF."}
+      ]
+    },
+    {
+      "num": "11", "title": "Cruise", "phase": "AIRBORNE",
+      "items": [
+        {"c": "Power", "r": "2100–2700 RPM (≤75%)"},
+        {"c": "Elevator Trim", "r": "ADJUST"},
+        {"c": "Mixture", "r": "LEAN"},
+        {"c": "Fuel / Engine Instruments", "r": "MONITOR"}
+      ]
+    },
+    {
+      "num": "12", "title": "Descent", "phase": "AIRBORNE",
+      "items": [
+        {"c": "ATIS / Arrival Briefing", "r": "COMPLETE"},
+        {"c": "Altimeter", "r": "SET"},
+        {"c": "Fuel Selector Valve", "r": "BOTH"},
+        {"c": "Power", "r": "AS DESIRED"},
+        {"c": "Mixture", "r": "ENRICHEN AS REQ."},
+        {"c": "Wing Flaps (0–10° ≤110 · 10–30° ≤85)", "r": "AS DESIRED"}
+      ]
+    },
+    {
+      "num": "13", "title": "Before Landing", "phase": "APPROACH",
+      "items": [
+        {"c": "Seat Backs / Belts", "r": "UPRIGHT · SECURE"},
+        {"c": "Fuel Selector Valve", "r": "BOTH"},
+        {"c": "Mixture", "r": "RICH"},
+        {"c": "Landing / Taxi Lights", "r": "ON"},
+        {"c": "Autopilot", "r": "OFF"}
+      ]
+    },
+    {
+      "num": "14", "title": "Landing", "phase": "FINAL", "page_break": true,
+      "items": [
+        {"sub": "Normal"},
+        {"c": "Airspeed (flaps UP)", "r": "65–75 KIAS"},
+        {"c": "Wing Flaps", "r": "AS DESIRED"},
+        {"c": "Airspeed (flaps FULL)", "r": "60–70 KIAS"},
+        {"c": "Elevator Trim", "r": "ADJUST"},
+        {"c": "Touchdown", "r": "MAIN WHEELS FIRST"},
+        {"c": "Landing Roll", "r": "LOWER NOSE WHEEL"},
+        {"c": "Braking", "r": "MINIMUM REQUIRED", "hw": "Botão D (vermelho, direita) = freio de roda enquanto pressionado."},
+        {"sub": "Short field"},
+        {"c": "Airspeed (flaps UP)", "r": "65–75 KIAS"},
+        {"c": "Wing Flaps", "r": "FULL (30°)"},
+        {"c": "Airspeed (until flare)", "r": "61 KIAS"},
+        {"c": "Power (obstacle cleared)", "r": "REDUCE TO IDLE"},
+        {"c": "Touchdown", "r": "MAIN WHEELS FIRST"},
+        {"c": "Brakes", "r": "APPLY HEAVILY"},
+        {"c": "Wing Flaps", "r": "RETRACT"},
+        {"sub": "Balked landing (go-around)"},
+        {"c": "Throttle", "r": "FULL OPEN", "memory": true},
+        {"c": "Wing Flaps", "r": "RETRACT TO 20°", "memory": true},
+        {"c": "Climb Speed", "r": "60 KIAS", "memory": true},
+        {"c": "Wing Flaps (obstacles cleared)", "r": "10° · THEN UP"},
+        {"c": "Flaps fully UP", "r": "ABOVE 65 KIAS"}
+      ]
+    },
+    {
+      "num": "15", "title": "After Landing", "phase": "RUNWAY CLEAR",
+      "items": [
+        {"c": "Wing Flaps", "r": "UP"},
+        {"c": "Strobe / Landing Lights", "r": "OFF"},
+        {"c": "Taxi Light", "r": "ON"},
+        {"c": "Transponder", "r": "STBY / GND"},
+        {"c": "Elevator Trim", "r": "RESET TAKEOFF"},
+        {"c": "Fuel Pump", "r": "CHECK OFF"}
+      ]
+    },
+    {
+      "num": "16", "title": "Shutdown & Securing", "phase": "PARKING",
+      "items": [
+        {"c": "Parking Brake", "r": "SET", "hw": "Puxe o manete além do batente de idle."},
+        {"c": "Throttle", "r": "IDLE (1000 RPM)"},
+        {"c": "Electrical Equipment (exc. beacon)", "r": "OFF"},
+        {"c": "Avionics Switch (BUS 1 & BUS 2)", "r": "OFF", "hw": "T6 = AVIONICS OFF."},
+        {"c": "Mixture", "r": "IDLE CUTOFF"},
+        {"c": "Magnetos (after engine stops)", "r": "OFF"},
+        {"c": "Beacon", "r": "OFF"},
+        {"c": "Master Switch (ALT & BAT)", "r": "OFF", "hw": "T4 (ALT OFF) + T2 (BAT OFF)."},
+        {"c": "Control Lock", "r": "INSTALL"},
+        {"c": "Fuel Selector Valve", "r": "LEFT OR RIGHT"},
+        {"c": "Hobbs / Tach / Logbook", "r": "RECORD"},
+        {"xp": "G1000: STBY BATT → OFF depois do MASTER. Mixture em cutoff com o motor em idle evita pós-ignição."}
+      ],
+      "end": "END OF NORMAL PROCEDURES"
+    },
+    {
+      "num": "E1", "title": "Engine Failure — Takeoff Roll", "phase": "EMERGENCY", "kind": "emergency", "page_break": true,
+      "items": [
+        {"c": "Throttle", "r": "IDLE", "memory": true},
+        {"c": "Brakes", "r": "APPLY", "memory": true},
+        {"c": "Wing Flaps", "r": "RETRACT"},
+        {"c": "Mixture", "r": "IDLE CUTOFF"},
+        {"c": "Magnetos", "r": "OFF"},
+        {"c": "Master Switch (ALT & BAT)", "r": "OFF"}
+      ]
+    },
+    {
+      "num": "E2", "title": "Engine Failure — After Takeoff", "phase": "EMERGENCY", "kind": "emergency",
+      "items": [
+        {"c": "Airspeed (flaps UP)", "r": "70 KIAS", "memory": true},
+        {"c": "Airspeed (flaps DOWN)", "r": "65 KIAS", "memory": true},
+        {"c": "Mixture", "r": "IDLE CUTOFF"},
+        {"c": "Fuel Shutoff Valve", "r": "OFF (PULL OUT)"},
+        {"c": "Magnetos", "r": "OFF"},
+        {"c": "Wing Flaps", "r": "AS REQUIRED (30° REC.)"},
+        {"c": "Master Switch (landing assured)", "r": "OFF"},
+        {"c": "Cabin Door", "r": "UNLATCH"},
+        {"c": "Land", "r": "STRAIGHT AHEAD"},
+        {"warn": "Não tente voltar para a pista abaixo de altura segura."}
+      ]
+    },
+    {
+      "num": "E3", "title": "Engine Failure — In Flight (Restart)", "phase": "EMERGENCY", "kind": "emergency",
+      "items": [
+        {"c": "Airspeed (best glide)", "r": "68 KIAS", "memory": true},
+        {"c": "Fuel Shutoff Valve", "r": "ON (PUSH IN)"},
+        {"c": "Fuel Selector Valve", "r": "BOTH"},
+        {"c": "Fuel Pump", "r": "ON"},
+        {"c": "Mixture", "r": "RICH"},
+        {"c": "Magnetos", "r": "BOTH (START IF PROP STOPPED)"},
+        {"c": "Fuel Pump (engine running)", "r": "OFF"},
+        {"note": "Sem partida: prepare pouso forçado sem motor (E4)."}
+      ]
+    },
+    {
+      "num": "E4", "title": "Emergency Landing — No Power", "phase": "EMERGENCY", "kind": "emergency",
+      "items": [
+        {"c": "Seats / Belts", "r": "SECURE"},
+        {"c": "Airspeed (flaps UP)", "r": "70 KIAS"},
+        {"c": "Airspeed (flaps DOWN)", "r": "65 KIAS"},
+        {"c": "Mixture", "r": "IDLE CUTOFF"},
+        {"c": "Fuel Shutoff Valve", "r": "OFF (PULL OUT)"},
+        {"c": "Magnetos", "r": "OFF"},
+        {"c": "Wing Flaps", "r": "AS REQUIRED"},
+        {"c": "Master Switch (ALT & BAT)", "r": "OFF"},
+        {"c": "Doors", "r": "UNLATCH"},
+        {"c": "Touchdown", "r": "SLIGHTLY TAIL LOW"},
+        {"c": "Brakes", "r": "APPLY HEAVILY"},
+        {"c": "Transponder / Radio", "r": "7700 · MAYDAY"}
+      ]
+    },
+    {
+      "num": "E5", "title": "Engine Fire — During Start", "phase": "EMERGENCY", "kind": "emergency",
+      "items": [
+        {"c": "Magnetos", "r": "START (CONTINUE CRANKING)", "memory": true},
+        {"sub": "If engine starts"},
+        {"c": "Power", "r": "1800 RPM FEW MIN"},
+        {"c": "Engine", "r": "SHUTDOWN · INSPECT"},
+        {"sub": "If engine fails to start"},
+        {"c": "Throttle", "r": "FULL OPEN"},
+        {"c": "Mixture", "r": "IDLE CUTOFF"},
+        {"c": "Magnetos", "r": "START (CONTINUE)"},
+        {"c": "Fuel Shutoff Valve", "r": "OFF (PULL OUT)"},
+        {"c": "Fuel Pump", "r": "OFF"},
+        {"c": "Magnetos", "r": "OFF"},
+        {"c": "Master Switch (ALT & BAT)", "r": "OFF"},
+        {"c": "Airplane", "r": "EVACUATE"}
+      ]
+    },
+    {
+      "num": "E6", "title": "Engine Fire — In Flight", "phase": "EMERGENCY", "kind": "emergency",
+      "items": [
+        {"c": "Mixture", "r": "IDLE CUTOFF", "memory": true},
+        {"c": "Fuel Shutoff Valve", "r": "OFF (PULL OUT)", "memory": true},
+        {"c": "Fuel Pump", "r": "OFF"},
+        {"c": "Master Switch (ALT & BAT)", "r": "OFF"},
+        {"c": "Cabin Vents / Heat", "r": "CLOSED (as req.)"},
+        {"c": "Airspeed (extinguish)", "r": "100 KIAS"},
+        {"c": "Forced Landing", "r": "EXECUTE (E4)"}
+      ]
+    },
+    {
+      "num": "E7", "title": "Electrical Fire — In Flight", "phase": "EMERGENCY", "kind": "emergency",
+      "items": [
+        {"c": "Master Switch (ALT & BAT)", "r": "OFF", "memory": true},
+        {"c": "Vents / Cabin Air / Heat", "r": "CLOSED", "memory": true},
+        {"c": "Avionics Switch (BUS 1 & BUS 2)", "r": "OFF"},
+        {"c": "All Other Switches (exc. mags)", "r": "OFF"},
+        {"c": "Vents (fire out)", "r": "OPEN"},
+        {"note": "Se o voo precisar continuar: religue MASTER e cada equipamento um a um, observando o retorno do fogo."}
+      ]
+    },
+    {
+      "num": "E8", "title": "Alternator Failure / Low Volts", "phase": "ABNORMAL", "kind": "emergency",
+      "items": [
+        {"c": "Ammeter / Volts", "r": "CHECK"},
+        {"c": "Master Switch (ALT only)", "r": "OFF · THEN ON"},
+        {"c": "If no charge — Electrical load", "r": "REDUCE"},
+        {"c": "Flight", "r": "LAND AS SOON AS PRACTICAL"},
+        {"xp": "Treino de pane: Failures → Electrical → Alternator 1. T4/T3 do yoke reciclam o alternador."}
+      ]
+    },
+    {
+      "type": "table", "num": "V", "title": "Speeds & Limits (KIAS)", "page_break": true,
+      "header": ["SPEED", "KIAS", "DESCRIPTION"],
+      "rows": [
+        ["VR", "55", "Rotation (normal)"],
+        ["VX", "62", "Best angle of climb"],
+        ["VY", "74", "Best rate of climb (SL)"],
+        ["CLIMB", "75–85", "En route climb"],
+        ["VG", "68", "Best glide"],
+        ["VA", "105", "Maneuvering @ 2550 lb"],
+        ["VA", "98 / 90", "Maneuvering @ 2200 / 1900 lb"],
+        ["VFE", "110", "Max flaps 10°"],
+        ["VFE", "85", "Max flaps 10°–30°"],
+        ["VNO", "129", "Max structural cruising"],
+        ["VNE", "163", "Never exceed"],
+        ["VS1", "48", "Stall, clean"],
+        ["VSO", "40", "Stall, landing config"],
+        ["APP", "65–75", "Approach, flaps UP"],
+        ["APP", "60–70", "Approach, flaps FULL"],
+        ["SHORT", "61", "Short-field final, flaps 30°"],
+        ["XWIND", "15 kt", "Max demonstrated crosswind"]
+      ],
+      "notes": [
+        "Óleo: 50–90 PSI · 100–245 °F. Mag drop máx 150 RPM, diferença máx 50 RPM.",
+        "Combustível: 56 gal total (53 utilizáveis) · 100LL · ~8–9 GPH em cruzeiro.",
+        "MTOW 2550 lb. Motor Lycoming IO-360-L2A, 180 HP @ 2700 RPM."
+      ]
+    }
+  ]
+}

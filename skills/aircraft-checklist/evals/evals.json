@@ -1,0 +1,8 @@
+{
+  "skill_name": "aircraft-checklist",
+  "evals": [
+    {"id": 1, "prompt": "Monta o checklist de partida a frio (dark start) do Baron 58 do X-Plane 12 pra eu ler no AviTab, do cold & dark até o corte, com as emergências de bimotor.", "expected_output": "PDF A5 B&W monospace com logo do Aeroclube do Paraná, fases completas cold&dark→shutdown, emergências de bimotor (falha de motor na decolagem, Vmc, Vyse), velocidades do POH do Baron 58, notas XP12.", "files": []},
+    {"id": 2, "prompt": "Preciso de um cartão de emergência do King Air C90B pra deixar no tablet do X-Plane — só emergências e itens de memória, coisa rápida de achar.", "expected_output": "PDF curto focado em emergências do C90B (fogo motor, falha motor, partida abortada/hot start, despressurização), itens de memória destacados, limites ITT/torque.", "files": []},
+    {"id": 3, "prompt": "faz a versão G1000 do checklist do 172SP, o meu agora é o de relógios analógicos", "expected_output": "Novo PDF para a variante G1000 do C172SP com STBY BATT test/arm, PFD/MFD checks, sem itens específicos de G530/G430; mantém formato do checklist existente.", "files": []}
+  ]
+}

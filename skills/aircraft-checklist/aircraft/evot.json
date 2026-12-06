@@ -1,0 +1,558 @@
+{
+  "id": "evot",
+  "lang": "pt-BR",
+  "organization": "AEROCLUBE DO PARANÁ",
+  "logo": "logo-aeroclube-pr.png",
+  "logo_has_name": true,
+  "title": "LANCAIR EVOLUTION",
+  "short": "EVOT",
+  "subtitle": "NORMAL & EMERGENCY CHECKLIST — COLD & DARK",
+  "sim": "X-PLANE 12 · LAMINAR RESEARCH LANCAIR EVOLUTION N844X",
+  "variant": "TURBOPROP PT6A-42 (850 SHP) · PRESSURIZED · RG · G1000",
+  "revision": "REV 1 · 2026-12-06",
+  "output_name": "EVOT - Checklist Normal e Emergencia (Cold & Dark).pdf",
+  "disclaimer": "USO EXCLUSIVO EM SIMULAÇÃO. Baseado no POH do N844X (PT6A-42) e adaptado ao X-Plane 12; limites de motor ausentes no POH vêm do PT6A-42 (King Air B200). Não substitui o POH/AFM real.",
+  "sources": ["POH Lancair/Meyer r-Evolution N844X (x-plane.com, 2015)", "X-Plane Lancair Evolution Pilot Operating Manual + N844X.acf", "PT6A-42: King Air B200 AFM / King Air Magazine"],
+  "blocks": [
+    {
+      "num": "00", "title": "Sim Setup", "phase": "X-PLANE 12",
+      "items": [
+        {"c": "Flight Configuration — Aircraft", "r": "LANCAIR EVOLUTION"},
+        {"c": "Start with engines running", "r": "UNCHECKED"},
+        {"c": "Location (SBBI)", "r": "RAMP / PARKING"},
+        {"c": "Weather / Time", "r": "SET"},
+        {"c": "Fuel & Payload (W&B)", "r": "SET · MTOW 4300 LB"},
+        {"c": "Joystick axes (power · prop · condition)", "r": "ASSIGNED · CHECK"},
+        {"c": "Trim Up / Trim Down commands", "r": "ASSIGNED"},
+        {"xp": "O sim não tem roda de trim: mapeie Trim Up/Down e confira a posição no MFD. Sem eixo de condition, use o mouse na alavanca vermelha."},
+        {"note": "SBBI: elevação 3057 ft, pista 18/36 (~1400 m). Planeje o DA em dias quentes; a pista sobra para o Evolution, mas o motor é limitado em torque, não em potência."}
+      ]
+    },
+    {
+      "num": "01", "title": "Preflight — Cockpit Check", "phase": "COLD & DARK",
+      "items": [
+        {"c": "Aircraft Status Log / Documents", "r": "CHECKED"},
+        {"c": "All Electrical Switches", "r": "OFF"},
+        {"c": "Circuit Breakers", "r": "CHECK IN"},
+        {"c": "Gear Handle", "r": "DOWN"},
+        {"c": "Emergency Gear Extension Valve", "r": "VERTICAL (CLOSED)"},
+        {"c": "Batteries (BAT 1 & BAT 2)", "r": "ON"},
+        {"c": "Bus Voltage (MFD)", "r": "24 VOLTS MIN"},
+        {"c": "Fuel Quantity", "r": "CHECK · BALANCE"},
+        {"c": "Fuel Selector", "r": "FULLEST TANK"},
+        {"c": "Oxygen Quantity", "r": "CHECK"},
+        {"c": "Trim Servos", "r": "CHECK"},
+        {"c": "Flaps", "r": "DOWN"},
+        {"c": "Pitot Heat", "r": "ON 10 SEC · OFF"},
+        {"c": "Exterior Lights", "r": "ON · CHECK · OFF"},
+        {"c": "Batteries (BAT 1 & BAT 2)", "r": "OFF"},
+        {"xp": "O sim liga a barra com BAT 1; BAT 2 complementa. GND PWR só se houver GPU conectada (menu de serviços de solo)."},
+        {"note": "POH: não decolar com menos de 10 gal em cada tanque, nem com mais de 10 gal de diferença entre eles (tanques sem interligação)."}
+      ]
+    },
+    {
+      "num": "02", "title": "Exterior Inspection", "phase": "WALKAROUND",
+      "items": [
+        {"c": "Main Entry Door / Step", "r": "CHECK · SECURE"},
+        {"c": "Static Ports (L & R)", "r": "CLEAR"},
+        {"c": "Empennage / Elevator / Rudder", "r": "FREE · SECURE"},
+        {"c": "Baggage Door", "r": "CLOSED & LOCKED"},
+        {"c": "Hydraulic Fluid (sight tube, baggage)", "r": "CHECK"},
+        {"c": "Gear · Doors · Brake Lines · Tires", "r": "CHECK"},
+        {"c": "Flaps / Ailerons", "r": "SECURE · FREE"},
+        {"c": "Fuel Caps (visual quantity)", "r": "CHECK · SECURE"},
+        {"c": "Fuel Sumps / Gascolator", "r": "SAMPLE · BUTTON IN"},
+        {"c": "Pitot Tube", "r": "CLEAR · WARM"},
+        {"c": "Cowling / Oil Level · Cap", "r": "CHECK · SECURE"},
+        {"c": "Oil Overflow Lines (nose well)", "r": "DRY"},
+        {"c": "Propeller / Spinner", "r": "CONDITION · FREE"},
+        {"c": "Engine Intakes / Exhaust Covers", "r": "CLEAR · REMOVED"},
+        {"c": "Tie-downs / Chocks / Control Lock", "r": "REMOVED"},
+        {"xp": "Use a vista externa e mova o stick nos três eixos. Combustível (Jet-A) e carga no menu Fuel & Payload."}
+      ]
+    },
+    {
+      "num": "03", "title": "Before Engine Start", "phase": "GROUND",
+      "items": [
+        {"c": "Seat Belts / Shoulder Harness", "r": "ADJUSTED & LOCKED"},
+        {"c": "Passenger Brief (O2, exits)", "r": "COMPLETE"},
+        {"c": "Cabin Door", "r": "CLOSED & LATCHED"},
+        {"c": "Parking Brake", "r": "SET"},
+        {"c": "Emergency Gear Extension Valve", "r": "VERTICAL"},
+        {"c": "Emergency Fuel Control Knob", "r": "FULL AFT & PINNED"},
+        {"c": "Fuel Condition Lever", "r": "CUTOFF"},
+        {"c": "Propeller Control Lever", "r": "FEATHER"},
+        {"c": "Power Control Lever", "r": "IDLE (OUT OF BETA)"},
+        {"c": "Fuel Selector", "r": "FULLEST TANK"},
+        {"c": "Destination (G1000 / pressurization)", "r": "ENTERED"},
+        {"c": "Flight Plan / Clearance", "r": "LOADED · OBTAINED"},
+        {"warn": "Nunca puxe o power lever para BETA/REVERSO com o motor parado (danifica a articulação)."},
+        {"note": "POH: prepare tudo ANTES da partida (o PT6 em idle gasta ~25 GPH). O outflow valve usa a elevação do destino inserida no Garmin."}
+      ]
+    },
+    {
+      "num": "04", "title": "Engine Start (Battery)", "phase": "COLD",
+      "items": [
+        {"c": "Batteries (BAT 1 & BAT 2)", "r": "ON · 24 V MIN"},
+        {"c": "Fuel Quantity", "r": "CHECK"},
+        {"c": "Strobe Lights", "r": "ON"},
+        {"c": "Propeller Area", "r": "CLEAR"},
+        {"c": "Ignition", "r": "ON"},
+        {"c": "Fuel Pump", "r": "ON"},
+        {"c": "Starter (Engine Start)", "r": "ON · HOLD"},
+        {"c": "Oil Pressure", "r": "RISING"},
+        {"c": "Ng", "r": "13% MINIMUM"},
+        {"c": "Fuel Condition Lever", "r": "LOW IDLE"},
+        {"c": "ITT (light-off ~10 sec)", "r": "MONITOR · 1000°C MAX"},
+        {"c": "Starter (ITT peaked & decreasing)", "r": "OFF"},
+        {"c": "Ng (stabilized low idle)", "r": "≈52%"},
+        {"c": "Ignition", "r": "OFF"},
+        {"c": "Oil Pressure / Oil Temp", "r": "CHECK"},
+        {"warn": "Ordem do POH: FAÍSCA antes do COMBUSTÍVEL, e combustível só com Ng ≥ 13%. Ng abaixo de 13% com combustão → CONDITION CUTOFF já."},
+        {"xp": "Sem beacon: o strobe avisa a partida. Segure ENGINE START até o ITT passar do pico (o checklist do sim solta o starter quando o motor 'pega')."},
+        {"note": "Ng ≈52% e ITT 1000°C (5 s) são limites do PT6A-42 (B200); o POH N844X não traz a página de limites. Starter (B200): 40 s ON/60 s OFF ×2, 40 s ON/30 min OFF."}
+      ]
+    },
+    {
+      "num": "05", "title": "After Start / Taxi", "phase": "GROUND",
+      "items": [
+        {"c": "Generator (GPU removed)", "r": "ON"},
+        {"c": "DC Power", "r": "ON"},
+        {"c": "Bus Voltage / Load", "r": "CHECK CHARGING"},
+        {"c": "Alternator", "r": "OFF (BACKUP ONLY)"},
+        {"c": "Fuel Pump", "r": "ON"},
+        {"c": "Cabin Dump", "r": "CHECK OFF"},
+        {"c": "Door Seals", "r": "ON"},
+        {"c": "Bleed Air", "r": "ON"},
+        {"c": "Propeller Control Lever", "r": "FULL FORWARD"},
+        {"c": "Fuel Condition Lever", "r": "LOW IDLE"},
+        {"c": "Flaps", "r": "UP"},
+        {"c": "Elevator Trim", "r": "TAKEOFF"},
+        {"c": "Flight Controls", "r": "FREE & CORRECT"},
+        {"c": "Avionics / Radios / ATIS", "r": "ON · SET"},
+        {"c": "Altimeter (QNH)", "r": "SET"},
+        {"c": "Transponder", "r": "SET · STBY"},
+        {"c": "NAV / Landing Lights", "r": "ON"},
+        {"c": "Ice Door / Particle Sep.", "r": "AS REQUIRED"},
+        {"c": "Parking Brake", "r": "RELEASE"},
+        {"xp": "O checklist do sim põe o condition em HIGH IDLE (todo à frente). O POH real voa em LOW IDLE (meio) e não usa high idle. No sim, PART SEP = ice door."},
+        {"note": "POH: nunca GEN e ALT juntos (reguladores brigam). No avião real, a página ECB do Moritz liga luzes e ambiente; no sim isso é o DC PWR."},
+        {"sub": "Taxi"},
+        {"c": "Taxi Speed", "r": "POWER LEVER IN BETA"},
+        {"c": "Brakes", "r": "CHECK · DON'T RIDE"},
+        {"c": "Flight Instruments (turns)", "r": "CHECK"},
+        {"note": "POH: o idle é alto; puxe o power lever para o beta (gatilho) até pouco antes de o Ng subir. Direção pela roda do nariz livre + freio diferencial."}
+      ]
+    },
+    {
+      "num": "06", "title": "Before Takeoff", "phase": "HOLDING POINT",
+      "items": [
+        {"c": "Parking Brake", "r": "SET"},
+        {"c": "Doors / Seat Belts", "r": "CLOSED · SECURE"},
+        {"c": "Flight Controls", "r": "FREE & CORRECT"},
+        {"c": "Elevator / Aileron Trim", "r": "TAKEOFF"},
+        {"c": "Flaps", "r": "25° (50%)"},
+        {"c": "Fuel Selector / Quantity", "r": "FULLEST · CHECK"},
+        {"c": "Fuel Pump", "r": "ON"},
+        {"c": "Engine Instruments", "r": "GREEN"},
+        {"c": "Propeller Control Lever", "r": "FULL FORWARD"},
+        {"c": "Fuel Condition Lever", "r": "LOW IDLE"},
+        {"c": "Bleed Air / Door Seals", "r": "ON"},
+        {"c": "Pressurization (dest. elev.)", "r": "SET"},
+        {"c": "Altimeters / Flight Instruments", "r": "SET"},
+        {"c": "Autopilot", "r": "OFF"},
+        {"c": "Ice Protection", "r": "AS REQUIRED"},
+        {"c": "Departure Briefing", "r": "COMPLETE"},
+        {"c": "Strobe / Landing Lights", "r": "ON"},
+        {"c": "Transponder", "r": "ALT"},
+        {"c": "Parking Brake", "r": "RELEASE"},
+        {"warn": "Pitot/prop/inlet heat: prop heat nunca com hélice parada e inlet heat nunca ligado em solo por longos períodos (POH)."}
+      ]
+    },
+    {
+      "num": "07", "title": "Takeoff", "phase": "RUNWAY",
+      "items": [
+        {"c": "Power Lever", "r": "1250 FT-LB"},
+        {"c": "Np / ITT / Ng", "r": "2000 · ≤800°C · CHECK"},
+        {"c": "Directional Control (torque)", "r": "RUDDER · AILERON"},
+        {"c": "Rotate", "r": "77 KIAS"},
+        {"c": "Positive Rate — Gear", "r": "UP (≤150 KIAS)"},
+        {"c": "Initial Climb", "r": "105–110 KIAS"},
+        {"c": "Flaps", "r": "UP"},
+        {"c": "Power (as speed builds)", "r": "INCREASE · 2230 MAX"},
+        {"warn": "POH: decolagem limitada a ~1250 ft-lb. Potência total em baixa velocidade excede a autoridade de leme e aileron (torque 2230 ft-lb)."},
+        {"xp": "O manual do sim fala em 1200 ft-lb e aumentar a potência acima de ~150 kt; o POH usa 1250 ft-lb. Vr 77 KIAS vem do manual do sim (o POH não publica Vr)."}
+      ]
+    },
+    {
+      "num": "08", "title": "Climb", "phase": "AIRBORNE",
+      "items": [
+        {"c": "Airspeed (Vy / POH climb)", "r": "105 / 110 KIAS"},
+        {"c": "Cruise Climb (sim)", "r": "≈150 KIAS"},
+        {"c": "Torque / ITT", "r": "≤2230 FT-LB · ≤800°C"},
+        {"c": "Propeller", "r": "2000 RPM"},
+        {"c": "Fuel Pump (≥1000 AGL)", "r": "OFF"},
+        {"c": "Landing Lights", "r": "OFF"},
+        {"c": "Cabin Altitude / Diff. Press.", "r": "CHECK"},
+        {"c": "Altimeter (transition)", "r": "STD 1013"},
+        {"note": "Em altitude o ITT costuma limitar antes do torque. A 110 KIAS o POH dá ~5000 ft/min: o circuito chega em segundos, fique à frente do avião."}
+      ]
+    },
+    {
+      "num": "09", "title": "Cruise & Descent", "phase": "AIRBORNE",
+      "items": [
+        {"sub": "Cruise"},
+        {"c": "Power (torque / ITT)", "r": "SET · WITHIN LIMITS"},
+        {"c": "Propeller", "r": "1700–2000 RPM"},
+        {"c": "Fuel Balance (≤10 gal)", "r": "MONITOR · SWITCH"},
+        {"c": "Pressurization (≤6.5 PSID)", "r": "MONITOR"},
+        {"c": "Oxygen", "r": "AVAILABLE"},
+        {"c": "Engine Instruments", "r": "MONITOR"},
+        {"note": "Acima de FL240: Vno e Vne −4 kt a cada 1000 ft; Mmo 0.621. Teto 28000 ft. 2000 RPM é mais rápido por galão; 1700 é mais silencioso (POH)."},
+        {"sub": "Descent"},
+        {"c": "ATIS / Arrival Briefing", "r": "COMPLETE"},
+        {"c": "Destination Elevation (press.)", "r": "CHECK"},
+        {"c": "Power", "r": "AS REQUIRED"},
+        {"c": "Altimeter (QNH)", "r": "SET"},
+        {"c": "Ice Protection", "r": "AS REQUIRED"},
+        {"c": "Cabin Altitude", "r": "CHECK"}
+      ]
+    },
+    {
+      "num": "10", "title": "Before Landing", "phase": "APPROACH",
+      "items": [
+        {"c": "Seat Belts", "r": "SECURE"},
+        {"c": "Fuel Selector", "r": "FULLEST TANK"},
+        {"c": "Fuel Pump", "r": "ON"},
+        {"c": "Brakes (downwind)", "r": "CHECK FIRM"},
+        {"c": "Landing Gear (≤150 KIAS)", "r": "DOWN · 3 GREEN"},
+        {"c": "Flaps 25° (≤160) / 50° (≤140)", "r": "AS REQUIRED"},
+        {"c": "Propeller Control Lever", "r": "FULL FORWARD"},
+        {"c": "Landing Lights", "r": "ON"},
+        {"c": "Autopilot", "r": "OFF"},
+        {"note": "Prop à frente + flapes + trem = arrasto enorme (planeio ~5:1). Reduza a potência com antecedência e não deixe a velocidade cair."}
+      ]
+    },
+    {
+      "num": "11", "title": "Landing", "phase": "FINAL",
+      "items": [
+        {"sub": "Normal"},
+        {"c": "Flaps", "r": "50° (FULL)"},
+        {"c": "Final Approach Speed", "r": "90 KIAS"},
+        {"c": "Power (flare)", "r": "IDLE"},
+        {"c": "Touchdown", "r": "MAIN WHEELS FIRST"},
+        {"c": "Power Lever", "r": "BETA / REVERSE AS REQ."},
+        {"c": "Brakes", "r": "AS REQUIRED"},
+        {"sub": "Go-around"},
+        {"c": "Power", "r": "INCREASE ~1250 FT-LB", "memory": true},
+        {"c": "Pitch / Airspeed", "r": "105–110 KIAS", "memory": true},
+        {"c": "Flaps", "r": "25°"},
+        {"c": "Positive Rate — Gear", "r": "UP"},
+        {"c": "Flaps (≥110 KIAS)", "r": "UP"},
+        {"xp": "Os 90 KIAS de aproximação vêm do manual do sim (o POH não publica). Reverso: puxe o throttle abaixo de idle (eixo com faixa de reverso ou comando 'toggle reverse')."},
+        {"note": "Arremetida: aplique potência gradualmente; o torque rola o avião para a esquerda (POH)."}
+      ]
+    },
+    {
+      "num": "12", "title": "After Landing", "phase": "RUNWAY CLEAR",
+      "items": [
+        {"c": "Flaps", "r": "UP"},
+        {"c": "Strobe Lights", "r": "OFF"},
+        {"c": "Transponder", "r": "STBY"},
+        {"c": "Prop / Inlet Heat", "r": "OFF"},
+        {"c": "Ice Door / Particle Sep.", "r": "AS REQUIRED"},
+        {"c": "Fuel Condition Lever", "r": "LOW IDLE"},
+        {"c": "Elevator Trim", "r": "RESET"}
+      ]
+    },
+    {
+      "num": "13", "title": "Shutdown & Securing", "phase": "PARKING", "end": "END OF NORMAL PROCEDURES",
+      "items": [
+        {"c": "Parking Brake", "r": "SET"},
+        {"c": "Power Control Lever", "r": "IDLE"},
+        {"c": "ITT (≈1 min at idle)", "r": "STABILIZED"},
+        {"c": "Avionics / DC Power", "r": "OFF"},
+        {"c": "Generator", "r": "OFF"},
+        {"c": "Bleed Air", "r": "OFF"},
+        {"c": "Propeller Control Lever", "r": "FEATHER"},
+        {"c": "Fuel Condition Lever", "r": "CUTOFF"},
+        {"c": "Fuel Pump (Ng below 10%)", "r": "OFF"},
+        {"c": "Landing / NAV / Strobe Lights", "r": "OFF"},
+        {"c": "Transponder", "r": "OFF"},
+        {"c": "Door Seals", "r": "OFF"},
+        {"c": "Batteries (BAT 1 & BAT 2)", "r": "OFF"},
+        {"c": "Emergency Gear Ext. Valve", "r": "OPEN (DUMP)"},
+        {"c": "Control Lock (belt over stick)", "r": "INSTALL"},
+        {"c": "Tie-downs / Chocks", "r": "INSTALL"},
+        {"note": "POH: abrir a válvula de extensão de emergência no pátio alivia a pressão hidráulica (as travas do trem são por mola) e evita recolhimento no solo. O minuto em idle é prática padrão do PT6, não está no POH N844X."}
+      ]
+    },
+    {
+      "num": "E1", "title": "Engine Failure — Takeoff Roll", "phase": "EMERGENCY", "kind": "emergency", "page_break": true,
+      "items": [
+        {"c": "Power Control Lever", "r": "IDLE", "memory": true},
+        {"c": "Brakes", "r": "AS REQUIRED", "memory": true},
+        {"c": "Fuel Condition Lever", "r": "CUTOFF"},
+        {"c": "Fuel Selector Valve", "r": "OFF"},
+        {"c": "Battery Switches", "r": "OFF"}
+      ]
+    },
+    {
+      "num": "E2", "title": "Engine Failure — After Takeoff", "phase": "EMERGENCY", "kind": "emergency",
+      "items": [
+        {"c": "Pitch (glide attitude)", "r": "110 KIAS", "memory": true},
+        {"c": "Propeller Control Lever", "r": "FEATHER", "memory": true},
+        {"c": "Fuel Condition Lever", "r": "CUTOFF"},
+        {"c": "Power Control Lever", "r": "IDLE"},
+        {"c": "Fuel Selector Valve", "r": "OFF"},
+        {"c": "Land", "r": "STRAIGHT AHEAD"},
+        {"warn": "Limpo ≈18:1, sujo (trem+flapes) ≈5:1: configure só com o pouso garantido."}
+      ]
+    },
+    {
+      "num": "E3", "title": "Forced Landing — No Power", "phase": "EMERGENCY", "kind": "emergency",
+      "items": [
+        {"c": "Landing Gear / Flaps", "r": "UP"},
+        {"c": "Propeller Control Lever", "r": "FEATHER"},
+        {"c": "Airspeed (best glide)", "r": "110 KIAS"},
+        {"c": "Fuel Pump / Ignition", "r": "OFF"},
+        {"c": "Fuel Condition Lever", "r": "CUTOFF"},
+        {"c": "Power Control Lever", "r": "IDLE"},
+        {"c": "Fuel Selector Valve", "r": "OFF"},
+        {"c": "Door Seal Switches", "r": "OFF"},
+        {"c": "Transponder / Radio", "r": "7700 · MAYDAY"},
+        {"c": "High Key (overhead)", "r": "≈2500 FT AGL"},
+        {"c": "Low Key (abeam) — Flaps", "r": "≈1300 AGL · 25°"},
+        {"c": "Gear (landing assured)", "r": "DOWN"},
+        {"c": "Flaps (no doubt of site)", "r": "FULL"},
+        {"c": "Battery Switches", "r": "OFF"},
+        {"c": "Flare", "r": "EARLY · HIGH SINK"},
+        {"note": "Limpo e embandeirado: ~500 ft/min, ~3,5 NM/1000 ft (POH). Solo macio → trem em cima. O 'Runway-Seeker' do VP-400 real não consta no sim."}
+      ]
+    },
+    {
+      "num": "E4", "title": "Airstart", "phase": "EMERGENCY", "kind": "emergency",
+      "items": [
+        {"sub": "Ng above 50% (hot)"},
+        {"c": "Power Control Lever", "r": "IDLE"},
+        {"c": "Fuel Selector", "r": "FULLEST TANK"},
+        {"c": "Ignition", "r": "ON"},
+        {"c": "Fuel Condition Lever", "r": "CHECK ON"},
+        {"c": "Ng / ITT", "r": "MONITOR"},
+        {"c": "Relight (>51% Ng · 400°C ITT) — Ignition", "r": "OFF"},
+        {"c": "Power Control Lever", "r": "AS REQUIRED"},
+        {"c": "Land", "r": "NEAREST SUITABLE"},
+        {"warn": "Não reacenda motor com falha mecânica conhecida (Ng 0%) ou fogo."},
+        {"sub": "Ng below 10% (cold)"},
+        {"c": "Airspeed", "r": "110 KIAS (90–260)"},
+        {"c": "Power Control Lever", "r": "IDLE"},
+        {"c": "Fuel Condition Lever", "r": "CUTOFF"},
+        {"c": "Gen / Alt / Non-essential", "r": "OFF"},
+        {"c": "Battery Switches", "r": "ON"},
+        {"c": "Fuel Selector", "r": "ON (FULLEST)"},
+        {"c": "Fuel Pump", "r": "ON · 5 PSI MIN"},
+        {"c": "Ignition", "r": "ON"},
+        {"c": "Starter (if Ng < 12% windmilling)", "r": "ON"},
+        {"c": "Fuel Condition Lever (Ng stable 5 s)", "r": "LOW IDLE"},
+        {"c": "ITT", "r": "MONITOR"},
+        {"c": "Relight (>51% Ng) — Starter · Ignition", "r": "OFF"},
+        {"c": "Generator · Power Lever", "r": "ON · AS REQ."},
+        {"c": "Land", "r": "NEAREST SUITABLE"},
+        {"note": "O POH dá ITT máx 1090°C por 2 s no airstart. Acima de 14000 ft ou com Ng < 10% a temperatura de partida sobe: cuidado. Sem partida → E3."}
+      ]
+    },
+    {
+      "num": "E5", "title": "Start Malfunction / Fire on Ground", "phase": "GROUND", "kind": "emergency",
+      "items": [
+        {"sub": "Hot / hung / no light-off"},
+        {"c": "Fuel Condition Lever", "r": "CUTOFF", "memory": true},
+        {"c": "Power Control Lever", "r": "IDLE"},
+        {"c": "Hot start — Starter", "r": "MOTOR UNTIL ITT DROPS"},
+        {"c": "Start Switch", "r": "OFF"},
+        {"c": "Fuel Pump (below 10% Ng)", "r": "OFF"},
+        {"c": "Ignition", "r": "OFF"},
+        {"c": "Fuel Drain Period", "r": "30 SECONDS"},
+        {"c": "Dry Motor (before restart)", "r": "15 SECONDS"},
+        {"note": "Aborte se: ITT subindo rápido rumo a 1000°C, Ng parado abaixo de ~52% (hung), ou sem ITT em ~10 s (no light-off). Manter o starter girando com combustível cortado e ignição OFF é prática PT6 (B200); o POH N844X lista só o corte."},
+        {"sub": "Engine fire — start / shutdown"},
+        {"c": "Fuel Condition Lever", "r": "CUTOFF", "memory": true},
+        {"c": "Ignition Switch", "r": "OFF"},
+        {"c": "Start Switch", "r": "ON (MOTOR)"},
+        {"c": "Fuel Pump (below 10% Ng)", "r": "OFF"},
+        {"c": "Start Switch (fire out / limit)", "r": "OFF"},
+        {"sub": "If fire persists"},
+        {"c": "Fuel Selector / Shutoff", "r": "OFF"},
+        {"c": "Battery Switches", "r": "OFF"},
+        {"c": "Aircraft", "r": "EVACUATE"}
+      ]
+    },
+    {
+      "num": "E6", "title": "Engine Fire / Failure — In Flight", "phase": "EMERGENCY", "kind": "emergency",
+      "items": [
+        {"c": "Pitch (glide attitude)", "r": "110 KIAS", "memory": true},
+        {"c": "Propeller Control Lever", "r": "FEATHER", "memory": true},
+        {"c": "Fuel Condition Lever", "r": "CUTOFF", "memory": true},
+        {"c": "Power Control Lever", "r": "IDLE"},
+        {"c": "Fuel Selector Valve", "r": "OFF"},
+        {"c": "Bleed Air", "r": "OFF"},
+        {"c": "Forced Landing", "r": "EXECUTE (E3)"},
+        {"note": "Fogo: não tente reacender. Sem fogo e sem dano mecânico: avalie airstart (E4)."}
+      ]
+    },
+    {
+      "num": "E7", "title": "Engine Abnormals", "phase": "ABNORMAL", "kind": "emergency",
+      "items": [
+        {"sub": "Erratic or unresponsive engine"},
+        {"c": "Fuel Selector", "r": "DIFFERENT TANK"},
+        {"c": "Power Control Lever", "r": "MID RANGE"},
+        {"c": "Propeller Control Lever", "r": "FULL FORWARD"},
+        {"c": "Fuel Condition Lever", "r": "LOW IDLE"},
+        {"sub": "Propeller overspeed (>2000 RPM)"},
+        {"c": "Power Control Lever", "r": "IDLE"},
+        {"c": "Oil Pressure", "r": "CHECK"},
+        {"c": "Propeller Control Lever", "r": "REDUCE RPM"},
+        {"c": "Airspeed / Power", "r": "REDUCE TO HOLD RPM"},
+        {"c": "Land (if severe / vibration)", "r": "NEAREST SUITABLE"},
+        {"sub": "Low oil pressure < 75 PSI"},
+        {"c": "Ng", "r": "CHECK ABOVE 72%"},
+        {"c": "Torque (field assured)", "r": "1000–1200 FT-LB"},
+        {"c": "Land", "r": "NEAREST SUITABLE"},
+        {"sub": "Below 40 PSI / above 105 PSI"},
+        {"c": "Land (minimum power)", "r": "NEAREST SUITABLE"},
+        {"sub": "Oil temp > 99°C"},
+        {"c": "Power", "r": "REDUCE"},
+        {"sub": "Oil temp < 0°C"},
+        {"c": "Fuel Pump · Fuel PSI / Flow", "r": "ON · MONITOR"},
+        {"note": "POH: não mexa na potência com pressão baixa (risco de travar o motor). Considere o High Key para pouso de precaução."}
+      ]
+    },
+    {
+      "num": "E8", "title": "Emergency Descent / Pressurization", "phase": "EMERGENCY", "kind": "emergency",
+      "items": [
+        {"sub": "Emergency descent"},
+        {"c": "Oxygen Masks", "r": "DON · 100%", "memory": true},
+        {"c": "Power Control Lever", "r": "IDLE", "memory": true},
+        {"c": "Propeller Control Lever", "r": "FULL INCREASE"},
+        {"c": "Landing Gear (≤150 KIAS)", "r": "DOWN"},
+        {"c": "Flaps", "r": "DOWN"},
+        {"c": "Airspeed", "r": "140 KIAS"},
+        {"c": "Transponder / ATC", "r": "7700 · NOTIFY"},
+        {"c": "Level-off", "r": "≤12500 FT / MEA"},
+        {"note": "O POH dá 140 kt com trem e flapes em baixo; respeite Vfe 140 (50°) / 160 (25°) e Vlo 150. Em ar turbulento prefira menos velocidade."},
+        {"sub": "Pressurization malfunction"},
+        {"sub": "Sudden loss of pressure"},
+        {"c": "Oxygen Masks", "r": "DON & ACTIVATE"},
+        {"c": "Cabin Alt / Diff. Pressure", "r": "CHECK"},
+        {"c": "Cabin Pressure Dump", "r": "CHECK OFF"},
+        {"c": "Door Seal Switches", "r": "CHECK ON"},
+        {"c": "Bleed Air / Press. Control", "r": "CHECK ON · SET"},
+        {"c": "Cabin alt still rising", "r": "EMERG. DESCENT (E8)"},
+        {"sub": "Differential above 6.5 PSI"},
+        {"c": "Cabin Pressure Dump", "r": "DUMP"},
+        {"c": "Oxygen Masks", "r": "DON & ACTIVATE"},
+        {"c": "Emergency Descent", "r": "EXECUTE (E8)"},
+        {"note": "Hipóxia: visão periférica, euforia, unhas azuladas. Acima de 25000 ft sobram menos de 5 min de consciência útil. O VP-400 real pisca vermelho com cabine > 14000 ft."}
+      ]
+    },
+    {
+      "num": "E9", "title": "Smoke / Contamination in Cabin", "phase": "EMERGENCY", "kind": "emergency",
+      "items": [
+        {"c": "Oxygen Masks", "r": "DON & ACTIVATE", "memory": true},
+        {"c": "Cabin Pressure Dump", "r": "DUMP"},
+        {"c": "Door Seals", "r": "OFF (DEFLATE)"},
+        {"sub": "Smoke NOT from vents"},
+        {"c": "Bleed Air · Cabin Fan", "r": "ON · MAX"},
+        {"c": "Air Outlets", "r": "ALL OPEN"},
+        {"sub": "Smoke FROM vents"},
+        {"c": "Bleed Air · Cabin Fan", "r": "OFF"},
+        {"c": "Air Outlets", "r": "ALL CLOSED"},
+        {"sub": "Then"},
+        {"c": "Emergency Descent", "r": "EXECUTE (E8)"},
+        {"c": "Land", "r": "NEAREST SUITABLE"},
+        {"note": "O POH lista as máscaras ao fim; aqui estão em primeiro por serem item de memória em fumaça. O ar de sangria vem do compressor, antes do combustível."}
+      ]
+    },
+    {
+      "num": "E10", "title": "Generator Failure", "phase": "ABNORMAL", "kind": "emergency",
+      "items": [
+        {"c": "Bus Voltage / Load", "r": "VERIFY FAILURE"},
+        {"c": "Generator Switch", "r": "OFF"},
+        {"c": "Starter/Generator CB", "r": "CHECK · RESET"},
+        {"c": "Electrical Load", "r": "REDUCE"},
+        {"c": "Generator", "r": "ON"},
+        {"sub": "If not restored"},
+        {"c": "Generator Switch", "r": "OFF"},
+        {"c": "Alternator (backup)", "r": "ON"},
+        {"c": "Land", "r": "NEAREST SUITABLE"},
+        {"warn": "Sem gerador nem alternador: ~45 min de bateria com carga mínima. Pane elétrica total = trem por emergência (E11) e pouso sem flapes."},
+        {"xp": "Ligar o ALT vem do manual do sim e do texto de sistemas do POH (alternador só como reserva); o checklist do POH não cita o ALT."}
+      ]
+    },
+    {
+      "num": "E11", "title": "Emergency Gear Extension", "phase": "ABNORMAL", "kind": "emergency",
+      "items": [
+        {"c": "Gear Lights", "r": "TEST"},
+        {"c": "Airspeed", "r": "BELOW 140 KIAS"},
+        {"c": "Landing Gear Handle", "r": "DOWN"},
+        {"sub": "If gear does not extend"},
+        {"c": "HYD PUMP Circuit Breaker", "r": "PULL"},
+        {"c": "GEAR SWITCH Circuit Breaker", "r": "PULL"},
+        {"c": "Emergency Gear Ext. Valve", "r": "ROTATE CW (OPEN)"},
+        {"c": "Gear Position Lights", "r": "CHECK 3 GREEN"},
+        {"c": "Left main unsafe", "r": "YAW LEFT & HOLD"},
+        {"c": "Right main unsafe", "r": "YAW RIGHT & HOLD"},
+        {"c": "Nose unsafe", "r": "PITCH ~10° UP · ~2 G"},
+        {"note": "Sem uplocks: só a pressão hidráulica segura o trem em cima; o acumulador garante uma extensão, não duas. A bomba não roda abaixo de 70 kt. O texto do POH sugere 90 kt para a queda livre."},
+        {"xp": "No sim, treine com Failures → Landing gear / Hydraulic e use o comando de extensão de emergência do trem se o click-spot da válvula não existir no painel."}
+      ]
+    },
+    {
+      "num": "E12", "title": "Flaps · Door · Icing · Egress", "phase": "ABNORMAL", "kind": "emergency",
+      "items": [
+        {"sub": "Flap malfunction"},
+        {"c": "Flap Circuit Breaker", "r": "CHECK IN"},
+        {"c": "Asymmetry / roll", "r": "RETRACT FLAPS"},
+        {"c": "Pattern speeds", "r": "+10 KIAS"},
+        {"sub": "Door unlatched in flight"},
+        {"c": "Airplane", "r": "FLY · SLOW · LAND"},
+        {"sub": "Inadvertent icing"},
+        {"c": "All De-Ice Equipment", "r": "ON"},
+        {"c": "Heading / Altitude", "r": "CHANGE · EXIT ICING"},
+        {"sub": "Ground egress"},
+        {"c": "Engine · Prop", "r": "SHUTDOWN · FEATHER"},
+        {"c": "Belts · Door Seals", "r": "RELEASE · DEFLATE"},
+        {"c": "Batteries · Door", "r": "OFF · OPEN · EXIT"}
+      ]
+    },
+    {
+      "type": "table", "num": "V", "title": "Speeds & Limits", "page_break": true, "header": ["ITEM", "VALUE", "DESCRIPTION"],
+      "rows": [
+        ["VR", "77", "Rotation (sim manual)"],
+        ["VX", "85", "Best angle of climb"],
+        ["VY", "105", "Best rate of climb"],
+        ["CLIMB", "110", "POH climb (~5000 fpm)"],
+        ["VBG", "110", "Glide: gear/flaps UP, feather"],
+        ["VA", "190", "Maneuvering"],
+        ["VFE", "160", "Flaps 25° (50%)"],
+        ["VFE", "140", "Flaps 50° (100%)"],
+        ["VLO", "150", "Gear operating"],
+        ["VLE", "165", "Gear extended"],
+        ["VNO", "220", "−4 kt / 1000 ft above FL240"],
+        ["VNE", "256", "−4 kt / 1000 ft above FL240"],
+        ["MMO", "0.621", "Max operating Mach"],
+        ["VS / VSO", "76 / 61", "Stall clean / landing config"],
+        ["APP", "90", "Final, flaps 50° (sim)"],
+        ["TORQUE", "2230", "Max ft-lb · takeoff 1250"],
+        ["ITT", "800 °C", "Max T/O & cont. · start 1000"],
+        ["NP", "2000", "Max propeller RPM"],
+        ["OIL", "100–135", "PSI normal · 0–99 °C"],
+        ["XWIND", "25 kt", "Max demonstrated"]
+      ],
+      "notes": [
+        "Torque, ITT, Np e óleo: PT6A-42 (King Air B200) e .acf do sim; ITT de partida 1000 °C (5 s). Ng máx 101,5% (B200, confirmar).",
+        "MTOW 4300 lb · MLW 4200 lb · bagagem 225 lb · +4,4/−2,2 G limpo, +2,2/0 G com flapes. Teto 28000 ft · ΔP máx 6,5 PSI.",
+        "Combustível: 168 gal Jet-A · ~39 GPH cruzeiro · ≥10 gal por tanque na decolagem, desbalanceamento máx 10 gal."
+      ]
+    }
+  ]
+}
