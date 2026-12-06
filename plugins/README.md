@@ -71,6 +71,24 @@ airport loads empty. Point the RescueX exports to an empty object instead of ins
    Run the instructor on the same Mac, or pass `--host <IP>`.
 7. **Flight plans and situations**: copy from `resources/SBBI/` (see the main README).
 
+## Accounts
+
+Some downloads and services need an account. Examples in this repo always use the placeholder
+`my-personal-email@gmail.com`; replace it with your own e-mail and never commit real credentials.
+
+| Service | Needed for | Sign up with |
+|---|---|---|
+| VATSIM | xPilot (CID + password), online ATC | `my-personal-email@gmail.com` |
+| X-Plane.org forums | LiveTraffic, HeadShake and Bluebell CSL downloads | `my-personal-email@gmail.com` |
+| flightsim.to | REA/REH routes for Little Navmap | `my-personal-email@gmail.com` |
+| Navigraph (optional) | Updated navigation data and charts (paid) | `my-personal-email@gmail.com` |
+| GitHub | Contributing to this repo | `my-personal-email@gmail.com` (keep it private; commit with the GitHub `noreply` address) |
+
+- Use a **unique, strong password** per service: 16+ characters, or a passphrase of 5+ random words.
+- Keep them in a **password vault** such as Bitwarden, 1Password, KeePassXC or Apple Passwords, and let it generate them.
+- Turn on **two-factor authentication** where available (GitHub, VATSIM, Navigraph).
+- Never put passwords, CIDs or tokens in this repo, in config files you copy here, or in screenshots.
+
 ## Brazilian REA/REH routes (Little Navmap)
 
 REA (Rotas Especiais de Aeronaves) are VFR corridors published by DECEA on AISWEB. They are not part of X-Plane's

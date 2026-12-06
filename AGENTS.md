@@ -24,6 +24,8 @@ Shared rules for every coding agent working in this repository (Claude Code read
 - Do not commit navigation data, plugin binaries, `.venv`, or caches.
 - No personal data or machine specifics: no usernames, home paths, e-mails, hardware serials, Bluetooth addresses,
   USB location IDs or host models. Use generic paths (`~`, `$XPLANE_ROOT`) and anonymize copied config files.
+- When an account or e-mail is needed in docs or examples, use the placeholder `my-personal-email@gmail.com`, and
+  recommend a unique strong password kept in a password vault (Bitwarden or similar) plus two-factor authentication.
 - No dates that only describe when something was done locally; checklist `revision` stamps are the exception.
 - Commits follow Conventional Commits (`feat:`, `fix:`, `docs:`, `chore:`, `refactor:`), imperative, en-US.
 - No AI co-author trailers (`Co-Authored-By: Claude ...`) in commit messages or PR descriptions.
