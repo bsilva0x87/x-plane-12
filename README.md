@@ -18,6 +18,7 @@ The sim stays in **en-US**. The instructor speaks **Brazilian Portuguese** over 
 | `resources/branding/` | Aeroclube do Paraná logo used by the checklists |
 | `plugins/` | Plugins and scenery of the reference setup, plus base setup |
 | `hardware/` | Controller configs and setup (Logitech/Saitek Pro Flight Yoke) |
+| `docs/` | Setup guides (graphics settings for Apple Silicon at 1080p) |
 | `REQUIREMENTS.md` | Minimum and recommended hardware and software |
 | `AGENTS.md` | Project rules for contributors and coding agents (`CLAUDE.md` imports it) |
 

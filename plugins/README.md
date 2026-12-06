@@ -27,6 +27,23 @@ The instructor in this repo needs **no plugin**: it reads datarefs over UDP (por
 
 Order in `scenery_packs.ini`: airports first, then libraries.
 
+### SBCT without RescueX
+
+SBCT references the RescueX library, which is not freely available. Without it, X-Plane cancels the DSF and the
+airport loads empty. Point the RescueX exports to an empty object instead of installing the library:
+
+1. Create an empty OBJ8 file `Custom Scenery/SBCT_7.0_12/objects/blank.obj`:
+   ```
+   A
+   800
+   OBJ
+
+   POINT_COUNTS 0 0 0 0
+   ```
+2. In `Custom Scenery/SBCT_7.0_12/library.txt`, map each `RescueX/...` path to it (back up the file first):
+   `EXPORT_BACKUP RescueX/lights/flood_helipad.obj objects/blank.obj`
+3. Check `Log.txt` after loading SBCT: no `DSF canceled` lines should remain.
+
 ## Base setup
 
 1. **Install** each plugin folder into `Resources/plugins/` and each scenery package into `Custom Scenery/`.
@@ -34,10 +51,44 @@ Order in `scenery_packs.ini`: airports first, then libraries.
    `xattr -dr com.apple.quarantine "Resources/plugins/<plugin>"`.
 2. **LiveTraffic**: copy the Bluebell CSL package into `Resources/plugins/LiveTraffic/Resources/CSL/`.
    Turn off LiveTraffic before connecting to VATSIM (both inject traffic). Auto-start off is recommended.
-3. **xPilot**: open `/Applications/xPilot`, set the X-Plane path, log in with your VATSIM CID and password,
-   and point its CSL folder to the Bluebell models.
-4. **Little Navmap**: run `Prepare Little Xpconnect.command` once, then *Connect* in Little Navmap.
+3. **xPilot**: open `/Applications/xPilot`, set the X-Plane path, log in with your VATSIM CID and password.
+   xPilot needs no account of its own; it uses the VATSIM account (CID + password). Share LiveTraffic's Bluebell
+   models instead of copying 4 GB, by linking each package into xPilot's CSL folder:
+   ```sh
+   cd "$XPLANE_ROOT/Resources/plugins/xPilot/Resources/CSL"
+   for d in "$XPLANE_ROOT/Resources/plugins/LiveTraffic/Resources/CSL"/BB_*; do ln -s "$d" "$(basename "$d")"; done
+   ```
+   If the installer skips the plugin (empty X-Plane path), write the X-Plane folder to
+   `~/Library/Application Support/org.vatsim.xpilot/xplane12path.txt` and run the installer again.
+4. **Little Navmap**: if the archive was downloaded with a browser, run `Prepare Little Xpconnect.command` once
+   (it clears the quarantine flag; downloads made with `curl` have none). Copy the `Little Xpconnect arm64`
+   folder to `Resources/plugins/Little Xpconnect`, load the X-Plane 12 scenery library
+   (**Scenery Library → Load Scenery Library**), then *Connect* in Little Navmap.
+   X-Plane's own airspace data (`Resources/default data/airspaces/airspace.txt`) already covers the Curitiba CTR
+   and TMA sectors; see [Brazilian REA/REH routes](#brazilian-reareh-routes-little-navmap) for VFR routes.
 5. **openSAM**: no setup; scenery with `sam.xml` / `opensam.xml` (like SBBI) is detected automatically.
 6. **Network for the instructor**: nothing to enable; X-Plane answers UDP RREF requests on port 49000 by default.
    Run the instructor on the same Mac, or pass `--host <IP>`.
 7. **Flight plans and situations**: copy from `resources/SBBI/` (see the main README).
+
+## Brazilian REA/REH routes (Little Navmap)
+
+REA (Rotas Especiais de Aeronaves) are VFR corridors published by DECEA on AISWEB. They are not part of X-Plane's
+airspace data. The community package
+[Charts and Waypoints REA/REH Brazil for Little Navmap](https://flightsim.to/addon/78836/charts-and-waypoints-rea-reh-brazil-v1-0-11-07-2024-for-little-navmap)
+(freeware, by heliopiovezan; flightsim.to login required) covers them, including **REA WT Curitiba** and the
+Curitiba TMA points. It is not redistributed here. For simulator VFR planning only.
+
+1. Download and unzip it into `~/Documents/Little Navmap Files/` (keep the `REA/`, `REH/` and `cartas/` structure;
+   the KML files reference the chart images by relative path).
+2. Waypoints: **Userpoints → Import CSV** → `Posicoes_REA_V<version> CSV.csv`
+   (or `Posicoes_REA_REH_...` to add helicopter routes).
+3. Charts: **File → Add Google Earth KML** → `REA/PR.CCV_REA_WT_CURITIBA_<date>.kml`
+   (or `0. Estadual - Cartas REA PR Parana.kml` for the whole state).
+4. Updating: delete the old `REA/` and `REH/` folders, then in **Userpoints → Search** filter remarks by `CCVBR`,
+   select all and remove, and import the new CSV.
+
+## Not used
+
+- **AviTab**: removed from the reference setup; checklists are read as PDFs from `outputs/checklists/`.
+- **SayIntentions.AI**: paid subscription and Windows-only; Portuguese ATC is done on VATSIM via xPilot instead.
