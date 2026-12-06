@@ -5,7 +5,7 @@ reviewable changes. Contributions follow the same loop.
 
 ## Before you start
 
-- Read [`CLAUDE.md`](CLAUDE.md): it holds the project rules (language, SBBI-based missions, units, C172-first rollout).
+- Read [`AGENTS.md`](AGENTS.md): it holds the project rules (language, SBBI-based missions, units, C172-first rollout).
 - Read the [notices](#notices) below about third-party files, the club logo and the checklists.
 - Open an issue first for anything larger than a fix, so the change can be discussed.
 

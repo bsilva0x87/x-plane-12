@@ -16,9 +16,10 @@ The sim stays in **en-US**. The instructor speaks **Brazilian Portuguese** over 
 | `outputs/debriefs/` | One debrief per flight, written by the instructor |
 | `resources/SBBI/` | Flight plans (`.fms`) and situations (`.sit`) for SBBI |
 | `resources/branding/` | Aeroclube do Paraná logo used by the checklists |
-| `plugins/` | Plugins and scenery installed on this machine, plus base setup |
+| `plugins/` | Plugins and scenery of the reference setup, plus base setup |
 | `hardware/` | Controller configs and setup (Logitech/Saitek Pro Flight Yoke) |
-| `CLAUDE.md` | Project rules |
+| `REQUIREMENTS.md` | Minimum and recommended hardware and software |
+| `AGENTS.md` | Project rules for contributors and coding agents (`CLAUDE.md` imports it) |
 
 ## Quick start
 

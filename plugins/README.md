@@ -1,6 +1,6 @@
 # Plugins and scenery
 
-What is installed in X-Plane 12.4.4 on this machine (macOS, Apple Silicon). Binaries are not in this repo;
+Reference setup: X-Plane 12.4 on macOS (Apple Silicon). Binaries are not in this repo;
 download each one from its official source.
 
 ## Plugins (`X-Plane 12/Resources/plugins/`)
@@ -33,7 +33,7 @@ Order in `scenery_packs.ini`: airports first, then libraries.
    On macOS, clear quarantine if X-Plane refuses a plugin:
    `xattr -dr com.apple.quarantine "Resources/plugins/<plugin>"`.
 2. **LiveTraffic**: copy the Bluebell CSL package into `Resources/plugins/LiveTraffic/Resources/CSL/`.
-   Turn off LiveTraffic before connecting to VATSIM (both inject traffic). Auto-start is off on this machine.
+   Turn off LiveTraffic before connecting to VATSIM (both inject traffic). Auto-start off is recommended.
 3. **xPilot**: open `/Applications/xPilot`, set the X-Plane path, log in with your VATSIM CID and password,
    and point its CSL folder to the Bluebell models.
 4. **Little Navmap**: run `Prepare Little Xpconnect.command` once, then *Connect* in Little Navmap.
