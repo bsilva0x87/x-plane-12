@@ -1,0 +1,75 @@
+{
+  "nome": "Circuito de navegacao SBBI - Campos Gerais - Lapa - SBBI (RNAV)",
+  "aerodromo": {
+    "icao": "SBBI",
+    "nome": "Bacacheri",
+    "lat": -25.403333,
+    "lon": -49.233611,
+    "elev_ft": 3057,
+    "alt_transicao_ft": 6000,
+    "pistas": [
+      {
+        "id": "18",
+        "lat": -25.3992691,
+        "lon": -49.2346287
+      },
+      {
+        "id": "36",
+        "lat": -25.4109173,
+        "lon": -49.2293689
+      }
+    ]
+  },
+  "fixos": [
+    {
+      "id": "KIBOG",
+      "lat": -25.364167,
+      "lon": -49.319833,
+      "fase": "subida"
+    },
+    {
+      "id": "UTGED",
+      "lat": -25.307667,
+      "lon": -49.499833,
+      "fase": "subida"
+    },
+    {
+      "id": "RORIB",
+      "lat": -25.279789,
+      "lon": -49.861025,
+      "fase": "cruzeiro"
+    },
+    {
+      "id": "OGMAB",
+      "lat": -25.2825,
+      "lon": -50.017667,
+      "fase": "cruzeiro"
+    },
+    {
+      "id": "GEMOD",
+      "lat": -25.562833,
+      "lon": -49.970333,
+      "fase": "cruzeiro"
+    },
+    {
+      "id": "LOMIB",
+      "lat": -25.690833,
+      "lon": -49.5015,
+      "fase": "cruzeiro"
+    },
+    {
+      "id": "LUPTA",
+      "lat": -25.538667,
+      "lon": -49.412833,
+      "fase": "descida"
+    }
+  ],
+  "vor": {
+    "id": "CTB",
+    "nome": "Curitiba",
+    "freq_mhz": 116.5,
+    "lat": -25.532030556,
+    "lon": -49.167663889,
+    "declinacao": -20.0
+  }
+}
