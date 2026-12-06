@@ -1,0 +1,23 @@
+{
+  "skill_name": "git",
+  "evals": [
+    {
+      "id": 1,
+      "prompt": "i added the baron 58 checklist json and regenerated the pdf, commit this",
+      "expected_output": "Runs the branch and staged checks, builds the checklist with --preview, scopes the commit (feat(checklist) ...), names the binary PDF in the body, checks the message with git_check.sh, no AI trailer, noreply identity.",
+      "files": []
+    },
+    {
+      "id": 2,
+      "prompt": "open a PR for docs/plugins-setup into main",
+      "expected_output": "Runs git_check.sh gh, fetches, reads origin/main..HEAD, pushes with -u if needed, drafts title and body from the template with a Testing section, shows them and waits for the go-ahead before gh pr create --base main.",
+      "files": []
+    },
+    {
+      "id": 3,
+      "prompt": "git push says Permission denied (publickey), can you fix it?",
+      "expected_output": "Runs git_check.sh gh, reports the SSH failure and suggests gh ssh-key add or switching to HTTPS with gh auth setup-git, without running login or key commands itself.",
+      "files": []
+    }
+  ]
+}

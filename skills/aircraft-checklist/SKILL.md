@@ -9,7 +9,7 @@ Produce a checklist a real flight school would accept: POH wording and order, ch
 
 ## Files
 
-- `scripts/build_checklist.py <aircraft.json> [--out-dir DIR] [--preview DIR]` renders JSON to PDF through headless Chrome. It needs no pip packages. The default output is the repo's `outputs/checklists/` (this skill lives in the PP-A repo and `~/.claude/skills/aircraft-checklist` is a symlink to it); without the repo it falls back to the AviTab charts folder when that plugin is installed, else `~/Documents/X-Plane Checklists/`. Set `CHECKLIST_OUT_DIR` to override it, or `XPLANE_ROOT` if the sim lives somewhere else.
+- `go run scripts/build_checklist.go <aircraft.json> [--out-dir DIR] [--html-only] [--preview DIR]` renders JSON to PDF through headless Chrome. Standard library only (Go is already required by the repo). The default output is the repo's `outputs/checklists/` (this skill lives in the PP-A repo and `~/.claude/skills/aircraft-checklist` is a symlink to it); without the repo it falls back to the AviTab charts folder when that plugin is installed, else `~/Documents/X-Plane Checklists/`. Set `CHECKLIST_OUT_DIR` to override it, or `XPLANE_ROOT` if the sim lives somewhere else.
 - `assets/checklist.css` holds the look: B&W/grayscale, SF Mono (regular/bold/italic/heavy-italic) with Menlo/Courier fallback, black section bars, hatched frames for emergencies.
 - The club logo (black on transparent) is a repo resource: `resources/branding/logo-aeroclube-pr.png` (the script also accepts one in `assets/`).
 - `aircraft/<id>.json` holds one data file per aircraft. `aircraft/c172sp.json` is the reference model: copy its structure and tone.

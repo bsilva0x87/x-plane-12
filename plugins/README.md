@@ -13,8 +13,6 @@ download each one from its official source.
 | Little Xpconnect | 1.2.2 (Little Navmap 3.0.18) | albar965.github.io | Live position in Little Navmap |
 | HeadShake | — | forums.x-plane.org | Camera movement |
 
-The instructor in this repo needs **no plugin**: it reads datarefs over UDP (port 49000).
-
 ## Scenery and libraries (`X-Plane 12/Custom Scenery/`)
 
 | Package | Version | Notes |
@@ -67,9 +65,7 @@ airport loads empty. Point the RescueX exports to an empty object instead of ins
    X-Plane's own airspace data (`Resources/default data/airspaces/airspace.txt`) already covers the Curitiba CTR
    and TMA sectors; see [Brazilian REA/REH routes](#brazilian-reareh-routes-little-navmap) for VFR routes.
 5. **openSAM**: no setup; scenery with `sam.xml` / `opensam.xml` (like SBBI) is detected automatically.
-6. **Network for the instructor**: nothing to enable; X-Plane answers UDP RREF requests on port 49000 by default.
-   Run the instructor on the same Mac, or pass `--host <IP>`.
-7. **Flight plans and situations**: copy from `resources/SBBI/` (see the main README).
+6. **Flight plans and situations**: copy from `resources/SBBI/` (see the main README).
 
 ## Accounts
 

@@ -2,9 +2,8 @@
 
 Copyright (c) The PP-A contributors (see [CONTRIBUTORS.md](CONTRIBUTORS.md)).
 
-Unless a file or folder states otherwise, the original content of this repository (instructor code, aircraft
-profiles, route and flight plans, ground-school text, checklist data, generated checklist PDFs, hardware
-configurations and documentation) is licensed under the
+Unless a file or folder states otherwise, the original content of this repository (route, flight plans and
+situations, checklist data, generated checklist PDFs, skills, hardware configurations and documentation) is licensed under the
 **Creative Commons Attribution-NonCommercial-ShareAlike 4.0 International License (CC BY-NC-SA 4.0)**,
 reproduced in full below and at <https://creativecommons.org/licenses/by-nc-sa/4.0/>.
 
@@ -24,8 +23,6 @@ These items are **not** covered by the license above and keep their own terms:
 |---|---|
 | `resources/branding/logo-aeroclube-pr.png` (Aeroclube do Paraná logo) | Copyrighted by its owner. Not licensed for reuse; included only to place the checklists in a flight-school context. |
 | `resources/branding/x-plane-12-logo.png` (X-Plane 12 logo) | Trademark of Laminar Research, taken from the X-Plane 12 installation. Not licensed for reuse; used only to identify the simulator. |
-| `instructor/voice/piper_server.py` | GNU GPL-3.0-or-later, because it uses `piper-tts` (GPL-3.0-or-later), which is installed separately and not included here. |
-| `instructor/voice/models/` (Piper voices *faber*, *cadu*) | CC0, per each `MODEL_CARD-*.md`. |
 | X-Plane 12, aircraft, scenery and plugins referenced in the docs | Owned by their authors (X-Plane 12 is commercial software by Laminar Research). Not included; obtain them from their official sources under their own licenses. |
 | Third-party data such as the REA/REH package for Little Navmap | Not included; see `plugins/README.md` for sources and terms. |
 
