@@ -21,6 +21,7 @@
 - Keep `resources/SBBI/` in sync with what X-Plane uses (`instructor.py gerar` writes both places).
 - Do not commit navigation data, plugin binaries, `.venv`, or caches.
 - Commits follow Conventional Commits (`feat:`, `fix:`, `docs:`, `chore:`, `refactor:`), imperative, en-US.
+- No AI co-author trailers (`Co-Authored-By: Claude ...`) in commit messages or PR descriptions.
 
 ## Design
 - No side-stripe callouts (`border-left/right` on gray blocks) in any generated document.
