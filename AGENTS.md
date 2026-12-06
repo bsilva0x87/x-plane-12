@@ -4,24 +4,21 @@ Shared rules for every coding agent working in this repository (Claude Code read
 
 ## Language
 - Everything in this repository is **en-US**: file and folder names, README, docs, comments added from now on, commit messages.
-- Exceptions by design: the instructor's spoken text and narration (`ground-school.pt-BR.md`, strings in `instructor.py`,
-  `profiles.json`) and the checklist notes are **pt-BR**. Checklist items keep POH English wording.
+- Exception by design: the checklist notes are **pt-BR**. Checklist items keep POH English wording.
 - X-Plane itself stays in en-US. Never change the sim language.
 
 ## Training
 - Every mission departs from and returns to **SBBI**. Use RNAV/GPS fixes rather than VOR routing.
-- Altitude callouts always carry units (ft, kt, NM, °, MHz, hPa, inHg). Numbers are spoken with a decimal comma.
+- Values in checklists and docs always carry units (ft, kt, NM, °, MHz, hPa, inHg).
 - The heading indicator is set from the **magnetic compass**.
-- New instructor features ship to the C172 first (`"instrucao_v2": true`); replicate to other aircraft only after
-  they are validated in the sim. Analog six-pack aircraft use `"instrumentos": "analogico"`.
-- X-Plane `magnetic_variation` is positive for west; internally magnetic = true − magvar with west negative.
+- X-Plane `magnetic_variation` is positive for west; magnetic = true − magvar with west negative.
 
 ## Workflow
-- Test with `python3 instructor.py demo <aircraft> --mudo` before flying; read sim values over UDP only (never write).
 - Checklists come from `skills/aircraft-checklist` (POH first, sim differences as notes) and are written to
   `outputs/checklists/`. The club logo is `resources/branding/logo-aeroclube-pr.png`.
-- Keep `resources/SBBI/` in sync with what X-Plane uses (`instructor.py gerar` writes both places).
-- Do not commit navigation data, plugin binaries, `.venv`, or caches.
+- Keep `resources/SBBI/` in sync with what X-Plane uses (`Output/FMS plans`, `Output/situations`).
+- Use the git skill (`.claude/skills/git`) for branches, commits, pull requests and squash merges.
+- Do not commit navigation data, plugin binaries or caches.
 - No personal data or machine specifics: no usernames, home paths, e-mails, hardware serials, Bluetooth addresses,
   USB location IDs or host models. Use generic paths (`~`, `$XPLANE_ROOT`) and anonymize copied config files.
 - When an account or e-mail is needed in docs or examples, use the placeholder `my-personal-email@gmail.com`, and

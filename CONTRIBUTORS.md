@@ -9,6 +9,5 @@ in alphabetical order by GitHub username.
 
 ## Acknowledgements
 
-- [Piper](https://github.com/OHF-Voice/piper1-gpl) and the pt-BR voices `faber` and `cadu` (CC0 datasets).
 - The authors of the plugins and scenery listed in [`plugins/README.md`](plugins/README.md).
 - Aeroclube do Paraná, whose logo gives the checklists their real-world context (see the notice in the README).

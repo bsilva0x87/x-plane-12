@@ -77,4 +77,4 @@ independent switches do not match this device.
 
 - Field of view: 80° (`monitor/0/proj/FOVx_renopt` in `X-Plane Window Positions.prf`, not included).
 - The rudder has no axis (no pedals): C1/C2 drive it as buttons. Add pedals as another device if available.
-- The instructor's initial check expects these controls: battery (T1), alternator (T3), avionics (T5), flaps lever.
+- The C172 checklist flow uses these controls: battery (T1), alternator (T3), avionics (T5), flaps lever.
