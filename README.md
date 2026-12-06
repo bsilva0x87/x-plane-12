@@ -1,4 +1,16 @@
+<p align="left"><img src="resources/branding/x-plane-12-logo.png" alt="X-Plane 12" width="180"></p>
+
 # PP-A · X-Plane 12 flight training kit
+
+> [!IMPORTANT]
+> **X-Plane 12 is commercial software.** X-Plane 12 (12.4 in the reference setup) is a paid product by Laminar
+> Research and is **not** included here; buy it from x-plane.com or Steam. The X-Plane name and logo are trademarks
+> of Laminar Research, used only to identify the simulator. Aircraft, scenery, plugins and data referenced here belong
+> to their authors and keep their own licenses.
+>
+> **Private simulator use only.** Everything in this repository is for private flight-simulator training toward the
+> PP-A (private pilot) and **must not be sold or used commercially**: no paid courses, paid add-ons or resale. It is
+> not valid for real flight operations or for professional training. See [LICENSE.md](LICENSE.md) (CC BY-NC-SA 4.0).
 
 Flight-school style training for X-Plane 12 on macOS, based at **SBBI (Curitiba Bacacheri)**:
 a narrated instructor, an RNAV training route, saved situations and POH-based checklists.
@@ -60,6 +72,8 @@ All aircraft: briefing, takeoff and landing callouts, waypoint calls, top of des
 
 ## Notices
 
+- **License.** Original content is CC BY-NC-SA 4.0 (no commercial use); logos and third-party items are excluded.
+  See [LICENSE.md](LICENSE.md).
 - **Open source, mostly.** Most files and plugins this kit uses are open source (Piper TTS and its CC0-trained voices,
   most plugins in `plugins/README.md`); each keeps its own license. Navigation data and plugin binaries are not included.
 - **Club logo.** The Aeroclube do Paraná logo (`resources/branding/`) is copyrighted. It is used only to put the

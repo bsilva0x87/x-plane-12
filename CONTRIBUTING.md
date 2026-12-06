@@ -45,3 +45,8 @@ reviewable changes. Contributions follow the same loop.
 - **Checklists are not for real-world use.** No checklist in this repository is valid for professional and/or
   commercial use, nor for real flight operations. They are simulation training aids for X-Plane only; always use the
   manufacturer's POH/AFM and your organization's approved procedures.
+
+## License of contributions
+
+By contributing you agree that your contribution is licensed under CC BY-NC-SA 4.0, like the rest of the original
+content (see [LICENSE.md](LICENSE.md)). Do not submit third-party material you have no right to share.
