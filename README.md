@@ -55,7 +55,15 @@ All aircraft: briefing, takeoff and landing callouts, waypoint calls, top of des
 - Vectoring when off route; praise or correction for altitude, speed and route, with hysteresis.
 - Final approach: dynamic 3° glide path to the touchdown point, centerline offset, target speed and descent rate.
 
-## Notes
+## Notices
 
-- Navigation data (X-Plane/Navigraph) and plugin binaries are not included; see `plugins/README.md`.
-- Checklists are for simulation training only.
+- **Open source, mostly.** Most files and plugins this kit uses are open source (Piper TTS and its CC0-trained voices,
+  most plugins in `plugins/README.md`); each keeps its own license. Navigation data and plugin binaries are not included.
+- **Club logo.** The Aeroclube do Paraná logo (`resources/branding/`) is copyrighted. It is used only to put the
+  checklists in a real flight-school context and must not be reused or misused by contributors.
+- **Checklists are not valid for professional and/or commercial use**, nor for real flight operations.
+  They are X-Plane training aids only; always use the manufacturer's POH/AFM.
+
+## Contributing
+
+See [CONTRIBUTING.md](CONTRIBUTING.md) and [CONTRIBUTORS.md](CONTRIBUTORS.md).
