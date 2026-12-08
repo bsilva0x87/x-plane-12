@@ -51,11 +51,11 @@ airport loads empty. Point the RescueX exports to an empty object instead of ins
    Turn off LiveTraffic before connecting to VATSIM (both inject traffic). Auto-start off is recommended.
 3. **xPilot**: open `/Applications/xPilot`, set the X-Plane path, log in with your VATSIM CID and password.
    xPilot needs no account of its own; it uses the VATSIM account (CID + password). Share LiveTraffic's Bluebell
-   models instead of copying 4 GB, by linking each package into xPilot's CSL folder:
-   ```sh
-   cd "$XPLANE_ROOT/Resources/plugins/xPilot/Resources/CSL"
-   for d in "$XPLANE_ROOT/Resources/plugins/LiveTraffic/Resources/CSL"/BB_*; do ln -s "$d" "$(basename "$d")"; done
-   ```
+   models instead of copying 4 GB: in X-Plane open **Plugins → xPilot → Settings → CSL Configuration**, add
+   `$XPLANE_ROOT/Resources/plugins/LiveTraffic/Resources/CSL` as an enabled path, and restart X-Plane. xPilot only
+   loads the paths listed there (the `CSL` array in `plugins/xPilot/Resources/Config.json`, entries
+   `{"Enabled": true, "Path": "..."}`); with the list empty it shows *"There are no valid CSL paths configured"*,
+   even if models sit in its own `CSL` folder. Edit `Config.json` only with X-Plane closed.
    If the installer skips the plugin (empty X-Plane path), write the X-Plane folder to
    `~/Library/Application Support/org.vatsim.xpilot/xplane12path.txt` and run the installer again.
 4. **Little Navmap**: if the archive was downloaded with a browser, run `Prepare Little Xpconnect.command` once
