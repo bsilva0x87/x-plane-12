@@ -5880,8 +5880,8 @@ _joy_BUTN_use662 custom/c172/master_step_on
 _joy_BUTN_use663 custom/c172/master_step_off
 _joy_BUTN_use664 custom/c172/avionics_step_on
 _joy_BUTN_use665 custom/c172/avionics_step_off
-_joy_BUTN_use666 sim/lights/taxi_lights_toggle
-_joy_BUTN_use667 custom/c172/nav_strobe_toggle
+_joy_BUTN_use666 custom/c172/lights_step_on
+_joy_BUTN_use667 custom/c172/lights_step_off
 _joy_BUTN_use668 sim/flight_controls/brakes_toggle_max
 _joy_BUTN_use669 sim/engines/carb_heat_toggle
 _joy_BUTN_use670 sim/fuel/fuel_pump_1_tog

@@ -9,7 +9,7 @@
   "subtitle": "NORMAL & EMERGENCY CHECKLIST — COLD & DARK",
   "sim": "X-PLANE 12 · LAMINAR RESEARCH C172SP",
   "variant": "STEAM (G530/G430) · NOTAS P/ G1000",
-  "revision": "REV 6 · 2026-12-08",
+  "revision": "REV 8 · 2026-12-08",
   "output_name": "C172SP - Checklist Normal e Emergencia (Cold & Dark).pdf",
   "disclaimer": "USO EXCLUSIVO EM SIMULAÇÃO. Baseado no POH Cessna 172S (Seção 3 e 4) e adaptado ao C172SP do X-Plane 12. Não substitui o POH/AFM da aeronave real. Itens sem efeito no simulador são mantidos para formar o hábito do procedimento real (leia em voz alta: desafio → resposta).",
   "sources": [
@@ -95,7 +95,7 @@
         {"c": "Mixture", "r": "IDLE CUTOFF"},
         {"c": "Propeller Area", "r": "CLEAR"},
         {"c": "Master Switch (ALT & BAT)", "r": "ON", "hw": "T1 1º toque = BAT ON · 2º toque = ALT ON."},
-        {"c": "Beacon", "r": "ON", "hw": "Interruptor BEACON no painel (sem botão no yoke)."},
+        {"c": "Beacon", "r": "ON", "hw": "T5 (1º toque) = BEACON."},
         {"c": "Fuel Pump", "r": "ON", "hw": "Alavanca vermelha além do batente = FUEL PUMP (alterna)."},
         {"c": "Mixture", "r": "FULL RICH 3–5 SEC"},
         {"c": "Mixture", "r": "IDLE CUTOFF"},
@@ -105,7 +105,7 @@
         {"c": "Magnetos", "r": "BOTH", "hw": "RESET = magnetos BOTH."},
         {"c": "Oil Pressure (30 SEC MAX)", "r": "CHECK GREEN"},
         {"c": "Ammeter / Volts", "r": "CHECK CHARGING"},
-        {"c": "NAV Lights", "r": "AS REQUIRED", "hw": "T6 liga NAV + STROBE juntos; só NAV, pelo painel."},
+        {"c": "NAV Lights", "r": "AS REQUIRED", "hw": "T5 (2º toque) = NAV."},
         {"c": "Avionics Switch (BUS 1 & BUS 2)", "r": "ON", "hw": "T3 1º toque = BUS 1 ON · 2º toque = BUS 2 ON."},
         {"xp": "Fuel flow deve subir a 3–5 GPH durante o prime. Segure a chave em START (tecla ou arraste) até o motor pegar; não arranque por mais de 10 s seguidos."},
         {"warn": "Sem pressão de óleo em 30 s (60 s em frio) → corte o motor."}
@@ -140,7 +140,7 @@
         {"c": "Heading Indicator", "r": "SET TO COMPASS"},
         {"c": "GPS (G530/G430) / Flight Plan", "r": "LOADED"},
         {"c": "Transponder", "r": "SQUAWK SET · STBY"},
-        {"c": "Taxi Light", "r": "ON", "hw": "T5 = TAXI."},
+        {"c": "Taxi Light", "r": "ON", "hw": "T5 (3º toque) = TAXI."},
         {"c": "Parking Brake", "r": "RELEASE"},
         {"c": "Brakes", "r": "CHECK"}
       ]
@@ -178,7 +178,7 @@
         {"c": "Autopilot", "r": "OFF"},
         {"c": "Wing Flaps", "r": "UP – 10°"},
         {"c": "Departure Briefing", "r": "COMPLETE"},
-        {"c": "Strobe / Landing Lights", "r": "ON", "hw": "T6 = NAV + STROBE · B1 = LANDING ON."},
+        {"c": "Strobe / Landing Lights", "r": "ON", "hw": "T5 (4º toque) = STROBE · B1 = LANDING ON."},
         {"c": "Transponder", "r": "ALT"},
         {"c": "Parking Brake", "r": "RELEASE"},
         {"xp": "Run-up: chave de magneto R → BOTH → L → BOTH (clique no switch). O manual do X-Plane sugere 1700 RPM; o POH real usa 1800 RPM."}
@@ -242,7 +242,7 @@
         {"c": "Seat Backs / Belts", "r": "UPRIGHT · SECURE"},
         {"c": "Fuel Selector Valve", "r": "BOTH"},
         {"c": "Mixture", "r": "RICH"},
-        {"c": "Landing / Taxi Lights", "r": "ON", "hw": "B1 = LANDING ON · T5 = TAXI."},
+        {"c": "Landing / Taxi Lights", "r": "ON", "hw": "B1 = LANDING ON (taxi já ligada pelo T5)."},
         {"c": "Autopilot", "r": "OFF"}
       ]
     },
@@ -277,8 +277,8 @@
       "num": "15", "title": "After Landing", "phase": "RUNWAY CLEAR",
       "items": [
         {"c": "Wing Flaps", "r": "UP"},
-        {"c": "Strobe / Landing Lights", "r": "OFF", "hw": "B2 = LANDING OFF · STROBE pelo painel (T6 apaga NAV junto)."},
-        {"c": "Taxi Light", "r": "ON", "hw": "T5 = TAXI."},
+        {"c": "Strobe / Landing Lights", "r": "OFF", "hw": "B2 = LANDING OFF · T6 (1º toque) = STROBE OFF."},
+        {"c": "Taxi Light", "r": "ON"},
         {"c": "Transponder", "r": "STBY / GND"},
         {"c": "Elevator Trim", "r": "RESET TAKEOFF"},
         {"c": "Fuel Pump", "r": "CHECK OFF"}
@@ -293,7 +293,7 @@
         {"c": "Avionics Switch (BUS 1 & BUS 2)", "r": "OFF", "hw": "T4 1º toque = BUS 1 OFF · 2º toque = BUS 2 OFF."},
         {"c": "Mixture", "r": "IDLE CUTOFF"},
         {"c": "Magnetos (after engine stops)", "r": "OFF"},
-        {"c": "Beacon", "r": "OFF"},
+        {"c": "Beacon", "r": "OFF", "hw": "T6 até apagar: TAXI → NAV → BEACON."},
         {"c": "Master Switch (ALT & BAT)", "r": "OFF", "hw": "T2 1º toque = ALT OFF · 2º toque = BAT OFF."},
         {"c": "Control Lock", "r": "INSTALL"},
         {"c": "Fuel Selector Valve", "r": "LEFT OR RIGHT"},
@@ -444,11 +444,11 @@
         ["T2", "ROCKER 1 ↓", "1º ALT OFF · 2º BAT OFF"],
         ["T3", "ROCKER 2 ↑", "1º AVIONICS BUS 1 ON · 2º BUS 2 ON"],
         ["T4", "ROCKER 2 ↓", "1º AVIONICS BUS 1 OFF · 2º BUS 2 OFF"],
-        ["T5", "ROCKER 3 ↑", "Taxi light (alterna)"],
-        ["T6", "ROCKER 3 ↓", "NAV + STROBE juntos (alterna)"],
+        ["T5", "ROCKER 3 ↑", "Liga: BEACON → NAV → TAXI → STROBE"],
+        ["T6", "ROCKER 3 ↓", "Desliga: STROBE → TAXI → NAV → BEACON"],
         ["A1 / A2", "YOKE ESQ.", "Trim nariz abaixo / acima"],
         ["B1 / B2", "YOKE DIR.", "Landing light ON / OFF"],
-        ["C1 / C2", "YOKE DIR.", "Leme esquerda / direita"],
+        ["C1 / C2", "YOKE DIR.", "Leme esq. / dir. (volta ao centro)"],
         ["D", "VERMELHO DIR.", "Freio de roda (segure)"],
         ["E", "VERMELHO ESQ. (TRÁS)", "Visão padrão (= tecla W)"],
         ["HAT", "8 DIREÇÕES", "Olhar ao redor"],
@@ -464,8 +464,9 @@
       ],
       "notes": [
         "Alavancas: preta = potência · azul = flapes (0/10/20/30°) · vermelha = mistura.",
-        "T5/T6: cada toque inverte o estado (T6: se NAV ou STROBE estiver ligado, apaga os dois). Beacon só pelo painel. Confira o painel antes de seguir o checklist.",
-        "T1–T4 (script xlua do C172): um toque por metade. Master liga BAT → ALT e desliga ALT → BAT; aviônicos BUS 1 → BUS 2.",
+        "T5/T6: uma luz por toque, na ordem da tabela; pouso fica em B1/B2. Confira o painel antes de seguir o checklist.",
+        "T1–T6 (script xlua do C172): um passo por toque. Master liga BAT → ALT e desliga ALT → BAT; aviônicos BUS 1 → BUS 2.",
+        "Leme automático (script xlua): em voo o leme acompanha o manche; no solo, só C1/C2. Em cross-wind, corrija com C1/C2.",
         "Outros aviões usam o perfil geral (liga/desliga separados em T1–T6)."
       ]
     }
