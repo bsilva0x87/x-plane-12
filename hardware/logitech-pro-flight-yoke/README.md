@@ -43,13 +43,13 @@ Slots 0–3 hold other controllers from the reference setup; their identifiers a
 
 | X-Plane axis | Physical | Function | Response curve |
 |---|---|---|---|
-| 100 | Yoke left/right | Roll | Catmull-Rom, softened center (0.5 → 0.32) |
-| 101 | Yoke push/pull | Pitch | Catmull-Rom, softened center (0.5 → 0.28) |
+| 100 | Yoke left/right | Roll | Catmull-Rom, gentle center softening (0.5 → 0.42), 2% null zone |
+| 101 | Yoke push/pull | Pitch | Catmull-Rom, gentle center softening (0.5 → 0.40), 2% null zone |
 | 102 | Left lever (black) | Throttle | Linear |
 | 103 | Middle lever (blue) | **Flaps**, discretized to the 0/10/20/30° detents | Linear |
 | 104 | Right lever (red) | Mixture | Linear |
 
-Null zones are 0 (the yoke has no center slack); flap discretization is `_discretize_flap_axis 1`.
+Pitch and roll get a 2% null zone to stop center jitter; the levers stay linear with no null zone. Values are for the Cessna 172SP profile. Flap discretization is `_discretize_flap_axis 1`.
 
 ### Buttons
 
