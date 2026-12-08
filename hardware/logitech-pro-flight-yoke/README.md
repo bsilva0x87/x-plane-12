@@ -29,9 +29,8 @@ Slots 0–3 hold other controllers from the reference setup; their identifiers a
 ## Install
 
 1. **Quit X-Plane** (it overwrites preferences on exit).
-2. Back up `Output/preferences/` (keep backups outside `control profiles/`, or they show up as profiles).
-3. Copy the files above to their destinations.
-4. Plug in the yoke. X-Plane matches devices by USB location (`_joy_location*`), which is anonymized in these files,
+2. Copy the files above to their destinations.
+3. Plug in the yoke. X-Plane matches devices by USB location (`_joy_location*`), which is anonymized in these files,
    so the yoke shows up as a new device: open **Settings → Joystick**, pick the yoke and load the profile
    **Cessna 172SP**, or remap using the tables below.
 5. Link the profile to the C172 variants in **Settings → Joystick → profile** (the reference setup links
@@ -60,7 +59,7 @@ X-Plane button index = 648 + physical button number. The hat uses 640–647.
 |---|---|---|
 | 640–647 | Hat (8-way) | View: hat switch (look around) |
 | 648 | E (yoke) | Contact ATC |
-| 649 | D (yoke, trigger) | Brakes, hold |
+| 649 | D (yoke, right red button) | Default view (same as the `W` key, resets the cockpit view) |
 | 650 / 651 | Yoke buttons 2 / 3 | Pitch trim down / up |
 | 652 / 653 | B1 / B2 | Landing lights on / off |
 | 654 / 655 | C1 / C2 | Rudder left / right |

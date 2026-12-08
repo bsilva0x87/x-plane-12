@@ -4,8 +4,8 @@ A starting point for VFR training around Curitiba (SBBI/SBCT) with dense scenery
 16 GB of unified memory and a 1920 × 1080 monitor. Use it as a baseline and tune with the frame-rate counter.
 
 Change these in **Settings → Graphics**. They are stored in `Output/preferences/X-Plane.prf` (`renopt_*` keys) and
-`X-Plane Window Positions.prf` (monitor and FOV). If you edit the files directly, quit X-Plane first and keep a
-backup: X-Plane rewrites preferences on exit.
+`X-Plane Window Positions.prf` (monitor and FOV). If you edit the files directly, quit X-Plane first: it rewrites
+preferences on exit.
 
 ## Settings
 
