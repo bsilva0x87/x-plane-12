@@ -58,8 +58,8 @@ X-Plane button index = 648 + physical button number. The hat uses 640–647.
 | Index | Control | Command |
 |---|---|---|
 | 640–647 | Hat (8-way) | View: hat switch (look around) |
-| 648 | E (yoke) | Contact ATC |
-| 649 | D (yoke, right red button) | Default view (same as the `W` key, resets the cockpit view) |
+| 648 | E (yoke, left red button, back) | Default view (same as the `W` key, resets the cockpit view) |
+| 649 | D (yoke, right red button) | Brakes, hold |
 | 650 / 651 | Yoke buttons 2 / 3 | Pitch trim down / up |
 | 652 / 653 | B1 / B2 | Landing lights on / off |
 | 654 / 655 | C1 / C2 | Rudder left / right |
@@ -68,8 +68,8 @@ X-Plane button index = 648 + physical button number. The hat uses 640–647.
 | 659 | Function | Pause toggle |
 | 660 | Start/Stop | Engage starter (hold) |
 | 661 | Reset | Magnetos BOTH |
-| 662 | T1 (rocker 1 up) | Battery toggle |
-| 663 | T2 (rocker 1 down) | Alternator (generator 1) toggle |
+| 662 | T1 (rocker 1 up) | Master ON: alternator on, which also turns the battery on |
+| 663 | T2 (rocker 1 down) | Master OFF: battery off, which also turns the alternator off |
 | 664 | T3 (rocker 2 up) | Avionics toggle |
 | 665 | T4 (rocker 2 down) | Beacon toggle |
 | 666 | T5 (rocker 3 up) | Taxi light toggle |
@@ -81,8 +81,10 @@ X-Plane button index = 648 + physical button number. The hat uses 640–647.
 Each rocker is **one button per direction**, not an up/down switch pair. Guides that treat T1–T6 as six
 independent switches do not match this device.
 
-Each direction toggles one function, so a single press switches it on or off. X-Plane binds one command per
-button and has no native command that switches battery and alternator together, so they stay on T1 and T2.
+T1 and T2 work as the split master switch. X-Plane binds one command per button, but the C172's own script links
+the two halves like the real switch: alternator ON also turns the battery on, and battery OFF also turns the
+alternator off. So T1 (`generator_1_on`) switches both on and T2 (`battery_1_off`) switches both off. To cycle the
+alternator alone, use the ALT switch on the panel. T3–T6 toggle one function per press.
 Ground lights are split across T4–T6 plus B1/B2 (landing lights). These toggles live only in the
 **Cessna 172SP** profile; the base `X-Plane Joystick Settings.prf` (other aircraft) keeps explicit on/off commands.
 
@@ -90,4 +92,4 @@ Ground lights are split across T4–T6 plus B1/B2 (landing lights). These toggle
 
 - Field of view: 80° (`monitor/0/proj/FOVx_renopt` in `X-Plane Window Positions.prf`, not included).
 - The rudder has no axis (no pedals): C1/C2 drive it as buttons. Add pedals as another device if available.
-- The C172 checklist flow uses these controls: battery (T1), alternator (T2), avionics (T3), flaps lever.
+- The C172 checklist flow uses these controls: master on (T1), master off (T2), avionics (T3), flaps lever.

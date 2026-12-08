@@ -5862,8 +5862,8 @@ _joy_BUTN_use644 sim/general/hat_switch_down
 _joy_BUTN_use645 sim/general/hat_switch_down_left
 _joy_BUTN_use646 sim/general/hat_switch_left
 _joy_BUTN_use647 sim/general/hat_switch_up_left
-_joy_BUTN_use648 sim/operation/contact_atc
-_joy_BUTN_use649 sim/view/default_view
+_joy_BUTN_use648 sim/view/default_view
+_joy_BUTN_use649 sim/flight_controls/brakes_regular
 _joy_BUTN_use650 sim/flight_controls/pitch_trim_down
 _joy_BUTN_use651 sim/flight_controls/pitch_trim_up
 _joy_BUTN_use652 sim/lights/landing_lights_on
@@ -5876,8 +5876,8 @@ _joy_BUTN_use658 sim/view/glance_right
 _joy_BUTN_use659 sim/operation/pause_toggle
 _joy_BUTN_use660 sim/starters/engage_starter_1
 _joy_BUTN_use661 sim/magnetos/magnetos_both_1
-_joy_BUTN_use662 sim/electrical/battery_1_toggle
-_joy_BUTN_use663 sim/electrical/generator_1_toggle
+_joy_BUTN_use662 sim/electrical/generator_1_on
+_joy_BUTN_use663 sim/electrical/battery_1_off
 _joy_BUTN_use664 sim/systems/avionics_toggle
 _joy_BUTN_use665 sim/lights/beacon_lights_toggle
 _joy_BUTN_use666 sim/lights/taxi_lights_toggle
