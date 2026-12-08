@@ -1,17 +1,19 @@
 --
--- Auto-rudder for the Laminar C172SP when there are no rudder pedals.
+-- Yoke ground steering for the Laminar C172SP when there are no rudder pedals.
 --
--- In flight the rudder follows the yoke roll input (coordinated turns); on the ground
--- the coupling is off so the yoke does not steer the nosewheel. The rudder buttons
+-- On the ground the rudder follows the yoke roll input, so the yoke steers the nosewheel
+-- (full yoke = full rudder at taxi speed, easing off on the takeoff roll). In the air the
+-- yoke does not move the rudder; use the rudder buttons. The rudder buttons
 -- (sim/flight_controls/rudder_lft / rudder_rgt) add manual rudder on top: it builds up
 -- while a button is held and springs back to centre when it is released.
 --
---   custom/c172/auto_rudder_toggle : turn the roll coupling on/off (manual rudder keeps working)
+--   custom/c172/auto_rudder_toggle : turn the ground coupling on/off (manual rudder keeps working)
 --
 
-GAIN          = 0.35   -- rudder per unit of roll input at full blend
-BLEND_LOW_KT  = 35     -- coupling starts above this indicated airspeed
-BLEND_HIGH_KT = 60     -- full coupling from this speed up
+GROUND_GAIN   = 1.0    -- rudder per unit of roll input when taxiing
+ROLL_GAIN     = 0.35   -- rudder per unit of roll input late in the takeoff roll
+TAXI_KT       = 20     -- full ground gain up to this indicated airspeed
+ROLL_KT       = 50     -- ground gain eases down to ROLL_GAIN by this speed
 MANUAL_RATE   = 2.0    -- manual rudder build-up, full travel per 0.5 s
 RETURN_RATE   = 3.0    -- spring back to centre when the button is released
 SMOOTH_RATE   = 8.0    -- low-pass on the final rudder (1/s)
@@ -45,7 +47,7 @@ end
 
 replace_command("sim/flight_controls/rudder_lft", rudder_lft_CMDhandler)
 replace_command("sim/flight_controls/rudder_rgt", rudder_rgt_CMDhandler)
-create_command("custom/c172/auto_rudder_toggle", "C172: rudder follows yoke roll on/off", auto_rudder_toggle_CMDhandler)
+create_command("custom/c172/auto_rudder_toggle", "C172: yoke steers on the ground on/off", auto_rudder_toggle_CMDhandler)
 
 function aircraft_load()
 	simDR_override_heading = 1
@@ -71,9 +73,9 @@ function before_physics()
 	end
 
 	local coupled = 0
-	if auto_rudder_on == 1 and simDR_on_ground == 0 then
-		local blend = clamp((simDR_ias - BLEND_LOW_KT) / (BLEND_HIGH_KT - BLEND_LOW_KT), 0, 1)
-		coupled = GAIN * blend * simDR_roll_ratio
+	if auto_rudder_on == 1 and simDR_on_ground == 1 then
+		local t = clamp((simDR_ias - TAXI_KT) / (ROLL_KT - TAXI_KT), 0, 1)
+		coupled = (GROUND_GAIN + (ROLL_GAIN - GROUND_GAIN) * t) * simDR_roll_ratio
 	end
 
 	local target = clamp(coupled + manual, -1, 1)

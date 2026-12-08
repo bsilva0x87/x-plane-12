@@ -9,7 +9,7 @@
   "subtitle": "NORMAL & EMERGENCY CHECKLIST — COLD & DARK",
   "sim": "X-PLANE 12 · LAMINAR RESEARCH C172SP",
   "variant": "STEAM (G530/G430) · NOTAS P/ G1000",
-  "revision": "REV 8 · 2026-12-08",
+  "revision": "REV 9 · 2026-12-08",
   "output_name": "C172SP - Checklist Normal e Emergencia (Cold & Dark).pdf",
   "disclaimer": "USO EXCLUSIVO EM SIMULAÇÃO. Baseado no POH Cessna 172S (Seção 3 e 4) e adaptado ao C172SP do X-Plane 12. Não substitui o POH/AFM da aeronave real. Itens sem efeito no simulador são mantidos para formar o hábito do procedimento real (leia em voz alta: desafio → resposta).",
   "sources": [
@@ -466,7 +466,7 @@
         "Alavancas: preta = potência · azul = flapes (0/10/20/30°) · vermelha = mistura.",
         "T5/T6: uma luz por toque, na ordem da tabela; pouso fica em B1/B2. Confira o painel antes de seguir o checklist.",
         "T1–T6 (script xlua do C172): um passo por toque. Master liga BAT → ALT e desliga ALT → BAT; aviônicos BUS 1 → BUS 2.",
-        "Leme automático (script xlua): em voo o leme acompanha o manche; no solo, só C1/C2. Em cross-wind, corrija com C1/C2.",
+        "No solo o manche esterça a bequilha (script xlua; curso total até 20 kt). Em voo o manche não mexe no leme: use C1/C2.",
         "Outros aviões usam o perfil geral (liga/desliga separados em T1–T6)."
       ]
     }
