@@ -9,7 +9,7 @@
   "subtitle": "NORMAL & EMERGENCY CHECKLIST — COLD & DARK",
   "sim": "X-PLANE 12 · LAMINAR RESEARCH CIRRUS SR22",
   "variant": "SR22T TURBO · PERSPECTIVE (G1000) · CAPS",
-  "revision": "REV 1 · 2026-12-05",
+  "revision": "REV 2 · 2026-12-08",
   "output_name": "SR22T - Checklist Normal e Emergencia (Cold & Dark).pdf",
   "disclaimer": "USO EXCLUSIVO EM SIMULAÇÃO. Baseado no POH/AFM Cirrus SR22T (Seções 3 e 4) e adaptado ao SR22T do X-Plane 12. Valores variam por geração (G5/G6/G7): as velocidades seguem o modelo de voo do X-Plane, com as diferenças do POH indicadas. Não substitui o POH/AFM real. Itens sem efeito no sim são mantidos para formar o hábito (leia em voz alta: desafio → resposta).",
   "sources": [
@@ -116,8 +116,8 @@
         {"c": "Landing Light (taxi)", "r": "ON"},
         {"c": "Transponder", "r": "ON (GND)"},
         {"c": "Parking Brake", "r": "RELEASE"},
-        {"c": "Brakes", "r": "CHECK"},
-        {"xp": "Não há farol de táxi separado: a luz de pouso serve para os dois. Use a pista de táxi com freio diferencial (sem nose steering)."}
+        {"c": "Brakes", "r": "CHECK", "hw": "No solo o manche esterça (o X-Plane converte o leme em freio diferencial). Em voo, leme só em C1/C2."},
+        {"xp": "Não há farol de táxi separado: a luz de pouso serve para os dois. Bequilha livre (sem nose steering): curve com freio diferencial."}
       ]
     },
     {

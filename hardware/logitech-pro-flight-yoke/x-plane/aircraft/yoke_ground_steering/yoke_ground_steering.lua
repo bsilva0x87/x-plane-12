@@ -1,13 +1,15 @@
 --
--- Yoke ground steering for the Laminar C172SP when there are no rudder pedals.
+-- Yoke ground steering for Laminar aircraft flown without rudder pedals
+-- (installed in the C172SP / C172SP G1000 and the Cirrus SR22).
 --
 -- On the ground the rudder follows the yoke roll input, so the yoke steers the nosewheel
--- (full yoke = full rudder at taxi speed, easing off on the takeoff roll). In the air the
+-- (full yoke = full rudder at taxi speed, easing off on the takeoff roll). On aircraft with a
+-- castering nosewheel, like the SR22, X-Plane turns that rudder into differential braking. In the air the
 -- yoke does not move the rudder; use the rudder buttons. The rudder buttons
 -- (sim/flight_controls/rudder_lft / rudder_rgt) add manual rudder on top: it builds up
 -- while a button is held and springs back to centre when it is released.
 --
---   custom/c172/auto_rudder_toggle : turn the ground coupling on/off (manual rudder keeps working)
+--   custom/yoke/ground_steering_toggle : turn the ground coupling on/off (manual rudder keeps working)
 --
 
 GROUND_GAIN   = 1.0    -- rudder per unit of roll input when taxiing
@@ -47,7 +49,7 @@ end
 
 replace_command("sim/flight_controls/rudder_lft", rudder_lft_CMDhandler)
 replace_command("sim/flight_controls/rudder_rgt", rudder_rgt_CMDhandler)
-create_command("custom/c172/auto_rudder_toggle", "C172: yoke steers on the ground on/off", auto_rudder_toggle_CMDhandler)
+create_command("custom/yoke/ground_steering_toggle", "Yoke steers on the ground on/off", auto_rudder_toggle_CMDhandler)
 
 function aircraft_load()
 	simDR_override_heading = 1

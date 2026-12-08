@@ -26,7 +26,7 @@ Slots 0–3 hold other controllers from the reference setup; their identifiers a
 | `x-plane/control profiles/Cessna 172SP - Keys.prf` | `X-Plane 12/Output/preferences/control profiles/` |
 | `x-plane/X-Plane Keys.prf` | `X-Plane 12/Output/preferences/` |
 | `x-plane/aircraft/c172_switch_steps/` | `X-Plane 12/Aircraft/Laminar Research/Cessna 172 SP/plugins/xlua/scripts/` (T1–T6 step-by-step switches and lights) |
-| `x-plane/aircraft/c172_auto_rudder/` | same folder (yoke steers the nosewheel on the ground; C1/C2 rudder everywhere) |
+| `x-plane/aircraft/yoke_ground_steering/` | the same `plugins/xlua/scripts/` folder of **both** `Cessna 172 SP` (172SP and G1000) and `Cirrus SR22` (yoke steers on the ground; C1/C2 rudder everywhere) |
 
 ## Install
 
@@ -106,11 +106,12 @@ Exterior lights are on T5/T6 (beacon, nav, taxi, strobe) plus B1/B2 (landing lig
 ### Related settings
 
 - Field of view: 80° (`monitor/0/proj/FOVx_renopt` in `X-Plane Window Positions.prf`, not included).
-- The rudder has no axis (no pedals). In the C172, `c172_auto_rudder.lua` lets the yoke steer on the ground: there
-  the rudder follows the yoke roll input, full yoke giving full rudder up to 20 KIAS and easing to 35 % by 50 KIAS
-  on the takeoff roll. In the air the yoke does not move the rudder; C1/C2 do. C1/C2 work on the ground too, adding
-  to the yoke, building up while held and springing back to centre when released. The script takes over yaw
-  (`override_joystick_heading`), which also replaces X-Plane's own auto-coordination.
-  `custom/c172/auto_rudder_toggle` turns the ground coupling off (not bound by default). Add pedals as another device
-  and remove the script if you get them.
+- The rudder has no axis (no pedals). `yoke_ground_steering.lua`, installed in the C172SP (steam and G1000) and the
+  SR22, lets the yoke steer on the ground: there the rudder follows the yoke roll input, full yoke giving full rudder
+  up to 20 KIAS and easing to 35 % by 50 KIAS on the takeoff roll. The C172 turns that into nosewheel steering; the
+  SR22 has a castering nosewheel, so X-Plane turns it into differential braking (`brake_to_steer_power`). In the air
+  the yoke does not move the rudder; C1/C2 do. C1/C2 work on the ground too, adding to the yoke, building up while
+  held and springing back to centre when released. The script takes over yaw (`override_joystick_heading`), which
+  also replaces X-Plane's own auto-coordination. `custom/yoke/ground_steering_toggle` turns the ground coupling off
+  (not bound by default). Add pedals as another device and remove the script if you get them.
 - The C172 checklist flow uses these controls: master on (T1), master off (T2), avionics on (T3), avionics off (T4), flaps lever.
