@@ -5871,11 +5871,11 @@ _joy_BUTN_use653 sim/lights/landing_lights_off
 _joy_BUTN_use654 sim/flight_controls/rudder_lft
 _joy_BUTN_use655 sim/flight_controls/rudder_rgt
 _joy_BUTN_use656 sim/view/glance_left
-_joy_BUTN_use657 sim/none/none
+_joy_BUTN_use657 sim/view/forward_with_nothing
 _joy_BUTN_use658 sim/view/glance_right
-_joy_BUTN_use659 sim/none/none
-_joy_BUTN_use660 sim/none/none
-_joy_BUTN_use661 sim/none/none
+_joy_BUTN_use659 sim/operation/pause_toggle
+_joy_BUTN_use660 sim/starters/engage_starter_1
+_joy_BUTN_use661 sim/magnetos/magnetos_both_1
 _joy_BUTN_use662 sim/electrical/battery_1_toggle
 _joy_BUTN_use663 sim/electrical/generator_1_toggle
 _joy_BUTN_use664 sim/systems/avionics_toggle
@@ -5883,8 +5883,8 @@ _joy_BUTN_use665 sim/lights/beacon_lights_toggle
 _joy_BUTN_use666 sim/lights/taxi_lights_toggle
 _joy_BUTN_use667 sim/lights/nav_lights_toggle
 _joy_BUTN_use668 sim/flight_controls/brakes_toggle_max
-_joy_BUTN_use669 sim/none/none
-_joy_BUTN_use670 sim/none/none
+_joy_BUTN_use669 sim/engines/carb_heat_toggle
+_joy_BUTN_use670 sim/fuel/fuel_pump_1_tog
 _joy_BUTN_use671 sim/none/none
 _joy_BUTN_use672 sim/none/none
 _joy_BUTN_use673 sim/none/none

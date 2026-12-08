@@ -63,7 +63,11 @@ X-Plane button index = 648 + physical button number. The hat uses 640–647.
 | 650 / 651 | Yoke buttons 2 / 3 | Pitch trim down / up |
 | 652 / 653 | B1 / B2 | Landing lights on / off |
 | 654 / 655 | C1 / C2 | Rudder left / right |
-| 656 / 658 | Yoke buttons 8 / 10 | Glance left / right |
+| 656 / 658 | Mode dial left / right | Glance left / right |
+| 657 | Mode dial center | Forward view, no panel |
+| 659 | Function | Pause toggle |
+| 660 | Start/Stop | Engage starter (hold) |
+| 661 | Reset | Magnetos BOTH |
 | 662 | T1 (rocker 1 up) | Battery toggle |
 | 663 | T2 (rocker 1 down) | Alternator (generator 1) toggle |
 | 664 | T3 (rocker 2 up) | Avionics toggle |
@@ -71,6 +75,8 @@ X-Plane button index = 648 + physical button number. The hat uses 640–647.
 | 666 | T5 (rocker 3 up) | Taxi light toggle |
 | 667 | T6 (rocker 3 down) | Nav lights toggle |
 | 668 | Throttle lever detent (pulled past idle) | Parking brake toggle |
+| 669 | Middle lever detent (pulled past its stop) | Carb heat toggle (for carbureted aircraft such as the C152; no effect on the fuel-injected 172SP) |
+| 670 | Mixture lever detent (pulled past its stop) | Fuel pump toggle |
 
 Each rocker is **one button per direction**, not an up/down switch pair. Guides that treat T1–T6 as six
 independent switches do not match this device.
