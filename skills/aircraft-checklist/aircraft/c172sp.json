@@ -9,7 +9,7 @@
   "subtitle": "NORMAL & EMERGENCY CHECKLIST — COLD & DARK",
   "sim": "X-PLANE 12 · LAMINAR RESEARCH C172SP",
   "variant": "STEAM (G530/G430) · NOTAS P/ G1000",
-  "revision": "REV 3 · 2026-12-08",
+  "revision": "REV 6 · 2026-12-08",
   "output_name": "C172SP - Checklist Normal e Emergencia (Cold & Dark).pdf",
   "disclaimer": "USO EXCLUSIVO EM SIMULAÇÃO. Baseado no POH Cessna 172S (Seção 3 e 4) e adaptado ao C172SP do X-Plane 12. Não substitui o POH/AFM da aeronave real. Itens sem efeito no simulador são mantidos para formar o hábito do procedimento real (leia em voz alta: desafio → resposta).",
   "sources": [
@@ -40,7 +40,7 @@
         {"c": "Control Wheel Lock", "r": "REMOVE"},
         {"c": "Magnetos", "r": "OFF"},
         {"c": "Avionics Switch (BUS 1 & BUS 2)", "r": "OFF"},
-        {"c": "Master Switch (ALT & BAT)", "r": "ON", "hw": "T1 = MASTER ON (BAT + ALT)."},
+        {"c": "Master Switch (ALT & BAT)", "r": "ON", "hw": "T1 1º toque = BAT ON · 2º toque = ALT ON."},
         {"c": "Volts", "r": "CHECK 24V MIN"},
         {"c": "Fuel Quantity Indicators", "r": "CHECK"},
         {"c": "Avionics Switch (BUS 1)", "r": "ON"},
@@ -52,7 +52,7 @@
         {"c": "Wing Flaps", "r": "EXTEND (FULL)", "hw": "Alavanca azul toda para trás = flapes 30°."},
         {"c": "Pitot Heat", "r": "ON 30 SEC · OFF"},
         {"c": "Exterior Lights (all)", "r": "ON · CHECK · OFF"},
-        {"c": "Master Switch (ALT & BAT)", "r": "OFF", "hw": "T2 = MASTER OFF (ALT + BAT)."},
+        {"c": "Master Switch (ALT & BAT)", "r": "OFF", "hw": "T2 1º toque = ALT OFF · 2º toque = BAT OFF."},
         {"c": "Elevator Trim", "r": "TAKEOFF", "hw": "A1 / A2 = trim nariz abaixo / acima."},
         {"xp": "G1000: STBY BATT → TEST (20 s, luz TEST acesa) → ARM, antes do MASTER ON."}
       ]
@@ -94,8 +94,8 @@
         {"c": "Throttle", "r": "OPEN 1/4 INCH"},
         {"c": "Mixture", "r": "IDLE CUTOFF"},
         {"c": "Propeller Area", "r": "CLEAR"},
-        {"c": "Master Switch (ALT & BAT)", "r": "ON", "hw": "T1 = MASTER ON (BAT + ALT)."},
-        {"c": "Beacon", "r": "ON", "hw": "T4 = BEACON."},
+        {"c": "Master Switch (ALT & BAT)", "r": "ON", "hw": "T1 1º toque = BAT ON · 2º toque = ALT ON."},
+        {"c": "Beacon", "r": "ON", "hw": "Interruptor BEACON no painel (sem botão no yoke)."},
         {"c": "Fuel Pump", "r": "ON", "hw": "Alavanca vermelha além do batente = FUEL PUMP (alterna)."},
         {"c": "Mixture", "r": "FULL RICH 3–5 SEC"},
         {"c": "Mixture", "r": "IDLE CUTOFF"},
@@ -105,8 +105,8 @@
         {"c": "Magnetos", "r": "BOTH", "hw": "RESET = magnetos BOTH."},
         {"c": "Oil Pressure (30 SEC MAX)", "r": "CHECK GREEN"},
         {"c": "Ammeter / Volts", "r": "CHECK CHARGING"},
-        {"c": "NAV Lights", "r": "AS REQUIRED", "hw": "T6 = NAV."},
-        {"c": "Avionics Switch (BUS 1 & BUS 2)", "r": "ON", "hw": "T3 = AVIONICS."},
+        {"c": "NAV Lights", "r": "AS REQUIRED", "hw": "T6 liga NAV + STROBE juntos; só NAV, pelo painel."},
+        {"c": "Avionics Switch (BUS 1 & BUS 2)", "r": "ON", "hw": "T3 1º toque = BUS 1 ON · 2º toque = BUS 2 ON."},
         {"xp": "Fuel flow deve subir a 3–5 GPH durante o prime. Segure a chave em START (tecla ou arraste) até o motor pegar; não arranque por mais de 10 s seguidos."},
         {"warn": "Sem pressão de óleo em 30 s (60 s em frio) → corte o motor."}
       ]
@@ -178,7 +178,7 @@
         {"c": "Autopilot", "r": "OFF"},
         {"c": "Wing Flaps", "r": "UP – 10°"},
         {"c": "Departure Briefing", "r": "COMPLETE"},
-        {"c": "Strobe / Landing Lights", "r": "ON", "hw": "B1 = LANDING LIGHTS ON."},
+        {"c": "Strobe / Landing Lights", "r": "ON", "hw": "T6 = NAV + STROBE · B1 = LANDING ON."},
         {"c": "Transponder", "r": "ALT"},
         {"c": "Parking Brake", "r": "RELEASE"},
         {"xp": "Run-up: chave de magneto R → BOTH → L → BOTH (clique no switch). O manual do X-Plane sugere 1700 RPM; o POH real usa 1800 RPM."}
@@ -277,7 +277,7 @@
       "num": "15", "title": "After Landing", "phase": "RUNWAY CLEAR",
       "items": [
         {"c": "Wing Flaps", "r": "UP"},
-        {"c": "Strobe / Landing Lights", "r": "OFF", "hw": "B2 = LANDING OFF."},
+        {"c": "Strobe / Landing Lights", "r": "OFF", "hw": "B2 = LANDING OFF · STROBE pelo painel (T6 apaga NAV junto)."},
         {"c": "Taxi Light", "r": "ON", "hw": "T5 = TAXI."},
         {"c": "Transponder", "r": "STBY / GND"},
         {"c": "Elevator Trim", "r": "RESET TAKEOFF"},
@@ -290,11 +290,11 @@
         {"c": "Parking Brake", "r": "SET", "hw": "Puxe o manete além do batente de idle."},
         {"c": "Throttle", "r": "IDLE (1000 RPM)"},
         {"c": "Electrical Equipment (exc. beacon)", "r": "OFF"},
-        {"c": "Avionics Switch (BUS 1 & BUS 2)", "r": "OFF", "hw": "T3 = AVIONICS."},
+        {"c": "Avionics Switch (BUS 1 & BUS 2)", "r": "OFF", "hw": "T4 1º toque = BUS 1 OFF · 2º toque = BUS 2 OFF."},
         {"c": "Mixture", "r": "IDLE CUTOFF"},
         {"c": "Magnetos (after engine stops)", "r": "OFF"},
-        {"c": "Beacon", "r": "OFF", "hw": "T4 = BEACON."},
-        {"c": "Master Switch (ALT & BAT)", "r": "OFF", "hw": "T2 = MASTER OFF (ALT + BAT)."},
+        {"c": "Beacon", "r": "OFF"},
+        {"c": "Master Switch (ALT & BAT)", "r": "OFF", "hw": "T2 1º toque = ALT OFF · 2º toque = BAT OFF."},
         {"c": "Control Lock", "r": "INSTALL"},
         {"c": "Fuel Selector Valve", "r": "LEFT OR RIGHT"},
         {"c": "Hobbs / Tach / Logbook", "r": "RECORD"},
@@ -390,9 +390,9 @@
     {
       "num": "E7", "title": "Electrical Fire — In Flight", "phase": "EMERGENCY", "kind": "emergency",
       "items": [
-        {"c": "Master Switch (ALT & BAT)", "r": "OFF", "memory": true, "hw": "T2 = MASTER OFF (ALT + BAT)."},
+        {"c": "Master Switch (ALT & BAT)", "r": "OFF", "memory": true, "hw": "T2 1º toque = ALT OFF · 2º toque = BAT OFF."},
         {"c": "Vents / Cabin Air / Heat", "r": "CLOSED", "memory": true},
-        {"c": "Avionics Switch (BUS 1 & BUS 2)", "r": "OFF", "hw": "T3 = AVIONICS."},
+        {"c": "Avionics Switch (BUS 1 & BUS 2)", "r": "OFF", "hw": "T4 1º toque = BUS 1 OFF · 2º toque = BUS 2 OFF."},
         {"c": "All Other Switches (exc. mags)", "r": "OFF"},
         {"c": "Vents (fire out)", "r": "OPEN"},
         {"note": "Se o voo precisar continuar: religue MASTER e cada equipamento um a um, observando o retorno do fogo."}
@@ -402,10 +402,10 @@
       "num": "E8", "title": "Alternator Failure / Low Volts", "phase": "ABNORMAL", "kind": "emergency",
       "items": [
         {"c": "Ammeter / Volts", "r": "CHECK"},
-        {"c": "Master Switch (ALT only)", "r": "OFF · THEN ON", "hw": "Interruptor ALT no painel (mouse); T1/T2 movem os dois."},
+        {"c": "Master Switch (ALT only)", "r": "OFF · THEN ON", "hw": "T2 (1 toque) = ALT OFF · T1 (1 toque) = ALT ON."},
         {"c": "If no charge — Electrical load", "r": "REDUCE"},
         {"c": "Flight", "r": "LAND AS SOON AS PRACTICAL"},
-        {"xp": "Treino de pane: Failures → Electrical → Alternator 1. Recicle só o ALT pelo painel."}
+        {"xp": "Treino de pane: Failures → Electrical → Alternator 1. Recicle o ALT com T2 e depois T1 (um toque cada)."}
       ]
     },
     {
@@ -440,12 +440,12 @@
       "type": "table", "num": "Y", "title": "Yoke — Botões (perfil C172SP)", "page_break": true,
       "header": ["CONTROLE", "POSIÇÃO", "FUNÇÃO"],
       "rows": [
-        ["T1", "ROCKER 1 ↑", "Master ON (BAT + ALT)"],
-        ["T2", "ROCKER 1 ↓", "Master OFF (ALT + BAT)"],
-        ["T3", "ROCKER 2 ↑", "Aviônicos (alterna)"],
-        ["T4", "ROCKER 2 ↓", "Beacon (alterna)"],
+        ["T1", "ROCKER 1 ↑", "1º BAT ON · 2º ALT ON"],
+        ["T2", "ROCKER 1 ↓", "1º ALT OFF · 2º BAT OFF"],
+        ["T3", "ROCKER 2 ↑", "1º AVIONICS BUS 1 ON · 2º BUS 2 ON"],
+        ["T4", "ROCKER 2 ↓", "1º AVIONICS BUS 1 OFF · 2º BUS 2 OFF"],
         ["T5", "ROCKER 3 ↑", "Taxi light (alterna)"],
-        ["T6", "ROCKER 3 ↓", "Nav lights (alterna)"],
+        ["T6", "ROCKER 3 ↓", "NAV + STROBE juntos (alterna)"],
         ["A1 / A2", "YOKE ESQ.", "Trim nariz abaixo / acima"],
         ["B1 / B2", "YOKE DIR.", "Landing light ON / OFF"],
         ["C1 / C2", "YOKE DIR.", "Leme esquerda / direita"],
@@ -464,8 +464,8 @@
       ],
       "notes": [
         "Alavancas: preta = potência · azul = flapes (0/10/20/30°) · vermelha = mistura.",
-        "T3–T6: cada toque inverte o estado. Confira no painel antes de seguir o checklist.",
-        "T1/T2 seguem o interruptor dividido real: ALT ON liga a BAT junto; BAT OFF desliga o ALT junto.",
+        "T5/T6: cada toque inverte o estado (T6: se NAV ou STROBE estiver ligado, apaga os dois). Beacon só pelo painel. Confira o painel antes de seguir o checklist.",
+        "T1–T4 (script xlua do C172): um toque por metade. Master liga BAT → ALT e desliga ALT → BAT; aviônicos BUS 1 → BUS 2.",
         "Outros aviões usam o perfil geral (liga/desliga separados em T1–T6)."
       ]
     }

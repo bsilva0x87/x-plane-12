@@ -25,6 +25,7 @@ Slots 0–3 hold other controllers from the reference setup; their identifiers a
 | `x-plane/control profiles/Cessna 172SP - Joysticks.prf` | `X-Plane 12/Output/preferences/control profiles/` |
 | `x-plane/control profiles/Cessna 172SP - Keys.prf` | `X-Plane 12/Output/preferences/control profiles/` |
 | `x-plane/X-Plane Keys.prf` | `X-Plane 12/Output/preferences/` |
+| `x-plane/aircraft/c172_switch_steps/` | `X-Plane 12/Aircraft/Laminar Research/Cessna 172 SP/plugins/xlua/scripts/` (T1–T4 two-step switches, T6 nav + strobe) |
 
 ## Install
 
@@ -68,12 +69,12 @@ X-Plane button index = 648 + physical button number. The hat uses 640–647.
 | 659 | Function | Pause toggle |
 | 660 | Start/Stop | Engage starter (hold) |
 | 661 | Reset | Magnetos BOTH |
-| 662 | T1 (rocker 1 up) | Master ON: alternator on, which also turns the battery on |
-| 663 | T2 (rocker 1 down) | Master OFF: battery off, which also turns the alternator off |
-| 664 | T3 (rocker 2 up) | Avionics toggle |
-| 665 | T4 (rocker 2 down) | Beacon toggle |
+| 662 | T1 (rocker 1 up) | Master ON in two steps: 1st press BAT ON, 2nd press ALT ON |
+| 663 | T2 (rocker 1 down) | Master OFF in two steps: 1st press ALT OFF, 2nd press BAT OFF |
+| 664 | T3 (rocker 2 up) | Avionics ON in two steps: 1st press BUS 1 ON, 2nd press BUS 2 ON |
+| 665 | T4 (rocker 2 down) | Avionics OFF in two steps: 1st press BUS 1 OFF, 2nd press BUS 2 OFF |
 | 666 | T5 (rocker 3 up) | Taxi light toggle |
-| 667 | T6 (rocker 3 down) | Nav lights toggle |
+| 667 | T6 (rocker 3 down) | Nav + strobe lights together: if either is on, both off; else both on |
 | 668 | Throttle lever detent (pulled past idle) | Parking brake toggle |
 | 669 | Middle lever detent (pulled past its stop) | Carb heat toggle (for carbureted aircraft such as the C152; no effect on the fuel-injected 172SP) |
 | 670 | Mixture lever detent (pulled past its stop) | Fuel pump toggle |
@@ -81,15 +82,27 @@ X-Plane button index = 648 + physical button number. The hat uses 640–647.
 Each rocker is **one button per direction**, not an up/down switch pair. Guides that treat T1–T6 as six
 independent switches do not match this device.
 
-T1 and T2 work as the split master switch. X-Plane binds one command per button, but the C172's own script links
-the two halves like the real switch: alternator ON also turns the battery on, and battery OFF also turns the
-alternator off. So T1 (`generator_1_on`) switches both on and T2 (`battery_1_off`) switches both off. To cycle the
-alternator alone, use the ALT switch on the panel. T3–T6 toggle one function per press.
-Ground lights are split across T4–T6 plus B1/B2 (landing lights). These toggles live only in the
+T1–T4 work in two steps, one switch half per press. X-Plane binds one fixed command per button, so the step
+logic lives in a small xlua script (`c172_switch_steps.lua`) that adds five commands to the Laminar C172:
+
+| Command | Button | 1st press | 2nd press |
+|---|---|---|---|
+| `custom/c172/master_step_on` | T1 | BAT ON | ALT ON |
+| `custom/c172/master_step_off` | T2 | ALT OFF | BAT OFF |
+| `custom/c172/avionics_step_on` | T3 | Avionics BUS 1 ON | Avionics BUS 2 ON |
+| `custom/c172/avionics_step_off` | T4 | Avionics BUS 1 OFF | Avionics BUS 2 OFF |
+| `custom/c172/nav_strobe_toggle` | T6 | Nav + strobe ON (or both OFF if either is on) | same |
+
+The C172's own electrical script links the master halves like the real switch (ALT ON pulls BAT on, BAT OFF pulls
+ALT off), so switching on always goes BAT first, then ALT. In the steam C172, avionics BUS 2 is modelled with the
+cross-tie; the G1000 uses one avionics command for both switches, so its first press powers all avionics. The
+script covers the 172SP, G1000 and seaplane variants, which share one xlua plugin. An X-Plane update can remove it;
+copy it back if T1–T4 or T6 stop responding. T5 toggles the taxi light; the beacon has no button (use the panel).
+Ground lights are split across T5/T6 plus B1/B2 (landing lights). These toggles live only in the
 **Cessna 172SP** profile; the base `X-Plane Joystick Settings.prf` (other aircraft) keeps explicit on/off commands.
 
 ### Related settings
 
 - Field of view: 80° (`monitor/0/proj/FOVx_renopt` in `X-Plane Window Positions.prf`, not included).
 - The rudder has no axis (no pedals): C1/C2 drive it as buttons. Add pedals as another device if available.
-- The C172 checklist flow uses these controls: master on (T1), master off (T2), avionics (T3), flaps lever.
+- The C172 checklist flow uses these controls: master on (T1), master off (T2), avionics on (T3), avionics off (T4), flaps lever.
