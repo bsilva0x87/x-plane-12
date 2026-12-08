@@ -70,4 +70,6 @@ body { font-family: 'CL Mono', 'SF Mono', Menlo, 'Courier New', monospace; font-
 .sec.table td { padding: .55mm 1mm; border-bottom: .35pt solid var(--hair); }
 .sec.table td:first-child { font-weight: 800; }
 .sec.table td:nth-child(2) { font-weight: 800; text-align: right; white-space: nowrap; }
+.sec.table th:nth-child(2) { text-align: right; }
+.sec.table td:nth-child(2), .sec.table th:nth-child(2) { padding-right: 3mm; }
 .sec.table tr:nth-child(even) td { background: #f6f6f6; }

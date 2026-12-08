@@ -9,7 +9,7 @@
   "subtitle": "NORMAL & EMERGENCY CHECKLIST — COLD & DARK",
   "sim": "X-PLANE 12 · LAMINAR RESEARCH C172SP",
   "variant": "STEAM (G530/G430) · NOTAS P/ G1000",
-  "revision": "REV 1 · 2026-12-05",
+  "revision": "REV 2 · 2026-12-08",
   "output_name": "C172SP - Checklist Normal e Emergencia (Cold & Dark).pdf",
   "disclaimer": "USO EXCLUSIVO EM SIMULAÇÃO. Baseado no POH Cessna 172S (Seção 3 e 4) e adaptado ao C172SP do X-Plane 12. Não substitui o POH/AFM da aeronave real. Itens sem efeito no simulador são mantidos para formar o hábito do procedimento real (leia em voz alta: desafio → resposta).",
   "sources": [
@@ -26,7 +26,7 @@
         {"c": "Location", "r": "RAMP / PARKING"},
         {"c": "Weather / Time", "r": "SET"},
         {"c": "Fuel & Payload (W&B)", "r": "SET · WITHIN LIMITS"},
-        {"c": "Joystick profile", "r": "LOADED · AXES CHECK"},
+        {"c": "Joystick profile", "r": "LOADED · AXES CHECK", "hw": "Perfil Cessna 172SP. Mapa dos botões do yoke na última página."},
         {"xp": "Cold & dark = aeronave carrega com tudo desligado. Confira no menu Flight Configuration antes de clicar em Start Flight."}
       ]
     },
@@ -40,7 +40,7 @@
         {"c": "Control Wheel Lock", "r": "REMOVE"},
         {"c": "Magnetos", "r": "OFF"},
         {"c": "Avionics Switch (BUS 1 & BUS 2)", "r": "OFF"},
-        {"c": "Master Switch (ALT & BAT)", "r": "ON", "hw": "T1 = BAT ON · T3 = ALT ON."},
+        {"c": "Master Switch (ALT & BAT)", "r": "ON", "hw": "T1 = BAT · T2 = ALT (cada toque alterna)."},
         {"c": "Volts", "r": "CHECK 24V MIN"},
         {"c": "Fuel Quantity Indicators", "r": "CHECK"},
         {"c": "Avionics Switch (BUS 1)", "r": "ON"},
@@ -52,8 +52,8 @@
         {"c": "Wing Flaps", "r": "EXTEND (FULL)", "hw": "Alavanca azul toda para trás = flapes 30°."},
         {"c": "Pitot Heat", "r": "ON 30 SEC · OFF"},
         {"c": "Exterior Lights (all)", "r": "ON · CHECK · OFF"},
-        {"c": "Master Switch (ALT & BAT)", "r": "OFF", "hw": "T4 = ALT OFF · T2 = BAT OFF."},
-        {"c": "Elevator Trim", "r": "TAKEOFF"},
+        {"c": "Master Switch (ALT & BAT)", "r": "OFF", "hw": "T2 = ALT · T1 = BAT."},
+        {"c": "Elevator Trim", "r": "TAKEOFF", "hw": "A1 / A2 = trim nariz abaixo / acima."},
         {"xp": "G1000: STBY BATT → TEST (20 s, luz TEST acesa) → ARM, antes do MASTER ON."}
       ]
     },
@@ -94,19 +94,19 @@
         {"c": "Throttle", "r": "OPEN 1/4 INCH"},
         {"c": "Mixture", "r": "IDLE CUTOFF"},
         {"c": "Propeller Area", "r": "CLEAR"},
-        {"c": "Master Switch (ALT & BAT)", "r": "ON", "hw": "T1 (BAT) + T3 (ALT)."},
-        {"c": "Beacon", "r": "ON"},
-        {"c": "Fuel Pump", "r": "ON"},
+        {"c": "Master Switch (ALT & BAT)", "r": "ON", "hw": "T1 (BAT) + T2 (ALT)."},
+        {"c": "Beacon", "r": "ON", "hw": "T4 = BEACON."},
+        {"c": "Fuel Pump", "r": "ON", "hw": "Alavanca vermelha além do batente = FUEL PUMP (alterna)."},
         {"c": "Mixture", "r": "FULL RICH 3–5 SEC"},
         {"c": "Mixture", "r": "IDLE CUTOFF"},
-        {"c": "Fuel Pump", "r": "OFF"},
-        {"c": "Magnetos", "r": "START"},
+        {"c": "Fuel Pump", "r": "OFF", "hw": "Alavanca vermelha além do batente de novo."},
+        {"c": "Magnetos", "r": "START", "hw": "START/STOP = partida enquanto pressionado."},
         {"c": "Mixture (when engine starts)", "r": "ADVANCE TO RICH"},
-        {"c": "Magnetos", "r": "BOTH"},
+        {"c": "Magnetos", "r": "BOTH", "hw": "RESET = magnetos BOTH."},
         {"c": "Oil Pressure (30 SEC MAX)", "r": "CHECK GREEN"},
         {"c": "Ammeter / Volts", "r": "CHECK CHARGING"},
-        {"c": "NAV Lights", "r": "AS REQUIRED"},
-        {"c": "Avionics Switch (BUS 1 & BUS 2)", "r": "ON", "hw": "T5 = AVIONICS ON."},
+        {"c": "NAV Lights", "r": "AS REQUIRED", "hw": "T6 = NAV."},
+        {"c": "Avionics Switch (BUS 1 & BUS 2)", "r": "ON", "hw": "T3 = AVIONICS."},
         {"xp": "Fuel flow deve subir a 3–5 GPH durante o prime. Segure a chave em START (tecla ou arraste) até o motor pegar; não arranque por mais de 10 s seguidos."},
         {"warn": "Sem pressão de óleo em 30 s (60 s em frio) → corte o motor."}
       ]
@@ -133,17 +133,16 @@
       "num": "06", "title": "After Start / Before Taxi", "phase": "GROUND",
       "items": [
         {"c": "Throttle", "r": "1000 RPM"},
-        {"c": "Flaps", "r": "RETRACT (UP)", "hw": "Alavanca azul toda à frente."},
+        {"c": "Flaps", "r": "RETRACT (UP)"},
         {"c": "Radios / Intercom", "r": "ON & SET"},
         {"c": "ATIS / Clearance", "r": "OBTAINED"},
         {"c": "Altimeter", "r": "SET (QNH)"},
         {"c": "Heading Indicator", "r": "SET TO COMPASS"},
         {"c": "GPS (G530/G430) / Flight Plan", "r": "LOADED"},
         {"c": "Transponder", "r": "SQUAWK SET · STBY"},
-        {"c": "Taxi Light", "r": "ON"},
+        {"c": "Taxi Light", "r": "ON", "hw": "T5 = TAXI."},
         {"c": "Parking Brake", "r": "RELEASE"},
-        {"c": "Brakes", "r": "CHECK"},
-        {"xp": "Contact ATC (gatilho E do yoke) abre a janela de ATC do X-Plane / PTT na rede."}
+        {"c": "Brakes", "r": "CHECK"}
       ]
     },
     {
@@ -167,7 +166,7 @@
         {"c": "Fuel Quantity", "r": "CHECK"},
         {"c": "Mixture", "r": "RICH"},
         {"c": "Fuel Selector Valve", "r": "RECHECK BOTH"},
-        {"c": "Elevator Trim", "r": "TAKEOFF"},
+        {"c": "Elevator Trim", "r": "TAKEOFF", "hw": "A1 / A2 = trim."},
         {"c": "Throttle", "r": "1800 RPM"},
         {"c": "Magnetos L / R / BOTH", "r": "150 DROP · 50 DIFF"},
         {"c": "Vacuum (Suction)", "r": "CHECK GREEN"},
@@ -243,7 +242,7 @@
         {"c": "Seat Backs / Belts", "r": "UPRIGHT · SECURE"},
         {"c": "Fuel Selector Valve", "r": "BOTH"},
         {"c": "Mixture", "r": "RICH"},
-        {"c": "Landing / Taxi Lights", "r": "ON"},
+        {"c": "Landing / Taxi Lights", "r": "ON", "hw": "B1 = LANDING ON · T5 = TAXI."},
         {"c": "Autopilot", "r": "OFF"}
       ]
     },
@@ -257,7 +256,7 @@
         {"c": "Elevator Trim", "r": "ADJUST"},
         {"c": "Touchdown", "r": "MAIN WHEELS FIRST"},
         {"c": "Landing Roll", "r": "LOWER NOSE WHEEL"},
-        {"c": "Braking", "r": "MINIMUM REQUIRED", "hw": "Botão D (vermelho, direita) = freio de roda enquanto pressionado."},
+        {"c": "Braking", "r": "MINIMUM REQUIRED", "hw": "Tecla B = freio de roda enquanto pressionada."},
         {"sub": "Short field"},
         {"c": "Airspeed (flaps UP)", "r": "65–75 KIAS"},
         {"c": "Wing Flaps", "r": "FULL (30°)"},
@@ -278,36 +277,35 @@
       "num": "15", "title": "After Landing", "phase": "RUNWAY CLEAR",
       "items": [
         {"c": "Wing Flaps", "r": "UP"},
-        {"c": "Strobe / Landing Lights", "r": "OFF"},
-        {"c": "Taxi Light", "r": "ON"},
+        {"c": "Strobe / Landing Lights", "r": "OFF", "hw": "B2 = LANDING OFF."},
+        {"c": "Taxi Light", "r": "ON", "hw": "T5 = TAXI."},
         {"c": "Transponder", "r": "STBY / GND"},
         {"c": "Elevator Trim", "r": "RESET TAKEOFF"},
         {"c": "Fuel Pump", "r": "CHECK OFF"}
       ]
     },
     {
-      "num": "16", "title": "Shutdown & Securing", "phase": "PARKING",
+      "num": "16", "title": "Shutdown & Securing", "phase": "PARKING", "end": "END OF NORMAL PROCEDURES",
       "items": [
         {"c": "Parking Brake", "r": "SET", "hw": "Puxe o manete além do batente de idle."},
         {"c": "Throttle", "r": "IDLE (1000 RPM)"},
         {"c": "Electrical Equipment (exc. beacon)", "r": "OFF"},
-        {"c": "Avionics Switch (BUS 1 & BUS 2)", "r": "OFF", "hw": "T6 = AVIONICS OFF."},
+        {"c": "Avionics Switch (BUS 1 & BUS 2)", "r": "OFF", "hw": "T3 = AVIONICS."},
         {"c": "Mixture", "r": "IDLE CUTOFF"},
         {"c": "Magnetos (after engine stops)", "r": "OFF"},
-        {"c": "Beacon", "r": "OFF"},
-        {"c": "Master Switch (ALT & BAT)", "r": "OFF", "hw": "T4 (ALT OFF) + T2 (BAT OFF)."},
+        {"c": "Beacon", "r": "OFF", "hw": "T4 = BEACON."},
+        {"c": "Master Switch (ALT & BAT)", "r": "OFF", "hw": "T2 (ALT) + T1 (BAT)."},
         {"c": "Control Lock", "r": "INSTALL"},
         {"c": "Fuel Selector Valve", "r": "LEFT OR RIGHT"},
         {"c": "Hobbs / Tach / Logbook", "r": "RECORD"},
         {"xp": "G1000: STBY BATT → OFF depois do MASTER. Mixture em cutoff com o motor em idle evita pós-ignição."}
-      ],
-      "end": "END OF NORMAL PROCEDURES"
+      ]
     },
     {
       "num": "E1", "title": "Engine Failure — Takeoff Roll", "phase": "EMERGENCY", "kind": "emergency", "page_break": true,
       "items": [
         {"c": "Throttle", "r": "IDLE", "memory": true},
-        {"c": "Brakes", "r": "APPLY", "memory": true},
+        {"c": "Brakes", "r": "APPLY", "memory": true, "hw": "Tecla B."},
         {"c": "Wing Flaps", "r": "RETRACT"},
         {"c": "Mixture", "r": "IDLE CUTOFF"},
         {"c": "Magnetos", "r": "OFF"},
@@ -335,9 +333,9 @@
         {"c": "Airspeed (best glide)", "r": "68 KIAS", "memory": true},
         {"c": "Fuel Shutoff Valve", "r": "ON (PUSH IN)"},
         {"c": "Fuel Selector Valve", "r": "BOTH"},
-        {"c": "Fuel Pump", "r": "ON"},
+        {"c": "Fuel Pump", "r": "ON", "hw": "Alavanca vermelha além do batente = FUEL PUMP."},
         {"c": "Mixture", "r": "RICH"},
-        {"c": "Magnetos", "r": "BOTH (START IF PROP STOPPED)"},
+        {"c": "Magnetos", "r": "BOTH (START IF PROP STOPPED)", "hw": "RESET = BOTH · START/STOP = partida."},
         {"c": "Fuel Pump (engine running)", "r": "OFF"},
         {"note": "Sem partida: prepare pouso forçado sem motor (E4)."}
       ]
@@ -362,7 +360,7 @@
     {
       "num": "E5", "title": "Engine Fire — During Start", "phase": "EMERGENCY", "kind": "emergency",
       "items": [
-        {"c": "Magnetos", "r": "START (CONTINUE CRANKING)", "memory": true},
+        {"c": "Magnetos", "r": "START (CONTINUE CRANKING)", "memory": true, "hw": "START/STOP pressionado."},
         {"sub": "If engine starts"},
         {"c": "Power", "r": "1800 RPM FEW MIN"},
         {"c": "Engine", "r": "SHUTDOWN · INSPECT"},
@@ -392,9 +390,9 @@
     {
       "num": "E7", "title": "Electrical Fire — In Flight", "phase": "EMERGENCY", "kind": "emergency",
       "items": [
-        {"c": "Master Switch (ALT & BAT)", "r": "OFF", "memory": true},
+        {"c": "Master Switch (ALT & BAT)", "r": "OFF", "memory": true, "hw": "T2 (ALT) + T1 (BAT)."},
         {"c": "Vents / Cabin Air / Heat", "r": "CLOSED", "memory": true},
-        {"c": "Avionics Switch (BUS 1 & BUS 2)", "r": "OFF"},
+        {"c": "Avionics Switch (BUS 1 & BUS 2)", "r": "OFF", "hw": "T3 = AVIONICS."},
         {"c": "All Other Switches (exc. mags)", "r": "OFF"},
         {"c": "Vents (fire out)", "r": "OPEN"},
         {"note": "Se o voo precisar continuar: religue MASTER e cada equipamento um a um, observando o retorno do fogo."}
@@ -404,10 +402,10 @@
       "num": "E8", "title": "Alternator Failure / Low Volts", "phase": "ABNORMAL", "kind": "emergency",
       "items": [
         {"c": "Ammeter / Volts", "r": "CHECK"},
-        {"c": "Master Switch (ALT only)", "r": "OFF · THEN ON"},
+        {"c": "Master Switch (ALT only)", "r": "OFF · THEN ON", "hw": "T2 = ALT (toque 2×)."},
         {"c": "If no charge — Electrical load", "r": "REDUCE"},
         {"c": "Flight", "r": "LAND AS SOON AS PRACTICAL"},
-        {"xp": "Treino de pane: Failures → Electrical → Alternator 1. T4/T3 do yoke reciclam o alternador."}
+        {"xp": "Treino de pane: Failures → Electrical → Alternator 1. T2 do yoke recicla o alternador."}
       ]
     },
     {
@@ -436,6 +434,39 @@
         "Óleo: 50–90 PSI · 100–245 °F. Mag drop máx 150 RPM, diferença máx 50 RPM.",
         "Combustível: 56 gal total (53 utilizáveis) · 100LL · ~8–9 GPH em cruzeiro.",
         "MTOW 2550 lb. Motor Lycoming IO-360-L2A, 180 HP @ 2700 RPM."
+      ]
+    },
+    {
+      "type": "table", "num": "Y", "title": "Yoke — Botões (perfil C172SP)", "page_break": true,
+      "header": ["CONTROLE", "POSIÇÃO", "FUNÇÃO"],
+      "rows": [
+        ["T1", "ROCKER 1 ↑", "Bateria (alterna)"],
+        ["T2", "ROCKER 1 ↓", "Alternador (alterna)"],
+        ["T3", "ROCKER 2 ↑", "Aviônicos (alterna)"],
+        ["T4", "ROCKER 2 ↓", "Beacon (alterna)"],
+        ["T5", "ROCKER 3 ↑", "Taxi light (alterna)"],
+        ["T6", "ROCKER 3 ↓", "Nav lights (alterna)"],
+        ["A1 / A2", "YOKE ESQ.", "Trim nariz abaixo / acima"],
+        ["B1 / B2", "YOKE DIR.", "Landing light ON / OFF"],
+        ["C1 / C2", "YOKE DIR.", "Leme esquerda / direita"],
+        ["D", "VERMELHO DIR.", "Visão padrão (= tecla W)"],
+        ["E", "GATILHO ESQ.", "Contatar ATC"],
+        ["HAT", "8 DIREÇÕES", "Olhar ao redor"],
+        ["DIAL", "ESQ. / DIR.", "Glance esquerda / direita"],
+        ["DIAL", "CENTRO", "Visão frontal sem painel"],
+        ["FUNCTION", "PAINEL", "Pausa (alterna)"],
+        ["START/STOP", "PAINEL", "Partida (segure)"],
+        ["RESET", "PAINEL", "Magnetos BOTH"],
+        ["MANETE", "ALÉM DO IDLE", "Freio de estacionamento"],
+        ["AZUL", "ALÉM DO BATENTE", "Carb heat (sem efeito no 172SP)"],
+        ["VERMELHA", "ALÉM DO BATENTE", "Fuel pump (alterna)"],
+        ["TECLA B", "TECLADO", "Freio de roda (segure)"]
+      ],
+      "notes": [
+        "Alavancas: preta = potência · azul = flapes (0/10/20/30°) · vermelha = mistura.",
+        "Toggles: cada toque inverte o estado. Confira no painel antes de seguir o checklist.",
+        "E (gatilho) abre a janela de ATC do X-Plane; na rede VATSIM use o PTT do xPilot.",
+        "Outros aviões usam o perfil geral (liga/desliga separados em T1–T6)."
       ]
     }
   ]
