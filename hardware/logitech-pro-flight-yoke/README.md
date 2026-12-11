@@ -137,7 +137,7 @@ boost pump switch of the Laminar `SR22.systems.lua` on first use, so script load
 
 Both turboprop profiles share the yoke buttons, curves and B1/B2 flap steps of the piston profiles. The three
 quadrant levers become **power** (black), **propeller** (blue, pulled fully back = feather) and **condition**
-(red, fully back = cutoff), with the same lever directions as the C172 profile. In the King Air each lever drives
+(red, fully back = cutoff), in the lever directions of the reference setup. In the King Air each lever drives
 both engines, since the quadrant has three levers for six. The flap lever is gone, so B1/B2 are the only flap
 control. The throttle detent works as the beta gate: with the power lever pulled into the detent on the ground the
 propeller goes to beta (ground fine pitch) for taxi and returns to normal when the lever comes out. Beta is locked
