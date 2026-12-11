@@ -1,6 +1,6 @@
 # Logitech (Saitek) Pro Flight Yoke
 
-X-Plane 12 configuration for the Pro Flight Yoke with throttle quadrant, tuned for the Cessna 172SP and the Cirrus SR22.
+X-Plane 12 configuration for the Pro Flight Yoke with throttle quadrant, tuned for the Cessna 172SP, the Cirrus SR22, the Lancair Evolution and the King Air C90B.
 
 ## Hardware
 
@@ -26,10 +26,14 @@ Slots 0–3 hold other controllers from the reference setup; their identifiers a
 | `x-plane/control profiles/Cessna 172SP - Keys.prf` | `X-Plane 12/Output/preferences/control profiles/` |
 | `x-plane/control profiles/Cirrus SR22 - Joysticks.prf` | `X-Plane 12/Output/preferences/control profiles/` |
 | `x-plane/control profiles/Cirrus SR22 - Keys.prf` | `X-Plane 12/Output/preferences/control profiles/` |
+| `x-plane/control profiles/Lancair Evolution - Joysticks.prf` / `- Keys.prf` | `X-Plane 12/Output/preferences/control profiles/` |
+| `x-plane/control profiles/King Air C90B - Joysticks.prf` / `- Keys.prf` | `X-Plane 12/Output/preferences/control profiles/` |
 | `x-plane/X-Plane Keys.prf` | `X-Plane 12/Output/preferences/` |
 | `x-plane/aircraft/c172_switch_steps/` | `X-Plane 12/Aircraft/Laminar Research/Cessna 172 SP/plugins/xlua/scripts/` (T1–T6 step-by-step switches and lights) |
 | `x-plane/aircraft/sr22_switch_steps/` | `X-Plane 12/Aircraft/Laminar Research/Cirrus SR22/plugins/xlua/scripts/` (SR22 T1–T6 steps and boost pump) |
-| `x-plane/aircraft/yoke_ground_steering/` | the same `plugins/xlua/scripts/` folder of **both** `Cessna 172 SP` (172SP and G1000) and `Cirrus SR22` (yoke steers on the ground; C1/C2 rudder everywhere) |
+| `x-plane/aircraft/evot_switch_steps/` | `X-Plane 12/Aircraft/Laminar Research/Lancair Evolution/plugins/xlua/scripts/` (Evolution steps and beta) |
+| `x-plane/aircraft/be9l_switch_steps/` | `X-Plane 12/Aircraft/Laminar Research/Beechcraft King Air C90B/plugins/xlua/scripts/` (King Air steps, starts and beta) |
+| `x-plane/aircraft/yoke_ground_steering/` | the same `plugins/xlua/scripts/` folder of **both** `Cessna 172 SP` (172SP and G1000) and `Cirrus SR22` as well as `Lancair Evolution` and `Beechcraft King Air C90B` (yoke steers on the ground; C1/C2 rudder everywhere) |
 
 ## Install
 
@@ -128,6 +132,54 @@ The POH leaves the alternators off during engine start, so T1 is pressed twice b
 after (ALT 1, ALT 2). The strobes are the SR22's anti-collision lights and the landing light is used for taxi. The
 space bar toggles the parking brake valve in the **Cirrus SR22** keys profile. `sr22_switch_steps.lua` looks up the
 boost pump switch of the Laminar `SR22.systems.lua` on first use, so script load order does not matter.
+
+## Turboprop profiles (Lancair Evolution, King Air C90B)
+
+Both turboprop profiles share the yoke buttons, curves and B1/B2 flap steps of the piston profiles. The three
+quadrant levers become **power** (black), **propeller** (blue, pulled fully back = feather) and **condition**
+(red, fully back = cutoff), with the same lever directions as the C172 profile. In the King Air each lever drives
+both engines, since the quadrant has three levers for six. The flap lever is gone, so B1/B2 are the only flap
+control. The throttle detent works as the beta gate: with the power lever pulled into the detent on the ground the
+propeller goes to beta (ground fine pitch) for taxi and returns to normal when the lever comes out. Beta is locked
+out in flight. Function (659) is the landing gear handle (toggle), the space bar toggles the parking brake valve,
+and pause moves to the `P` key (or to Reset in the Evolution).
+
+### Lancair Evolution (`custom/evot/...`)
+
+| Index | Control | Command |
+|---|---|---|
+| 660 | Start/Stop | Engine start, hold until ITT has peaked |
+| 661 | Reset | Pause toggle |
+| 662 / 663 | T1 / T2 | `master_step_on`: BAT 1 → BAT 2 → GEN → DC PWR / `master_step_off`: DC PWR → GEN → BAT 2 → BAT 1 |
+| 664 / 665 | T3 / T4 | `start_step_on`: IGNITION → FUEL PUMP / `start_step_off`: IGNITION → FUEL PUMP |
+| 666 / 667 | T5 / T6 | `lights_step_on`: strobe → nav → landing / `lights_step_off`: landing → nav → strobe |
+| 668 | Throttle lever detent | `beta_hold` |
+| 669 / 670 | Prop / condition detents | None (feather and cutoff are on the levers) |
+
+From the N844X POH: batteries before start, ignition before fuel, fuel (condition to LOW IDLE) only at 13 % Ng, starter
+released once ITT peaks, ignition off after the start (T4 once), then GEN and DC PWR (T1 twice). The alternator is a
+backup that must never run with the generator, so no button turns it on. The model has no avionics switch (avionics
+follow the bus), no beacon and no taxi light: the strobes announce the start and the landing light is used for taxi.
+The nosewheel casters, so `yoke_ground_steering.lua` steers through differential braking, as in the SR22.
+
+### King Air C90B (`custom/be9l/...`)
+
+| Index | Control | Command |
+|---|---|---|
+| 660 / 661 | Start/Stop / Reset | `ign_start_R_toggle` / `ign_start_L_toggle`: IGNITION & ENGINE START switch ON (latched) / OFF |
+| 662 / 663 | T1 / T2 | `master_step_on`: BAT → GEN R → GEN L / `master_step_off`: GEN L → GEN R → BAT |
+| 664 / 665 | T3 / T4 | `avionics_on` / `avionics_off` (avionics master) |
+| 666 | T5 | `lights_step_on`: beacon → nav → taxi → landing (L+R) → recognition → strobe |
+| 667 | T6 | `lights_step_off`: the same in reverse |
+| 668 | Throttle lever detent | `beta_hold` (both engines) |
+| 669 | Prop lever detent | None |
+| 670 | Condition lever detent | `boost_pumps_toggle`: both standby boost pumps ON / OFF |
+
+Start the right engine first (battery side): Start/Stop puts its switch ON, condition to LOW IDLE at 12 % N1 minimum,
+watch ITT, Start/Stop again to turn the switch OFF once the start is complete, then T1 brings GEN R online to help the
+left start (Reset). The script moves the model's own generator and start switches, so the cockpit follows the
+buttons. The C90 steers with the rudder pedals through the nosewheel, so `yoke_ground_steering.lua` works as in the
+C172.
 
 ### Related settings
 
