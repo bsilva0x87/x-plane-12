@@ -67,7 +67,7 @@ X-Plane button index = 648 + physical button number. The hat uses 640–647.
 | Index | Control | Command |
 |---|---|---|
 | 640–647 | Hat (8-way) | View: hat switch (look around) |
-| 648 | E (yoke, left red button, back) | Default view (same as the `W` key, resets the cockpit view) |
+| 648 | E (yoke, left red button, back) | Autopilot disconnect (`sim/autopilot/servos_off_any`, the X-Plane default for this yoke) |
 | 649 | D (yoke, right red button) | Brakes, hold |
 | 650 / 651 | Yoke buttons 2 / 3 | Pitch trim down / up |
 | 652 / 653 | B1 / B2 | Flaps down one notch (10 → 20 → 30) / up one notch (30 → 20 → 10) |
