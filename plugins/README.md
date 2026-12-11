@@ -49,6 +49,13 @@ airport loads empty. Point the RescueX exports to an empty object instead of ins
    `xattr -dr com.apple.quarantine "Resources/plugins/<plugin>"`.
 2. **LiveTraffic**: copy the Bluebell CSL package into `Resources/plugins/LiveTraffic/Resources/CSL/`.
    Turn off LiveTraffic before connecting to VATSIM (both inject traffic). Auto-start off is recommended.
+   Bluebell comes as several zips, and some unpack to the same folder name (`BB_Airbus`, `BB_Boeing`): merge those
+   folders; each part ships the same `xsb_aircraft.txt`, and the aircraft folders do not overlap.
+   Input channels in the reference setup are the free ones only: **adsb.fi** (no account) and **OpenSky Network**.
+   For OpenSky, create an **API Client** under *Account* on opensky-network.org, download its `credentials.json`
+   (the secret is shown only once) and pick it in **Plugins → LiveTraffic → Settings → Input Channels → OpenSky**;
+   LiveTraffic stores the credentials in its own preferences. Keep `credentials.json` out of this repo. All other
+   channels (RealTraffic, ADS-B Exchange, airplanes.live, FSCharter, SayIntentions, synthetic traffic) stay off.
 3. **xPilot**: open `/Applications/xPilot`, set the X-Plane path, log in with your VATSIM CID and password.
    xPilot needs no account of its own; it uses the VATSIM account (CID + password). Share LiveTraffic's Bluebell
    models instead of copying 4 GB: in X-Plane open **Plugins → xPilot → Settings → CSL Configuration**, add

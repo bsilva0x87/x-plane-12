@@ -28,6 +28,23 @@ The key names come from the preference files. The value-to-label mapping is infe
 (`_04` = 0–4, `_02` = 0–2), so confirm the labels in the UI once. Anisotropic filtering has no obvious
 range, so set it in the UI.
 
+## Variant: Apple Silicon, 1440p, parked aircraft on
+
+A second baseline for a 2560 × 1440 monitor at 60 Hz on an Apple M-series Mac with 16 GB of unified memory and a
+12-core GPU, keeping parked aircraft on the ramp. Only the rows that differ from the table above are listed.
+
+| Setting | Value | `X-Plane.prf` key | Why |
+|---|---|---|---|
+| Texture quality | Maximum | `renopt_tex_res_04 4` | Default scenery fits in memory; drop to High (`3`) when adding orthophotos |
+| Shadow quality | Medium | `renopt_shadow_quality_04 2` | Cheaper than High with scenery shadows still on |
+| Rendering distance | Medium | `renopt_draw_distance04 2` | Leaves CPU room for LiveTraffic |
+| World objects density | Medium | `renopt_draw_3d_04 2` | Same reason; dense cities cost CPU at 1440p |
+| Draw parked aircraft | On | `renopt_static_acf 1` | Ramp traffic at the gates; turn it off first if the frame rate drops at SBCT |
+| V-Sync | On | `_use_vsync1 1` in `X-Plane Screen Res.prf` | Locks to 60 Hz without tearing; turn it off if the rate falls well below 60 fps |
+
+Everything else matches the 1080p table (SSAO Medium, FSR off, MSAA 2×, FXAA on, anisotropic 16×, clouds Medium,
+vegetation Medium). Above about 45 fps, raise clouds to High and shadows to High; below 30 fps, try FSR Ultra Quality.
+
 ## Monitor and field of view
 
 - **Monitor usage:** full-screen simulator at the monitor's native resolution.
