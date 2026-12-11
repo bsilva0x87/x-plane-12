@@ -80,7 +80,7 @@ X-Plane button index = 648 + physical button number. The hat uses 640–647.
 | 666 | T5 (rocker 3 up) | Lights ON one per press: beacon → taxi → nav → strobe |
 | 667 | T6 (rocker 3 down) | Lights OFF one per press: strobe → nav → taxi → beacon |
 | 668 | Throttle lever detent (pulled past idle) | Parking brake toggle |
-| 669 | Middle lever detent (pulled past its stop) | Carb heat toggle (for carbureted aircraft such as the C152; no effect on the fuel-injected 172SP) |
+| 669 | Middle lever detent (pulled past its stop) | None (the 172SP is fuel-injected and has no carb heat) |
 | 670 | Mixture lever detent (pulled past its stop) | Fuel pump toggle |
 
 Each rocker is **one button per direction**, not an up/down switch pair. Guides that treat T1–T6 as six
