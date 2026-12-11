@@ -55,7 +55,7 @@ Slots 0–3 hold other controllers from the reference setup; their identifiers a
 | 100 | Yoke left/right | Roll | Catmull-Rom, gentle center softening (0.5 → 0.42), 2% null zone |
 | 101 | Yoke push/pull | Pitch | Catmull-Rom, gentle center softening (0.5 → 0.40), 2% null zone |
 | 102 | Left lever (black) | Throttle | Linear |
-| 103 | Middle lever (blue) | **Flaps**, reversed (forward = flaps up), discretized to the 0/10/20/30° detents | Linear |
+| 103 | Middle lever (blue) | **Flaps**, discretized to the 0/10/20/30° detents | Linear |
 | 104 | Right lever (red) | Mixture | Linear |
 
 Pitch and roll get a 2% null zone to stop center jitter; the levers stay linear with no null zone. Values are for the Cessna 172SP profile. Flap discretization is `_discretize_flap_axis 1`.
@@ -113,7 +113,7 @@ detent does the same). These toggles live only in the **Cessna 172SP** profile; 
 ## Cirrus SR22 profile
 
 `Cirrus SR22 - Joysticks.prf` keeps the same axes, curves and yoke buttons as the C172 profile (the middle lever is
-the flap lever, reversed, discretized to the SR22's 0/50/100 % detents; B1/B2 move the flaps one step) and changes
+the flap lever, discretized to the SR22's 0/50/100 % detents; B1/B2 move the flaps one step) and changes
 what follows to match the SR22 POH and the Laminar model (two batteries, two alternators, one avionics switch, no
 beacon or taxi light, a parking brake valve and a fuel-injected engine with a boost pump).
 
