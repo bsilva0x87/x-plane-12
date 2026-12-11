@@ -75,7 +75,7 @@ X <NONE> sim/flight_controls/smoke_toggle
 ; SHIFT sim/flight_controls/drop_tank
 [ SHIFT sim/weapons/weapon_target_down
 ] SHIFT sim/weapons/weapon_target_up
-Space <NONE> sim/general/action
+Space <NONE> sim/flight_controls/brakes_toggle_max
 S CTRL sim/ground_ops/service_plane
 9 CTRL sim/radios/nav1_standy_flip
 0 CTRL sim/radios/nav2_standy_flip
