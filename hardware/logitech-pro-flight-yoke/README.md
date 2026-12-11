@@ -1,6 +1,6 @@
 # Logitech (Saitek) Pro Flight Yoke
 
-X-Plane 12 configuration for the Pro Flight Yoke with throttle quadrant, tuned for the Cessna 172SP.
+X-Plane 12 configuration for the Pro Flight Yoke with throttle quadrant, tuned for the Cessna 172SP and the Cirrus SR22.
 
 ## Hardware
 
@@ -24,8 +24,11 @@ Slots 0–3 hold other controllers from the reference setup; their identifiers a
 | `x-plane/X-Plane Joystick Settings.prf` | `X-Plane 12/Output/preferences/` |
 | `x-plane/control profiles/Cessna 172SP - Joysticks.prf` | `X-Plane 12/Output/preferences/control profiles/` |
 | `x-plane/control profiles/Cessna 172SP - Keys.prf` | `X-Plane 12/Output/preferences/control profiles/` |
+| `x-plane/control profiles/Cirrus SR22 - Joysticks.prf` | `X-Plane 12/Output/preferences/control profiles/` |
+| `x-plane/control profiles/Cirrus SR22 - Keys.prf` | `X-Plane 12/Output/preferences/control profiles/` |
 | `x-plane/X-Plane Keys.prf` | `X-Plane 12/Output/preferences/` |
 | `x-plane/aircraft/c172_switch_steps/` | `X-Plane 12/Aircraft/Laminar Research/Cessna 172 SP/plugins/xlua/scripts/` (T1–T6 step-by-step switches and lights) |
+| `x-plane/aircraft/sr22_switch_steps/` | `X-Plane 12/Aircraft/Laminar Research/Cirrus SR22/plugins/xlua/scripts/` (SR22 T1–T6 steps and boost pump) |
 | `x-plane/aircraft/yoke_ground_steering/` | the same `plugins/xlua/scripts/` folder of **both** `Cessna 172 SP` (172SP and G1000) and `Cirrus SR22` (yoke steers on the ground; C1/C2 rudder everywhere) |
 
 ## Install
@@ -63,7 +66,7 @@ X-Plane button index = 648 + physical button number. The hat uses 640–647.
 | 648 | E (yoke, left red button, back) | Default view (same as the `W` key, resets the cockpit view) |
 | 649 | D (yoke, right red button) | Brakes, hold |
 | 650 / 651 | Yoke buttons 2 / 3 | Pitch trim down / up |
-| 652 / 653 | B1 / B2 | Landing lights on / off |
+| 652 / 653 | B1 / B2 | Flaps down one notch (10 → 20 → 30) / up one notch (30 → 20 → 10) |
 | 654 / 655 | C1 / C2 | Rudder left / right (manual, springs back to centre on release) |
 | 656 / 658 | Mode dial left / right | Glance left / right |
 | 657 | Mode dial center | Forward view, no panel |
@@ -71,11 +74,11 @@ X-Plane button index = 648 + physical button number. The hat uses 640–647.
 | 660 | Start/Stop | Engage starter (hold) |
 | 661 | Reset | Magnetos BOTH |
 | 662 | T1 (rocker 1 up) | Master ON in two steps: 1st press BAT ON, 2nd press ALT ON |
-| 663 | T2 (rocker 1 down) | Master OFF in two steps: 1st press ALT OFF, 2nd press BAT OFF |
+| 663 | T2 (rocker 1 down) | Master OFF in two steps: 1st press BAT OFF (the interlock also drops ALT), 2nd press ALT OFF |
 | 664 | T3 (rocker 2 up) | Avionics ON in two steps: 1st press BUS 1 ON, 2nd press BUS 2 ON |
 | 665 | T4 (rocker 2 down) | Avionics OFF in two steps: 1st press BUS 1 OFF, 2nd press BUS 2 OFF |
-| 666 | T5 (rocker 3 up) | Lights ON one per press: beacon → nav → taxi → strobe |
-| 667 | T6 (rocker 3 down) | Lights OFF one per press: strobe → taxi → nav → beacon |
+| 666 | T5 (rocker 3 up) | Lights ON one per press: beacon → taxi → nav → strobe |
+| 667 | T6 (rocker 3 down) | Lights OFF one per press: strobe → nav → taxi → beacon |
 | 668 | Throttle lever detent (pulled past idle) | Parking brake toggle |
 | 669 | Middle lever detent (pulled past its stop) | Carb heat toggle (for carbureted aircraft such as the C152; no effect on the fuel-injected 172SP) |
 | 670 | Mixture lever detent (pulled past its stop) | Fuel pump toggle |
@@ -89,19 +92,42 @@ logic lives in a small xlua script (`c172_switch_steps.lua`) that adds six comma
 | Command | Button | 1st press | 2nd press |
 |---|---|---|---|
 | `custom/c172/master_step_on` | T1 | BAT ON | ALT ON |
-| `custom/c172/master_step_off` | T2 | ALT OFF | BAT OFF |
+| `custom/c172/master_step_off` | T2 | BAT OFF (the interlock also drops ALT) | ALT OFF |
 | `custom/c172/avionics_step_on` | T3 | Avionics BUS 1 ON | Avionics BUS 2 ON |
 | `custom/c172/avionics_step_off` | T4 | Avionics BUS 1 OFF | Avionics BUS 2 OFF |
-| `custom/c172/lights_step_on` | T5 | Next light ON: beacon → nav → taxi → strobe (one per press) | |
-| `custom/c172/lights_step_off` | T6 | Next light OFF: strobe → taxi → nav → beacon (one per press) | |
+| `custom/c172/lights_step_on` | T5 | Next light ON: beacon → taxi → nav → strobe (one per press) | |
+| `custom/c172/lights_step_off` | T6 | Next light OFF: strobe → nav → taxi → beacon (one per press) | |
 
 The C172's own electrical script links the master halves like the real switch (ALT ON pulls BAT on, BAT OFF pulls
 ALT off), so switching on always goes BAT first, then ALT. In the steam C172, avionics BUS 2 is modelled with the
 cross-tie; the G1000 uses one avionics command for both switches, so its first press powers all avionics. The
 script covers the 172SP, G1000 and seaplane variants, which share one xlua plugin. An X-Plane update can remove it;
-copy it back if T1–T6 stop responding. The landing light is not in the T5/T6 sequence; it stays on B1/B2.
-Exterior lights are on T5/T6 (beacon, nav, taxi, strobe) plus B1/B2 (landing light). These toggles live only in the
-**Cessna 172SP** profile; the base `X-Plane Joystick Settings.prf` (other aircraft) keeps explicit on/off commands.
+copy it back if T1–T6 stop responding. The landing light is not in the T5/T6 sequence and has no button; B1/B2
+move the flaps one notch. The space bar toggles the parking brake in the **Cessna 172SP** keys profile (the throttle
+detent does the same). These toggles live only in the **Cessna 172SP** profile; the base `X-Plane Joystick Settings.prf` (other aircraft) keeps explicit on/off commands.
+
+## Cirrus SR22 profile
+
+`Cirrus SR22 - Joysticks.prf` keeps the same axes, curves and yoke buttons as the C172 profile (the middle lever is
+the flap lever, discretized to the SR22's 0/50/100 % detents; B1/B2 move the flaps one step) and changes
+what follows to match the SR22 POH and the Laminar model (two batteries, two alternators, one avionics switch, no
+beacon or taxi light, a parking brake valve and a fuel-injected engine with a boost pump).
+
+| Index | Control | Command |
+|---|---|---|
+| 662 | T1 | `custom/sr22/master_step_on`: BAT 1 → BAT 2 → ALT 1 → ALT 2, one per press |
+| 663 | T2 | `custom/sr22/master_step_off`: ALT 2 → ALT 1 → BAT 2 → BAT 1, one per press |
+| 664 / 665 | T3 / T4 | `custom/sr22/avionics_on` / `custom/sr22/avionics_off` |
+| 666 | T5 | `custom/sr22/lights_step_on`: strobe → nav → landing, one per press |
+| 667 | T6 | `custom/sr22/lights_step_off`: landing → nav → strobe, one per press |
+| 668 | Throttle lever detent | Parking brake valve toggle (`sim/flight_controls/park_brake_valve_toggle`) |
+| 669 | Middle lever detent | None (no carb heat on the fuel-injected engine) |
+| 670 | Mixture lever detent | `custom/sr22/boost_pump_toggle`: boost pump BOOST / OFF |
+
+The POH leaves the alternators off during engine start, so T1 is pressed twice before start (BAT 1, BAT 2) and twice
+after (ALT 1, ALT 2). The strobes are the SR22's anti-collision lights and the landing light is used for taxi. The
+space bar toggles the parking brake valve in the **Cirrus SR22** keys profile. `sr22_switch_steps.lua` looks up the
+boost pump switch of the Laminar `SR22.systems.lua` on first use, so script load order does not matter.
 
 ### Related settings
 
