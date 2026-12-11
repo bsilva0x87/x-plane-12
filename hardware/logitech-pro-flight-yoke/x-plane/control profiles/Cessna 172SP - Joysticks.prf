@@ -5883,7 +5883,7 @@ _joy_BUTN_use665 custom/c172/avionics_step_off
 _joy_BUTN_use666 custom/c172/lights_step_on
 _joy_BUTN_use667 custom/c172/lights_step_off
 _joy_BUTN_use668 sim/flight_controls/brakes_toggle_max
-_joy_BUTN_use669 sim/engines/carb_heat_toggle
+_joy_BUTN_use669 sim/none/none
 _joy_BUTN_use670 sim/fuel/fuel_pump_1_tog
 _joy_BUTN_use671 sim/none/none
 _joy_BUTN_use672 sim/none/none
