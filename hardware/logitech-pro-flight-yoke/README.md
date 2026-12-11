@@ -70,7 +70,7 @@ X-Plane button index = 648 + physical button number. The hat uses 640–647.
 | 648 | E (yoke, left red button, back) | Autopilot disconnect (`sim/autopilot/servos_off_any`, the X-Plane default for this yoke) |
 | 649 | D (yoke, right red button) | Brakes, hold |
 | 650 / 651 | Yoke buttons 2 / 3 | Pitch trim down / up |
-| 652 / 653 | B1 / B2 | Flaps down one notch (10 → 20 → 30) / up one notch (30 → 20 → 10) |
+| 652 / 653 | B1 / B2 | Landing light on / off (the flaps are on the middle lever) |
 | 654 / 655 | C1 / C2 | Rudder left / right (manual, springs back to centre on release) |
 | 656 / 658 | Mode dial left / right | Glance left / right |
 | 657 | Mode dial center | Forward view, no panel |
@@ -106,14 +106,14 @@ The C172's own electrical script links the master halves like the real switch (A
 ALT off), so switching on always goes BAT first, then ALT. In the steam C172, avionics BUS 2 is modelled with the
 cross-tie; the G1000 uses one avionics command for both switches, so its first press powers all avionics. The
 script covers the 172SP, G1000 and seaplane variants, which share one xlua plugin. An X-Plane update can remove it;
-copy it back if T1–T6 stop responding. The landing light is not in the T5/T6 sequence and has no button; B1/B2
-move the flaps one notch. The space bar toggles the parking brake in the **Cessna 172SP** keys profile (the throttle
+copy it back if T1–T6 stop responding. The landing light is not in the T5/T6 sequence; it has its own on/off on
+B1/B2. The space bar toggles the parking brake in the **Cessna 172SP** keys profile (the throttle
 detent does the same). These toggles live only in the **Cessna 172SP** profile; the base `X-Plane Joystick Settings.prf` (other aircraft) keeps explicit on/off commands.
 
 ## Cirrus SR22 profile
 
 `Cirrus SR22 - Joysticks.prf` keeps the same axes, curves and yoke buttons as the C172 profile (the middle lever is
-the flap lever, discretized to the SR22's 0/50/100 % detents; B1/B2 move the flaps one step) and changes
+the flap lever, discretized to the SR22's 0/50/100 % detents; B1/B2 turn the landing light on and off) and changes
 what follows to match the SR22 POH and the Laminar model (two batteries, two alternators, one avionics switch, no
 beacon or taxi light, a parking brake valve and a fuel-injected engine with a boost pump).
 
@@ -135,7 +135,7 @@ boost pump switch of the Laminar `SR22.systems.lua` on first use, so script load
 
 ## Turboprop profiles (Lancair Evolution, King Air C90B)
 
-Both turboprop profiles share the yoke buttons, curves and B1/B2 flap steps of the piston profiles. The three
+Both turboprop profiles share the yoke buttons and curves of the piston profiles, but B1/B2 step the flaps (down / up), since the turboprops have no flap lever. The three
 quadrant levers become **power** (black), **propeller** (blue, pulled fully back = feather) and **condition**
 (red, fully back = cutoff), in the lever directions of the reference setup. In the King Air each lever drives
 both engines, since the quadrant has three levers for six. The flap lever is gone, so B1/B2 are the only flap

@@ -5866,8 +5866,8 @@ _joy_BUTN_use648 sim/autopilot/servos_off_any
 _joy_BUTN_use649 sim/flight_controls/brakes_regular
 _joy_BUTN_use650 sim/flight_controls/pitch_trim_down
 _joy_BUTN_use651 sim/flight_controls/pitch_trim_up
-_joy_BUTN_use652 sim/flight_controls/flaps_down
-_joy_BUTN_use653 sim/flight_controls/flaps_up
+_joy_BUTN_use652 sim/lights/landing_lights_on
+_joy_BUTN_use653 sim/lights/landing_lights_off
 _joy_BUTN_use654 sim/flight_controls/rudder_lft
 _joy_BUTN_use655 sim/flight_controls/rudder_rgt
 _joy_BUTN_use656 sim/view/glance_left
