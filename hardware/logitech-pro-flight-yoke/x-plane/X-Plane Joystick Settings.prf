@@ -5870,9 +5870,9 @@ _joy_BUTN_use652 sim/lights/landing_lights_on
 _joy_BUTN_use653 sim/lights/landing_lights_off
 _joy_BUTN_use654 sim/flight_controls/rudder_lft
 _joy_BUTN_use655 sim/flight_controls/rudder_rgt
-_joy_BUTN_use656 sim/view/glance_left
-_joy_BUTN_use657 sim/none/none
-_joy_BUTN_use658 sim/view/glance_right
+_joy_BUTN_use656 sim/view/left_90
+_joy_BUTN_use657 sim/view/default_view
+_joy_BUTN_use658 sim/view/right_90
 _joy_BUTN_use659 sim/none/none
 _joy_BUTN_use660 sim/none/none
 _joy_BUTN_use661 sim/none/none

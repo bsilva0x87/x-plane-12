@@ -72,8 +72,8 @@ X-Plane button index = 648 + physical button number. The hat uses 640–647.
 | 650 / 651 | Yoke buttons 2 / 3 | Pitch trim down / up |
 | 652 / 653 | B1 / B2 | Landing light on / off (the flaps are on the middle lever) |
 | 654 / 655 | C1 / C2 | Rudder left / right (manual, springs back to centre on release) |
-| 656 / 658 | Mode dial left / right | Glance left / right |
-| 657 | Mode dial center | Forward view, no panel |
+| 656 / 658 | Mode dial left / right | Look out the left / right side window (`sim/view/left_90` / `right_90`) |
+| 657 | Mode dial center | Default view (same as the `W` key) |
 | 659 | Function | Pause toggle |
 | 660 | Start/Stop | Engage starter (hold) |
 | 661 | Reset | Magnetos BOTH |
