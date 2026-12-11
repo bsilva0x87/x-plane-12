@@ -5870,9 +5870,9 @@ _joy_BUTN_use652 sim/flight_controls/flaps_down
 _joy_BUTN_use653 sim/flight_controls/flaps_up
 _joy_BUTN_use654 sim/flight_controls/rudder_lft
 _joy_BUTN_use655 sim/flight_controls/rudder_rgt
-_joy_BUTN_use656 sim/view/left_90
+_joy_BUTN_use656 sim/view/glance_left
 _joy_BUTN_use657 sim/view/default_view
-_joy_BUTN_use658 sim/view/right_90
+_joy_BUTN_use658 sim/view/glance_right
 _joy_BUTN_use659 sim/flight_controls/landing_gear_toggle
 _joy_BUTN_use660 custom/be9l/ign_start_R_toggle
 _joy_BUTN_use_desc660 King Air right ignition & engine start on / off
