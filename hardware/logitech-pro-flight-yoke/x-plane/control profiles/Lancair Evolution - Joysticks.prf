@@ -5862,7 +5862,7 @@ _joy_BUTN_use644 sim/general/hat_switch_down
 _joy_BUTN_use645 sim/general/hat_switch_down_left
 _joy_BUTN_use646 sim/general/hat_switch_left
 _joy_BUTN_use647 sim/general/hat_switch_up_left
-_joy_BUTN_use648 sim/view/default_view
+_joy_BUTN_use648 sim/autopilot/servos_off_any
 _joy_BUTN_use649 sim/flight_controls/brakes_regular
 _joy_BUTN_use650 sim/flight_controls/pitch_trim_down
 _joy_BUTN_use651 sim/flight_controls/pitch_trim_up
@@ -5871,7 +5871,7 @@ _joy_BUTN_use653 sim/flight_controls/flaps_up
 _joy_BUTN_use654 sim/flight_controls/rudder_lft
 _joy_BUTN_use655 sim/flight_controls/rudder_rgt
 _joy_BUTN_use656 sim/view/glance_left
-_joy_BUTN_use657 sim/view/forward_with_nothing
+_joy_BUTN_use657 sim/view/default_view
 _joy_BUTN_use658 sim/view/glance_right
 _joy_BUTN_use659 sim/flight_controls/landing_gear_toggle
 _joy_BUTN_use660 sim/starters/engage_starter_1
