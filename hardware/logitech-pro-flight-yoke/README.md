@@ -34,6 +34,7 @@ Slots 0–3 hold other controllers from the reference setup; their identifiers a
 | `x-plane/aircraft/evot_switch_steps/` | `X-Plane 12/Aircraft/Laminar Research/Lancair Evolution/plugins/xlua/scripts/` (Evolution steps and beta) |
 | `x-plane/aircraft/be9l_switch_steps/` | `X-Plane 12/Aircraft/Laminar Research/Beechcraft King Air C90B/plugins/xlua/scripts/` (King Air steps, starts and beta) |
 | `x-plane/aircraft/yoke_ground_steering/` | the same `plugins/xlua/scripts/` folder of **both** `Cessna 172 SP` (172SP and G1000) and `Cirrus SR22` as well as `Lancair Evolution` and `Beechcraft King Air C90B` (yoke steers on the ground; C1/C2 rudder everywhere) |
+| `x-plane/aircraft/cockpit_view/` | the `plugins/xlua/scripts/` folder of `Cessna 172 SP` (172SP and G1000) and `Cirrus SR22` (80° FOV, default view raised two steps) |
 
 ## Install
 
@@ -183,7 +184,10 @@ C172.
 
 ### Related settings
 
-- Field of view: 80° (`monitor/0/proj/FOVx_renopt` in `X-Plane Window Positions.prf`, not included).
+- Field of view: 80° (`monitor/0/proj/FOVx_renopt` in `X-Plane Window Positions.prf`, not included). In the C172SP,
+  G1000 and SR22, `cockpit_view.lua` also sets 80° while the aircraft is loaded and raises the default view (`W`) by
+  two `sim/general/up` steps, the same as pressing the up arrow twice, so the nose shows over the panel. It runs
+  after the flight starts and after every default view command, and restores the previous FOV on unload.
 - The rudder has no axis (no pedals). `yoke_ground_steering.lua`, installed in the C172SP (steam and G1000) and the
   SR22, lets the yoke steer on the ground: there the rudder follows the yoke roll input, full yoke giving full rudder
   up to 20 KIAS and easing to 35 % by 50 KIAS on the takeoff roll. The C172 turns that into nosewheel steering; the
