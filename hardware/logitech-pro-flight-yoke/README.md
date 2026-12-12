@@ -71,7 +71,7 @@ X-Plane button index = 648 + physical button number. The hat uses 640–647.
 | 649 | D (yoke, right red button) | ATC push-to-talk, hold (`sim/operation/contact_atc_ptt`; the brakes are on the pedals) |
 | 650 / 651 | Yoke buttons 2 / 3 | Pitch trim down / up |
 | 652 / 653 | B1 / B2 | Landing light on / off (the flaps are on the middle lever) |
-| 654 / 655 | C1 / C2 | None (the rudder is on the pedals) |
+| 654 / 655 | C1 / C2 | COM1 / NAV1 active-standby swap (`sim/radios/com1_standy_flip` / `nav1_standy_flip`) |
 | 656 / 658 | Mode dial left / right | Glance left / right through the side window, wing in view (`sim/view/glance_left` / `glance_right`) |
 | 657 | Mode dial center | Default view (same as the `W` key) |
 | 659 | Function | Pause toggle |

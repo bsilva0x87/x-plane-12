@@ -46,6 +46,6 @@ each toe brake to the stop, then release everything so the rudder rests at centr
 
 ## Yoke changes
 
-The yoke no longer steers: `yoke_ground_steering.lua` is removed from every aircraft and C1/C2 have no function
-until new commands are chosen. Ground steering comes from the rudder (nosewheel in the C172 and King Air) and the
+The yoke no longer steers: `yoke_ground_steering.lua` is removed from every aircraft and C1/C2 swap the COM1 and NAV1
+frequencies. Ground steering comes from the rudder (nosewheel in the C172 and King Air) and the
 toe brakes (castering nosewheel in the SR22 and Evolution).

@@ -5870,8 +5870,8 @@ _joy_BUTN_use650 sim/flight_controls/pitch_trim_down
 _joy_BUTN_use651 sim/flight_controls/pitch_trim_up
 _joy_BUTN_use652 sim/lights/landing_lights_on
 _joy_BUTN_use653 sim/lights/landing_lights_off
-_joy_BUTN_use654 sim/none/none
-_joy_BUTN_use655 sim/none/none
+_joy_BUTN_use654 sim/radios/com1_standy_flip
+_joy_BUTN_use655 sim/radios/nav1_standy_flip
 _joy_BUTN_use656 sim/view/glance_left
 _joy_BUTN_use657 sim/view/default_view
 _joy_BUTN_use658 sim/view/glance_right
