@@ -54,7 +54,7 @@ vegetation Medium). Above about 45 fps, raise clouds to High and shadows to High
 - **Wraparound offsets:** vertical rotation −4.5° (`monitor/0/proj/off_vrt_deg -4.500000`) so the nose shows over
   the panel; lateral and roll 0°. Flat (fractional) offsets off.
 - The view is global: it applies to every aircraft and no aircraft script overrides the FOV. The C172SP and SR22
-  raise the eye three steps on top of it (see `hardware/logitech-pro-flight-yoke`).
+  raise the eye three steps on top of it, and so do the Evolution and King Air (see `hardware/logitech-pro-flight-yoke`).
 
 ## Checking performance
 
