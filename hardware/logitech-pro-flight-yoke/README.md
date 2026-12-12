@@ -33,7 +33,6 @@ Slots 0–3 hold other controllers from the reference setup; their identifiers a
 | `x-plane/aircraft/sr22_switch_steps/` | `X-Plane 12/Aircraft/Laminar Research/Cirrus SR22/plugins/xlua/scripts/` (SR22 T1–T6 steps and boost pump) |
 | `x-plane/aircraft/evot_switch_steps/` | `X-Plane 12/Aircraft/Laminar Research/Lancair Evolution/plugins/xlua/scripts/` (Evolution steps and beta) |
 | `x-plane/aircraft/be9l_switch_steps/` | `X-Plane 12/Aircraft/Laminar Research/Beechcraft King Air C90B/plugins/xlua/scripts/` (King Air steps, starts and beta) |
-| `x-plane/aircraft/yoke_ground_steering/` | the same `plugins/xlua/scripts/` folder of **both** `Cessna 172 SP` (172SP and G1000) and `Cirrus SR22` as well as `Lancair Evolution` and `Beechcraft King Air C90B` (yoke steers on the ground; C1/C2 rudder everywhere) |
 | `x-plane/aircraft/cockpit_view/` | the `plugins/xlua/scripts/` folder of `Cessna 172 SP` (172SP and G1000) and `Cirrus SR22` (80° FOV, default view raised two steps) |
 
 ## Install
@@ -72,7 +71,7 @@ X-Plane button index = 648 + physical button number. The hat uses 640–647.
 | 649 | D (yoke, right red button) | Brakes, hold |
 | 650 / 651 | Yoke buttons 2 / 3 | Pitch trim down / up |
 | 652 / 653 | B1 / B2 | Landing light on / off (the flaps are on the middle lever) |
-| 654 / 655 | C1 / C2 | Rudder left / right (manual, springs back to centre on release) |
+| 654 / 655 | C1 / C2 | None (the rudder is on the pedals) |
 | 656 / 658 | Mode dial left / right | Glance left / right through the side window, wing in view (`sim/view/glance_left` / `glance_right`) |
 | 657 | Mode dial center | Default view (same as the `W` key) |
 | 659 | Function | Pause toggle |
@@ -161,7 +160,7 @@ From the N844X POH: batteries before start, ignition before fuel, fuel (conditio
 released once ITT peaks, ignition off after the start (T4 once), then GEN and DC PWR (T1 twice). The alternator is a
 backup that must never run with the generator, so no button turns it on. The model has no avionics switch (avionics
 follow the bus), no beacon and no taxi light: the strobes announce the start and the landing light is used for taxi.
-The nosewheel casters, so `yoke_ground_steering.lua` steers through differential braking, as in the SR22.
+The nosewheel casters, so it steers with the toe brakes, as in the SR22.
 
 ### King Air C90B (`custom/be9l/...`)
 
@@ -179,8 +178,7 @@ The nosewheel casters, so `yoke_ground_steering.lua` steers through differential
 Start the right engine first (battery side): Start/Stop puts its switch ON, condition to LOW IDLE at 12 % N1 minimum,
 watch ITT, Start/Stop again to turn the switch OFF once the start is complete, then T1 brings GEN R online to help the
 left start (Reset). The script moves the model's own generator and start switches, so the cockpit follows the
-buttons. The C90 steers with the rudder pedals through the nosewheel, so `yoke_ground_steering.lua` works as in the
-C172.
+buttons. The C90 steers with the rudder pedals through the nosewheel.
 
 ### Related settings
 
@@ -188,12 +186,6 @@ C172.
   G1000 and SR22, `cockpit_view.lua` also sets 80° while the aircraft is loaded and raises the default view (`W`) by
   two `sim/general/up` steps, the same as pressing the up arrow twice, so the nose shows over the panel. It runs
   after the flight starts and after every default view command, and restores the previous FOV on unload.
-- The rudder has no axis (no pedals). `yoke_ground_steering.lua`, installed in the C172SP (steam and G1000) and the
-  SR22, lets the yoke steer on the ground: there the rudder follows the yoke roll input, full yoke giving full rudder
-  up to 20 KIAS and easing to 35 % by 50 KIAS on the takeoff roll. The C172 turns that into nosewheel steering; the
-  SR22 has a castering nosewheel, so X-Plane turns it into differential braking (`brake_to_steer_power`). In the air
-  the yoke does not move the rudder; C1/C2 do. C1/C2 work on the ground too, adding to the yoke, building up while
-  held and springing back to centre when released. The script takes over yaw (`override_joystick_heading`), which
-  also replaces X-Plane's own auto-coordination. `custom/yoke/ground_steering_toggle` turns the ground coupling off
-  (not bound by default). Add pedals as another device and remove the script if you get them.
+- The rudder and the toe brakes are on the rudder pedals (`hardware/logitech-flight-rudder-pedals`), which these
+  profiles include as a second device. The yoke no longer moves the rudder.
 - The C172 checklist flow uses these controls: master on (T1), master off (T2), avionics on (T3), avionics off (T4), flaps lever.
