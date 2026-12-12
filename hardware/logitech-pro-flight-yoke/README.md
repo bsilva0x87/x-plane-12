@@ -67,8 +67,8 @@ X-Plane button index = 648 + physical button number. The hat uses 640–647.
 | Index | Control | Command |
 |---|---|---|
 | 640–647 | Hat (8-way) | View: hat switch (look around) |
-| 648 | E (yoke, left red button, back) | Autopilot disconnect (`sim/autopilot/servos_off_any`, the X-Plane default for this yoke) |
-| 649 | D (yoke, right red button) | ATC push-to-talk, hold (`sim/operation/contact_atc_ptt`; the brakes are on the pedals) |
+| 648 | E (yoke, left red button, back) | ATC push-to-talk, hold (`sim/operation/contact_atc_ptt`), on the left like the microphone switch of the real yoke |
+| 649 | D (yoke, right red button) | Autopilot disconnect (`sim/autopilot/servos_off_any`; the brakes are on the pedals) |
 | 650 / 651 | Yoke buttons 2 / 3 | Pitch trim down / up |
 | 652 / 653 | B1 / B2 | Landing light on / off (the flaps are on the middle lever) |
 | 654 / 655 | C1 / C2 | COM1 / NAV1 active-standby swap (`sim/radios/com1_standy_flip` / `nav1_standy_flip`) |
@@ -189,5 +189,5 @@ buttons. The C90 steers with the rudder pedals through the nosewheel.
 - The rudder and the toe brakes are on the rudder pedals (`hardware/logitech-flight-rudder-pedals`), which these
   profiles include as a second device. The yoke no longer moves the rudder.
 - The C172 checklist flow uses these controls: master on (T1), master off (T2), avionics on (T3), avionics off (T4), flaps lever.
-- Button D is the ATC push-to-talk: hold it to talk to X-Plane's ATC. For VATSIM, xPilot exposes its own
-  push-to-talk command once installed; bind D to it instead.
+- Button E is the ATC push-to-talk: hold it to talk to X-Plane's ATC. For VATSIM, xPilot exposes its own
+  push-to-talk command once installed; bind E to it instead.
