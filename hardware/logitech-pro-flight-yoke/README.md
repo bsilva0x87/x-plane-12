@@ -71,7 +71,7 @@ X-Plane button index = 648 + physical button number. The hat uses 640–647.
 | 649 | D (yoke, right red button) | Autopilot disconnect (`sim/autopilot/servos_off_any`; the brakes are on the pedals) |
 | 650 / 651 | Yoke buttons 2 / 3 | Pitch trim down / up |
 | 652 / 653 | B1 / B2 | Landing light on / off (the flaps are on the middle lever) |
-| 654 / 655 | C1 / C2 | COM1 / NAV1 active-standby swap (`sim/radios/com1_standy_flip` / `nav1_standy_flip`) |
+| 654 / 655 | C1 / C2 | C172SP: control wheel steering (`sim/autopilot/control_wheel_steer`) / go-around (`sim/autopilot/take_off_go_around`). Other profiles: COM1 / NAV1 active-standby swap (`sim/radios/com1_standy_flip` / `nav1_standy_flip`) |
 | 656 / 658 | Mode dial left / right | Glance left / right through the side window, wing in view (`sim/view/glance_left` / `glance_right`) |
 | 657 | Mode dial center | Default view (same as the `W` key) |
 | 659 | Function | Pause toggle |
@@ -189,5 +189,7 @@ buttons. The C90 steers with the rudder pedals through the nosewheel.
 - The rudder and the toe brakes are on the rudder pedals (`hardware/logitech-flight-rudder-pedals`), which these
   profiles include as a second device. The yoke no longer moves the rudder.
 - The C172 checklist flow uses these controls: master on (T1), master off (T2), avionics on (T3), avionics off (T4), flaps lever.
+- The C172SP profile follows the yoke of the G1000 airplane: push-to-talk on the left (E), A/P TRIM DISC on the
+  right (D) and CWS on C1. The real airplane has GA on the panel, not the yoke; it sits on C2 here for convenience.
 - Button E is the ATC push-to-talk: hold it to talk to X-Plane's ATC. For VATSIM, xPilot exposes its own
   push-to-talk command once installed; bind E to it instead.
