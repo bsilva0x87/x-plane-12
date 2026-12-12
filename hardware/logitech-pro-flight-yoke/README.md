@@ -33,6 +33,7 @@ Slots 0–3 hold other controllers from the reference setup; their identifiers a
 | `x-plane/aircraft/sr22_switch_steps/` | `X-Plane 12/Aircraft/Laminar Research/Cirrus SR22/plugins/xlua/scripts/` (SR22 T1–T6 steps and boost pump) |
 | `x-plane/aircraft/evot_switch_steps/` | `X-Plane 12/Aircraft/Laminar Research/Lancair Evolution/plugins/xlua/scripts/` (Evolution steps and beta) |
 | `x-plane/aircraft/be9l_switch_steps/` | `X-Plane 12/Aircraft/Laminar Research/Beechcraft King Air C90B/plugins/xlua/scripts/` (King Air steps, starts and beta) |
+| `x-plane/aircraft/pilot_eye_up/` | the `plugins/xlua/scripts/` folder of `Cessna 172 SP` (172SP and G1000) and `Cirrus SR22` (eye raised three steps so the nose shows) |
 
 ## Install
 
@@ -185,7 +186,9 @@ buttons. The C90 steers with the rudder pedals through the nosewheel.
   `X-Plane Window Positions.prf`): default view (`W`) forward with the 3-D cockpit, lateral FOV 65°
   (`monitor/0/proj/FOVx_renopt`; vertical 39.43° derived), vertical rotation offset −4.5°
   (`monitor/0/proj/off_vrt_deg`) so the nose shows over the panel, lateral and roll offsets 0°. No aircraft
-  script overrides it.
+  script overrides the FOV. In the C172SP, G1000 and SR22, `pilot_eye_up.lua` raises the eye by three
+  `sim/general/up` steps (the up arrow pressed three times) once the flight starts and after every default view
+  command (`W` and the centre of the mode dial), so the nose shows over the panel.
 - The rudder and the toe brakes are on the rudder pedals (`hardware/logitech-flight-rudder-pedals`), which these
   profiles include as a second device. The yoke no longer moves the rudder.
 - The C172 checklist flow uses these controls: master on (T1), master off (T2), avionics on (T3), avionics off (T4), flaps lever.
