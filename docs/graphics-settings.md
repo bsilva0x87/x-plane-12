@@ -48,9 +48,12 @@ vegetation Medium). Above about 45 fps, raise clouds to High and shadows to High
 ## Monitor and field of view
 
 - **Monitor usage:** full-screen simulator at the monitor's native resolution.
-- **Lateral FOV:** 78° on a 16:9 screen (`monitor/0/proj/FOVx_renopt 78.000000`). This shows the six-pack, the
-  tachometer, the windscreen and the left side window together, which helps in the traffic pattern. Set the
-  vertical FOV from the aspect ratio: for 16:9, `FOVy = 2·atan(tan(FOVx/2) · 9/16)` ≈ 49°.
+- **Default view (`W`):** forward with the 3-D cockpit (`_default_view 2` in `X-Plane.prf`).
+- **Lateral FOV:** 65°, vertical FOV derived from the aspect ratio (39.43° at 16:9), *Set vertical FOV manually*
+  off (`monitor/0/proj/FOVx_renopt 65.000000`, `diff_FOV 0`).
+- **Wraparound offsets:** vertical rotation −4.5° (`monitor/0/proj/off_vrt_deg -4.500000`) so the nose shows over
+  the panel; lateral and roll 0°. Flat (fractional) offsets off.
+- The view is global: it applies to every aircraft and no aircraft script overrides it.
 
 ## Checking performance
 
