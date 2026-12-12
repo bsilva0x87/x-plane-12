@@ -32,6 +32,8 @@ _joy_location1 Virtual_045e_028e_00000000_0_0001_0005
 _joy_location2 Bluetooth_054c_05c4_00:00:00:00:00:00_00000000_0001_0005
 _joy_location3 USB_054c_05c4_none_0000000_0001_0005
 _joy_location4 USB_06a3_0bac_none_0000000_0001_0004
+_joy_unique_id5 VID:1699PID:1891
+_joy_location5 USB_06a3_0763_none_0000000_0001_0004
 _joy_lru_time0 0
 _joy_lru_time1 0
 _joy_lru_time2 0
@@ -3677,9 +3679,9 @@ _joy_null121 0.000000
 _joy_null122 0.000000
 _joy_null123 0.000000
 _joy_null124 0.000000
-_joy_null125 0.000000
-_joy_null126 0.000000
-_joy_null127 0.000000
+_joy_null125 0.050000
+_joy_null126 0.050000
+_joy_null127 0.030000
 _joy_null128 0.000000
 _joy_null129 0.000000
 _joy_null130 0.000000
@@ -4839,9 +4841,9 @@ _joy_AXIS_use121 0
 _joy_AXIS_use122 0
 _joy_AXIS_use123 0
 _joy_AXIS_use124 0
-_joy_AXIS_use125 0
-_joy_AXIS_use126 0
-_joy_AXIS_use127 0
+_joy_AXIS_use125 6
+_joy_AXIS_use126 7
+_joy_AXIS_use127 3
 _joy_AXIS_use128 0
 _joy_AXIS_use129 0
 _joy_AXIS_use130 0
@@ -5863,13 +5865,13 @@ _joy_BUTN_use645 sim/general/hat_switch_down_left
 _joy_BUTN_use646 sim/general/hat_switch_left
 _joy_BUTN_use647 sim/general/hat_switch_up_left
 _joy_BUTN_use648 sim/autopilot/servos_off_any
-_joy_BUTN_use649 sim/flight_controls/brakes_regular
+_joy_BUTN_use649 sim/operation/contact_atc_ptt
 _joy_BUTN_use650 sim/flight_controls/pitch_trim_down
 _joy_BUTN_use651 sim/flight_controls/pitch_trim_up
 _joy_BUTN_use652 sim/flight_controls/flaps_down
 _joy_BUTN_use653 sim/flight_controls/flaps_up
-_joy_BUTN_use654 sim/flight_controls/rudder_lft
-_joy_BUTN_use655 sim/flight_controls/rudder_rgt
+_joy_BUTN_use654 sim/radios/com1_standy_flip
+_joy_BUTN_use655 sim/radios/nav1_standy_flip
 _joy_BUTN_use656 sim/view/glance_left
 _joy_BUTN_use657 sim/view/default_view
 _joy_BUTN_use658 sim/view/glance_right
@@ -8499,3 +8501,6 @@ axis_response_curve76 INTERP_MODE CATMULL_ROM | 0.000000 0.000000  | 0.500000 0.
 axis_response_curve77 INTERP_MODE CATMULL_ROM | 0.000000 0.000000  | 0.500000 0.250000  | 0.797814 0.600000  | 1.000000 1.000000 
 axis_response_curve100 INTERP_MODE CATMULL_ROM | 0.000000 0.000000  | 0.150000 0.110000  | 0.500000 0.420000  | 0.850000 0.820000  | 1.000000 1.000000 
 axis_response_curve101 INTERP_MODE CATMULL_ROM | 0.000000 0.000000  | 0.150000 0.100000  | 0.500000 0.400000  | 0.800000 0.760000  | 1.000000 1.000000 
+axis_response_curve125 INTERP_MODE CATMULL_ROM | 0.000000 0.000000  | 0.250000 0.120000  | 0.500000 0.350000  | 0.750000 0.650000  | 1.000000 1.000000 
+axis_response_curve126 INTERP_MODE CATMULL_ROM | 0.000000 0.000000  | 0.250000 0.120000  | 0.500000 0.350000  | 0.750000 0.650000  | 1.000000 1.000000 
+axis_response_curve127 INTERP_MODE CATMULL_ROM | 0.000000 0.000000  | 0.150000 0.080000  | 0.500000 0.350000  | 0.850000 0.800000  | 1.000000 1.000000 
