@@ -33,7 +33,8 @@ Slots 0–3 hold other controllers from the reference setup; their identifiers a
 | `x-plane/aircraft/sr22_switch_steps/` | `X-Plane 12/Aircraft/Laminar Research/Cirrus SR22/plugins/xlua/scripts/` (SR22 T1–T6 steps and boost pump) |
 | `x-plane/aircraft/evot_switch_steps/` | `X-Plane 12/Aircraft/Laminar Research/Lancair Evolution/plugins/xlua/scripts/` (Evolution steps and beta) |
 | `x-plane/aircraft/be9l_switch_steps/` | `X-Plane 12/Aircraft/Laminar Research/Beechcraft King Air C90B/plugins/xlua/scripts/` (King Air steps, starts and beta) |
-| `x-plane/aircraft/cockpit_view/` | the `plugins/xlua/scripts/` folder of `Cessna 172 SP` (172SP and G1000) and `Cirrus SR22` (80° FOV, default view raised two steps) |
+| `x-plane/aircraft/pilot_eye_up/` | the `plugins/xlua/scripts/` folder of `Cessna 172 SP` (172SP and G1000), `Cirrus SR22`, `Lancair Evolution` and `Beechcraft King Air C90B` (eye raised three steps so the nose shows) |
+| `x-plane/aircraft/yoke_view_dial/` | the same four `plugins/xlua/scripts/` folders (absolute views for the mode dial) |
 
 ## Install
 
@@ -72,8 +73,8 @@ X-Plane button index = 648 + physical button number. The hat uses 640–647.
 | 650 / 651 | Yoke buttons 2 / 3 | Pitch trim down / up |
 | 652 / 653 | B1 / B2 | Landing light on / off (the flaps are on the middle lever) |
 | 654 / 655 | C1 / C2 | C172SP: control wheel steering (`sim/autopilot/control_wheel_steer`) / go-around (`sim/autopilot/take_off_go_around`). Other profiles: COM1 / NAV1 active-standby swap (`sim/radios/com1_standy_flip` / `nav1_standy_flip`) |
-| 656 / 658 | Mode dial left / right | Glance left / right through the side window, wing in view (`sim/view/glance_left` / `glance_right`) |
-| 657 | Mode dial center | Default view (same as the `W` key) |
+| 656 / 658 | Mode dial left / right | Left / right side window, wing in view (`custom/view/dial_left` / `dial_right`, fixed head angle) |
+| 657 | Mode dial center | Default view, same as the `W` key (`custom/view/dial_center`) |
 | 659 | Function | Pause toggle |
 | 660 | Start/Stop | Engage starter (hold) |
 | 661 | Reset | Magnetos BOTH |
@@ -182,10 +183,19 @@ buttons. The C90 steers with the rudder pedals through the nosewheel.
 
 ### Related settings
 
-- Field of view: 80° (`monitor/0/proj/FOVx_renopt` in `X-Plane Window Positions.prf`, not included). In the C172SP,
-  G1000 and SR22, `cockpit_view.lua` also sets 80° while the aircraft is loaded and raises the default view (`W`) by
-  two `sim/general/up` steps, the same as pressing the up arrow twice, so the nose shows over the panel. It runs
-  after the flight starts and after every default view command, and restores the previous FOV on unload.
+- Cockpit view: one global setting for every aircraft in **Settings → Graphics → Monitor** (saved in
+  `X-Plane Window Positions.prf`): default view (`W`) forward with the 3-D cockpit, lateral FOV 65°
+  (`monitor/0/proj/FOVx_renopt`; vertical 39.43° derived), vertical rotation offset −4.5°
+  (`monitor/0/proj/off_vrt_deg`) so the nose shows over the panel, lateral and roll offsets 0°. No aircraft
+  script overrides the FOV. In the C172SP, G1000, SR22, Evolution and King Air, `pilot_eye_up.lua` raises the
+  eye by three `sim/general/up` steps (the up arrow pressed three times) once the flight starts and after every
+  default view command (`W` and the centre of the mode dial), so the nose shows over the panel. Default view
+  resets the head first, so the raise never adds up.
+- The mode dial latches, so X-Plane holds its button down. With `sim/view/glance_left` / `glance_right` a held
+  glance could pile up with the next one and swing the view to the back seat. `yoke_view_dial.lua` replaces them
+  with three commands that act once per position and set the head to a fixed angle (80° left or right, 10° down
+  toward the wing); the centre runs the default view. The base `X-Plane Joystick Settings.prf` keeps the glances
+  for aircraft without the script.
 - The rudder and the toe brakes are on the rudder pedals (`hardware/logitech-flight-rudder-pedals`), which these
   profiles include as a second device. The yoke no longer moves the rudder.
 - The C172 checklist flow uses these controls: master on (T1), master off (T2), avionics on (T3), avionics off (T4), flaps lever.
