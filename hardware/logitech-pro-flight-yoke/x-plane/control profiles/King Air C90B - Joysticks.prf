@@ -5864,8 +5864,8 @@ _joy_BUTN_use644 sim/general/hat_switch_down
 _joy_BUTN_use645 sim/general/hat_switch_down_left
 _joy_BUTN_use646 sim/general/hat_switch_left
 _joy_BUTN_use647 sim/general/hat_switch_up_left
-_joy_BUTN_use648 sim/autopilot/servos_off_any
-_joy_BUTN_use649 sim/operation/contact_atc_ptt
+_joy_BUTN_use648 sim/operation/contact_atc_ptt
+_joy_BUTN_use649 sim/autopilot/servos_off_any
 _joy_BUTN_use650 sim/flight_controls/pitch_trim_down
 _joy_BUTN_use651 sim/flight_controls/pitch_trim_up
 _joy_BUTN_use652 sim/flight_controls/flaps_down
