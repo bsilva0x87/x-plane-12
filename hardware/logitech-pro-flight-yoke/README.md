@@ -30,6 +30,7 @@ Slots 0–3 hold other controllers from the reference setup; their identifiers a
 | `x-plane/control profiles/King Air C90B - Joysticks.prf` / `- Keys.prf` | `X-Plane 12/Output/preferences/control profiles/` |
 | `x-plane/X-Plane Keys.prf` | `X-Plane 12/Output/preferences/` |
 | `x-plane/aircraft/c172_switch_steps/` | `X-Plane 12/Aircraft/Laminar Research/Cessna 172 SP/plugins/xlua/scripts/` (T1–T6 step-by-step switches and lights) |
+| `x-plane/aircraft/c172_park_brake/` | `X-Plane 12/Aircraft/Laminar Research/Cessna 172 SP/plugins/xlua/scripts/` (toe brakes no longer release the parking brake) |
 | `x-plane/aircraft/sr22_switch_steps/` | `X-Plane 12/Aircraft/Laminar Research/Cirrus SR22/plugins/xlua/scripts/` (SR22 T1–T6 steps and boost pump) |
 | `x-plane/aircraft/evot_switch_steps/` | `X-Plane 12/Aircraft/Laminar Research/Lancair Evolution/plugins/xlua/scripts/` (Evolution steps and beta) |
 | `x-plane/aircraft/be9l_switch_steps/` | `X-Plane 12/Aircraft/Laminar Research/Beechcraft King Air C90B/plugins/xlua/scripts/` (King Air steps, starts and beta) |
@@ -84,7 +85,7 @@ X-Plane button index = 648 + physical button number. The hat uses 640–647.
 | 665 | T4 (rocker 2 down) | Avionics OFF in two steps: 1st press BUS 1 OFF, 2nd press BUS 2 OFF |
 | 666 | T5 (rocker 3 up) | Lights ON one per press: beacon → taxi → nav → strobe |
 | 667 | T6 (rocker 3 down) | Lights OFF one per press: strobe → nav → taxi → beacon |
-| 668 | Throttle lever detent (pulled past idle) | Parking brake toggle |
+| 668 | Throttle lever detent (pulled past idle) | Parking brake toggle (`sim/flight_controls/brakes_toggle_max`), the only control that sets or releases it |
 | 669 | Middle lever detent (pulled past its stop) | None (the 172SP is fuel-injected and has no carb heat) |
 | 670 | Mixture lever detent (pulled past its stop) | Fuel pump toggle |
 
@@ -109,7 +110,13 @@ cross-tie; the G1000 uses one avionics command for both switches, so its first p
 script covers the 172SP, G1000 and seaplane variants, which share one xlua plugin. An X-Plane update can remove it;
 copy it back if T1–T6 stop responding. The landing light is not in the T5/T6 sequence; it has its own on/off on
 B1/B2. The space bar toggles the parking brake in the **Cessna 172SP** keys profile (the throttle
-detent does the same). These toggles live only in the **Cessna 172SP** profile; the base `X-Plane Joystick Settings.prf` (other aircraft) keeps explicit on/off commands.
+detent does the same).
+
+The Laminar 172SP ships with "parking brake can be released by pushing the toe brakes" on
+(`acf/_hyd_park_brake_toe 1`), so any press on the pedal toe brakes drops the parking brake. `c172_park_brake.lua`
+sets `sim/aircraft/gear/acf_park_brake_toe` to 0 when the aircraft loads and at every flight start, so the toe brakes
+only brake and the parking brake changes only with the throttle detent (or the space bar). It covers the 172SP, G1000
+and seaplane variants; copy it back if an X-Plane update removes it and the toe brakes release the parking brake again. These toggles live only in the **Cessna 172SP** profile; the base `X-Plane Joystick Settings.prf` (other aircraft) keeps explicit on/off commands.
 
 ## Cirrus SR22 profile
 
