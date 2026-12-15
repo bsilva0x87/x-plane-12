@@ -138,12 +138,19 @@ it back if an X-Plane update removes it and A1/A2 stop trimming.
 ## Cessna 152 profile (ZL Simulation)
 
 For the free [ZL Simulation Cessna 152](https://github.com/zeta976/Cessna-152) (CC BY-NC 4.0), installed as
-`X-Plane 12/Aircraft/Cessna 152 ZL`. `Cessna 152 - Joysticks.prf` is the Cessna 172SP profile with the same yoke
-curves, levers, pedals, hat, view dial, push-to-talk (E), D (`servos_off_any`, harmless without an autopilot),
-landing light (B1/B2), parking brake, starter and magnetos. The keys profile is the C172SP one. What changes:
+`X-Plane 12/Aircraft/Cessna 152 ZL`. `Cessna 152 - Joysticks.prf` starts from the Cessna 172SP profile and keeps its
+yoke curves, levers, pedals (calibration, null zones and toe-brake curves untouched), hat, view dial, push-to-talk (E),
+landing light (B1/B2), parking brake, starter and magnetos. The keys profile is the C172SP one.
+
+The yoke curves stay the C172SP ones on purpose. They compensate this yoke (about half the real pitch travel and a weak
+spring), not the airplane. The ZL model already carries the C152 surface travel from TCDS 3A19 (elevator 25° up /
+18° down, ailerons 20° up / 15° down; the Laminar C172SP model uses 20° / 15° on the elevator) and a much lighter
+airframe (1,670 lb maximum weight in the POH, against 2,550 lb for the C172SP), so with the same curves the C152 is
+livelier in pitch and roll than the C172SP, as the real one is. A softer curve would cancel that difference.
 
 | Index | Control | Command |
 |---|---|---|
+| 649 | D | None: the C152 has no autopilot and its yoke only carries the microphone switch |
 | 650 / 651 | A1 / A2 | `custom/c152/pitch_trim_down_fast` / `pitch_trim_up_fast`, 1.5 × the native rate (same trim time as the C172SP, 20 s stop to stop) |
 | 654 / 655 | C1 / C2 | COM1 / NAV1 active-standby swap (`sim/radios/com1_standy_flip` / `nav1_standy_flip`), no G1000 or autopilot |
 | 662 | T1 | `custom/c152/master_step_on`: BAT ON, then ALT ON |
@@ -152,14 +159,14 @@ landing light (B1/B2), parking brake, starter and magnetos. The keys profile is 
 | 666 | T5 | `custom/c152/lights_step_on`: beacon → nav, one per press |
 | 667 | T6 | `custom/c152/lights_step_off`: nav → beacon, one per press |
 | 669 | Middle lever detent | Carb heat toggle (`sim/engines/carb_heat_toggle`), the O-235 is carbureted |
-| 670 | Mixture lever detent | None (gravity fuel feed, no electric fuel pump) |
+| 670 | Mixture lever detent | Primer (`ZLSimulation/C152/engine/primer_toggle`): one press pulls the knob, the next pushes it and primes, as in the POH start flow (gravity fuel feed, no electric fuel pump) |
 
 The C152 has no taxi light and no strobes. Its own XTLua scripts take over the alternator, light and flap commands
 and copy its cockpit switches into the sim every frame, so:
 
 - `c152_switch_steps.lua` uses the sim commands the aircraft replaces and reads the sim datarefs back. The model does
   not link the master halves, so T2 turns ALT off first, the order the real split switch allows.
-- `c152_flap_lever.lua` lets the middle lever drive the flaps. The aircraft overwrites the sim flap handle with its
+- `c152_flap_lever.lua` lets the middle lever drive the flaps, like the real preselect flap lever (0/10/20/30°). The aircraft overwrites the sim flap handle with its
   own flap switch (`ZLSimulation/C152/electrical/flap_lever`), so the script reads the processed flap axis
   (`sim/joystick/joy_mapped_axis_value`, axis assignment 11), rounds it to the 0/10/20/30° detents and moves the
   switch when the lever reaches a new detent.
