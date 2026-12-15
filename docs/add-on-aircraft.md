@@ -7,7 +7,7 @@ repository holds only what this kit adds to them (control profiles, xlua scripts
 | Aircraft | Author | Price | License | Official download | Install to | Status |
 |---|---|---|---|---|---|---|
 | Cessna 152 | ZL Simulation | Free | CC BY-NC 4.0 | [github.com/zeta976/Cessna-152](https://github.com/zeta976/Cessna-152) | `$XPLANE_ROOT/Aircraft/Cessna 152 ZL` | Installed, yoke profile and scripts in `hardware/logitech-pro-flight-yoke` |
-| Robin DR401 CDI 155 | Aerobask | Free | Author's freeware terms (see the download page) | [x-plane.org file 45373](https://forums.x-plane.org/index.php?/files/file/45373-aerobask-robin-dr401-cdi-155/), linked from [aerobask.com](https://www.aerobask.com/dr401.php) | `$XPLANE_ROOT/Aircraft/` (folder from the package) | Planned, needs an x-plane.org account to download |
+| Robin DR401 CDI 155 | Aerobask | Free | CC BY-NC-ND 3.0 | [x-plane.org file 45373](https://forums.x-plane.org/index.php?/files/file/45373-aerobask-robin-dr401-cdi-155/), linked from [aerobask.com](https://www.aerobask.com/dr401.php) (x-plane.org account needed) | `$XPLANE_ROOT/Aircraft/Robin DR401` | Installed, yoke profile and script in `hardware/logitech-pro-flight-yoke` |
 | Boeing 737-800X (Zibo mod) | Zibo and contributors | Free | Freeware mod of the Laminar 737-800, author's terms | Zibo thread on the x-plane.org forums, the Zibo Discord or the Skunkcrafts Updater (account needed) | `$XPLANE_ROOT/Aircraft/` (folder from the package) | Planned, needs the Laminar Boeing 737-800 installed |
 | Diamond DA40NG | RealSimGear | Paid | Commercial | [realsimgear.com](https://www.realsimgear.com/) | `$XPLANE_ROOT/Aircraft/` | Planned |
 
@@ -24,9 +24,10 @@ Check that every plugin binary in a new aircraft runs natively on Apple Silicon:
 
 ## Cessna 152 (ZL Simulation)
 
-- Version: the `main` branch of the GitHub repository (no releases are published). Download it as a ZIP from the
-  repository page. Unzip it with Finder or `ditto -x -k`: `unzip` fails on the accented livery name
-  `Policía Nacional PNC-0261`.
+- Version: the `main` branch of the GitHub repository (no releases are published). The `.acf` is an X-Plane 11 file
+  (version 1100), so X-Plane 12 lists it only with **Show extra aircraft from older versions** ticked in the
+  aircraft picker. Download it as a ZIP from the repository page and unzip it with Finder or `ditto -x -k`:
+  `unzip` fails on the accented livery name `Policía Nacional PNC-0261`.
 - Systems run in **XTLua** (`plugins/xtlua`). The bundled `plugins/xtlua/64/mac.xpl` is Intel-only, so on Apple Silicon
   the aircraft loads with dead systems (alternator, lights, flaps, circuit breakers). Fix: take the universal build from
   the [XTLua repository](https://github.com/mSparks43/XTLua) (`deploy/xtlua`) and, with X-Plane closed, copy its
@@ -40,8 +41,14 @@ Check that every plugin binary in a new aircraft runs natively on Apple Silicon:
 
 ## Robin DR401 CDI 155 (Aerobask)
 
-A four-seat wooden Robin with a Centurion diesel engine, a glass cockpit and electric trim and flaps. Not installed
-yet: record the version, check the plugins with `lipo -info` and add its yoke profile when it is.
+- Version: 12.1rc1 (changelog entry of 2025-02-01), X-Plane 12 native (`.acf` version 1200), so it shows in the
+  aircraft list without "Show extra aircraft from older versions". It also ships a Skunkcrafts Updater config.
+- A four-seat wooden Robin with a Centurion diesel under a single-lever FADEC, a G1000 with the GFC 700 autopilot,
+  electric trim and two-notch electric flaps. The normal and emergency checklists and the flight manual are in its
+  `manuals/` folder.
+- Its xlua plugin (`plugins/xlua/mac_x64/xlua.xpl`) is universal (x86_64 and arm64): nothing to replace on Apple
+  Silicon. Copy `dr401_switch_steps/` and `yoke_view_dial/` to its `plugins/xlua/scripts/`.
+- Link the **Robin DR401** joystick profile once in **Settings → Joystick → profile** with the aircraft loaded.
 
 ## Boeing 737-800X (Zibo mod)
 

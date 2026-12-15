@@ -1,6 +1,6 @@
 # Logitech (Saitek) Pro Flight Yoke
 
-X-Plane 12 configuration for the Pro Flight Yoke with throttle quadrant, tuned for the Cessna 172SP, the Cessna 152 (ZL Simulation), the Cirrus SR22, the Lancair Evolution and the King Air C90B.
+X-Plane 12 configuration for the Pro Flight Yoke with throttle quadrant, tuned for the Cessna 172SP, the Cessna 152 (ZL Simulation), the Robin DR401 (Aerobask), the Cirrus SR22, the Lancair Evolution and the King Air C90B.
 
 ## Hardware
 
@@ -25,6 +25,7 @@ Slots 0–3 hold other controllers from the reference setup; their identifiers a
 | `x-plane/control profiles/Cessna 172SP - Joysticks.prf` | `X-Plane 12/Output/preferences/control profiles/` |
 | `x-plane/control profiles/Cessna 172SP - Keys.prf` | `X-Plane 12/Output/preferences/control profiles/` |
 | `x-plane/control profiles/Cessna 152 - Joysticks.prf` / `- Keys.prf` | `X-Plane 12/Output/preferences/control profiles/` |
+| `x-plane/control profiles/Robin DR401 - Joysticks.prf` / `- Keys.prf` | `X-Plane 12/Output/preferences/control profiles/` |
 | `x-plane/control profiles/Cirrus SR22 - Joysticks.prf` | `X-Plane 12/Output/preferences/control profiles/` |
 | `x-plane/control profiles/Cirrus SR22 - Keys.prf` | `X-Plane 12/Output/preferences/control profiles/` |
 | `x-plane/control profiles/Lancair Evolution - Joysticks.prf` / `- Keys.prf` | `X-Plane 12/Output/preferences/control profiles/` |
@@ -34,6 +35,7 @@ Slots 0–3 hold other controllers from the reference setup; their identifiers a
 | `x-plane/aircraft/c172_park_brake/` | `X-Plane 12/Aircraft/Laminar Research/Cessna 172 SP/plugins/xlua/scripts/` (toe brakes no longer release the parking brake) |
 | `x-plane/aircraft/c172_trim_speed/` | `X-Plane 12/Aircraft/Laminar Research/Cessna 172 SP/plugins/xlua/scripts/` (faster pitch trim on A1/A2) |
 | `x-plane/aircraft/c152_switch_steps/`, `c152_trim_speed/`, `c152_flap_lever/` | `X-Plane 12/Aircraft/Cessna 152 ZL/plugins/xlua/scripts/` (see the Cessna 152 profile below) |
+| `x-plane/aircraft/dr401_switch_steps/` and `yoke_view_dial/` | `X-Plane 12/Aircraft/Robin DR401/plugins/xlua/scripts/` (see the Robin DR401 profile below) |
 | `x-plane/aircraft/sr22_switch_steps/` | `X-Plane 12/Aircraft/Laminar Research/Cirrus SR22/plugins/xlua/scripts/` (SR22 T1–T6 steps and boost pump) |
 | `x-plane/aircraft/evot_switch_steps/` | `X-Plane 12/Aircraft/Laminar Research/Lancair Evolution/plugins/xlua/scripts/` (Evolution steps and beta) |
 | `x-plane/aircraft/be9l_switch_steps/` | `X-Plane 12/Aircraft/Laminar Research/Beechcraft King Air C90B/plugins/xlua/scripts/` (King Air steps, starts and beta) |
@@ -184,6 +186,33 @@ X-Plane the aircraft loads without its systems. Replace `mac.xpl`, `init.lua` an
 build from the [XTLua repository](https://github.com/mSparks43/XTLua) (`deploy/xtlua`), or run X-Plane under Rosetta.
 
 Link the profile once in **Settings → Joystick → profile** with the C152 loaded.
+
+## Robin DR401 profile (Aerobask)
+
+For the free [Aerobask Robin DR401 CDI 155](https://www.aerobask.com/dr401.php) (CC BY-NC-ND 3.0), installed as
+`X-Plane 12/Aircraft/Robin DR401`. It ships its own universal xlua plugin, so the scripts go straight into its
+`plugins/xlua/scripts/`. `Robin DR401 - Joysticks.prf` starts from the Cessna 172SP profile and keeps its yoke curves,
+pedals (calibration, null zones and toe-brake curves untouched), hat, view dial, push-to-talk (E), A/P disconnect (D),
+CWS and GA (C1/C2: the DR401 has a G1000 with the GFC 700 autopilot), landing light (B1/B2), parking brake and the
+flap lever. The keys profile is the C172SP one. The changes follow the aircraft's normal checklist (in its
+`manuals/` folder):
+
+| Index | Control | Command |
+|---|---|---|
+| Axis 104 | Right lever (red) | None: the Centurion diesel is a single-lever FADEC engine, its script sets the mixture and links the propeller to the thrust lever |
+| 650 / 651 | A1 / A2 | Native pitch trim (`sim/flight_controls/pitch_trim_down` / `pitch_trim_up`): the trim is electric and already runs stop to stop in 12 s (`acf/_elev_trim_time 12`) |
+| 660 | Start/Stop | `aerobask/dr401/starter_key_right`: first press turns the key OFF → ON, then hold to crank, release when the engine starts |
+| 661 | Reset | `aerobask/dr401/engine_master_to`: engine master (FADEC) ON / OFF; wait for the preheat light to go out before cranking |
+| 662 / 663 | T1 / T2 | `custom/dr401/master_step_on`: BAT → ALT / `master_step_off`: ALT → BAT |
+| 664 / 665 | T3 / T4 | Avionics ON / OFF (`sim/systems/avionics_on` / `avionics_off`) |
+| 666 / 667 | T5 / T6 | `custom/dr401/lights_step_on`: strobe → nav → taxi / `lights_step_off`: taxi → nav → strobe |
+| 669 | Middle lever detent | `aerobask/dr401/fadec_test`: hold for the FADEC self-check before take-off (thrust lever at idle) |
+| 670 | Mixture lever detent | Electric fuel pump toggle (on for start, take-off and approach) |
+
+The middle lever keeps the flap axis: X-Plane discretizes it to the two DR401 notches (take-off and landing). The DR401
+has no beacon switch; its `general.lua` lights the beacon with the strobes. `pilot_eye_up.lua` is left out: the DR401
+eye point differs. The yoke curves stay the C172SP ones for the same reason as in the C152: they compensate the yoke,
+and the airplane's own response is in its `.acf`.
 
 ## Cirrus SR22 profile
 
