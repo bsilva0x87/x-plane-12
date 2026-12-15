@@ -31,6 +31,7 @@ Slots 0–3 hold other controllers from the reference setup; their identifiers a
 | `x-plane/X-Plane Keys.prf` | `X-Plane 12/Output/preferences/` |
 | `x-plane/aircraft/c172_switch_steps/` | `X-Plane 12/Aircraft/Laminar Research/Cessna 172 SP/plugins/xlua/scripts/` (T1–T6 step-by-step switches and lights) |
 | `x-plane/aircraft/c172_park_brake/` | `X-Plane 12/Aircraft/Laminar Research/Cessna 172 SP/plugins/xlua/scripts/` (toe brakes no longer release the parking brake) |
+| `x-plane/aircraft/c172_trim_speed/` | `X-Plane 12/Aircraft/Laminar Research/Cessna 172 SP/plugins/xlua/scripts/` (faster pitch trim on A1/A2) |
 | `x-plane/aircraft/sr22_switch_steps/` | `X-Plane 12/Aircraft/Laminar Research/Cirrus SR22/plugins/xlua/scripts/` (SR22 T1–T6 steps and boost pump) |
 | `x-plane/aircraft/evot_switch_steps/` | `X-Plane 12/Aircraft/Laminar Research/Lancair Evolution/plugins/xlua/scripts/` (Evolution steps and beta) |
 | `x-plane/aircraft/be9l_switch_steps/` | `X-Plane 12/Aircraft/Laminar Research/Beechcraft King Air C90B/plugins/xlua/scripts/` (King Air steps, starts and beta) |
@@ -71,7 +72,7 @@ X-Plane button index = 648 + physical button number. The hat uses 640–647.
 | 640–647 | Hat (8-way) | View: hat switch (look around) |
 | 648 | E (yoke, left red button, back) | ATC push-to-talk, hold (`sim/operation/contact_atc_ptt`), on the left like the microphone switch of the real yoke |
 | 649 | D (yoke, right red button) | Autopilot disconnect (`sim/autopilot/servos_off_any`; the brakes are on the pedals) |
-| 650 / 651 | Yoke buttons 2 / 3 | Pitch trim down / up |
+| 650 / 651 | A1 / A2 (yoke buttons 2 / 3) | Pitch trim down / up. C172SP: `custom/c172/pitch_trim_down_fast` / `pitch_trim_up_fast`, 1.5 × the native rate. Other profiles: `sim/flight_controls/pitch_trim_down` / `pitch_trim_up` |
 | 652 / 653 | B1 / B2 | Landing light on / off (the flaps are on the middle lever) |
 | 654 / 655 | C1 / C2 | C172SP: control wheel steering (`sim/autopilot/control_wheel_steer`) / go-around (`sim/autopilot/take_off_go_around`). Other profiles: COM1 / NAV1 active-standby swap (`sim/radios/com1_standy_flip` / `nav1_standy_flip`) |
 | 656 / 658 | Mode dial left / right | Left / right side window, wing in view (`custom/view/dial_left` / `dial_right`, fixed head angle) |
@@ -117,6 +118,14 @@ The Laminar 172SP ships with "parking brake can be released by pushing the toe b
 sets `sim/aircraft/gear/acf_park_brake_toe` to 0 when the aircraft loads and at every flight start, so the toe brakes
 only brake and the parking brake changes only with the throttle detent (or the space bar). It covers the 172SP, G1000
 and seaplane variants; copy it back if an X-Plane update removes it and the toe brakes release the parking brake again. These toggles live only in the **Cessna 172SP** profile; the base `X-Plane Joystick Settings.prf` (other aircraft) keeps explicit on/off commands.
+
+The Laminar 172SP runs the elevator trim from stop to stop in 20 s (`acf/_elev_trim_time 20`, about 0.05 of trim per
+second). `c172_trim_speed.lua` adds `custom/c172/pitch_trim_up_fast` and `custom/c172/pitch_trim_down_fast` for
+A1/A2: each holds the native `sim/flight_controls/pitch_trim_up` / `pitch_trim_down` and adds half of the movement it
+makes every frame, so the trim runs 1.5 times as fast (about 13 s from stop to stop). Because it scales the native
+movement, the trim still needs electrical power and stops at its limits. The keyboard trim and the autopilot keep the
+native rate. `FACTOR` at the top of the script sets the speed. It covers the 172SP, G1000 and seaplane variants; copy
+it back if an X-Plane update removes it and A1/A2 stop trimming.
 
 ## Cirrus SR22 profile
 
