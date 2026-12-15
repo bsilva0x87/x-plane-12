@@ -55,13 +55,19 @@ Slots 0–3 hold other controllers from the reference setup; their identifiers a
 
 | X-Plane axis | Physical | Function | Response curve |
 |---|---|---|---|
-| 100 | Yoke left/right | Roll | Catmull-Rom, gentle center softening (0.5 → 0.42), 2% null zone |
-| 101 | Yoke push/pull | Pitch | Catmull-Rom, gentle center softening (0.5 → 0.40), 2% null zone |
+| 100 | Yoke left/right | Roll | Catmull-Rom, center gain halved (0.5 → 0.33), full deflection at the stops, 2% null zone |
+| 101 | Yoke push/pull | Pitch | Catmull-Rom, center gain halved (0.5 → 0.26), full deflection at the stops, 2% null zone |
 | 102 | Left lever (black) | Throttle | Linear |
 | 103 | Middle lever (blue) | **Flaps**, discretized to the 0/10/20/30° detents | Linear |
 | 104 | Right lever (red) | Mixture | Linear |
 
 Pitch and roll get a 2% null zone to stop center jitter; the levers stay linear with no null zone. Values are for the Cessna 172SP profile. Flap discretization is `_discretize_flap_axis 1`.
+
+The real C172SP controls are cable-driven and linear: the elevator moves 28° up / 23° down and the ailerons 20° up /
+15° down (TCDS 3A12), over about 6.5 in of fore/aft yoke travel and about 90° of rotation each way. This yoke has
+about half that pitch travel and a weak spring whose force does not grow with airspeed, so a linear axis feels twitchy
+around center. The C172SP curves halve the gain around center and still reach full deflection at the stops. The SR22,
+Lancair Evolution and King Air C90B profiles keep the previous, gentler curves (roll 0.5 → 0.42, pitch 0.5 → 0.40).
 
 ### Buttons
 
@@ -129,7 +135,7 @@ it back if an X-Plane update removes it and A1/A2 stop trimming.
 
 ## Cirrus SR22 profile
 
-`Cirrus SR22 - Joysticks.prf` keeps the same axes, curves and yoke buttons as the C172 profile (the middle lever is
+`Cirrus SR22 - Joysticks.prf` keeps the same axes and yoke buttons as the C172 profile, with the previous yoke curves (the middle lever is
 the flap lever, discretized to the SR22's 0/50/100 % detents; B1/B2 turn the landing light on and off) and changes
 what follows to match the SR22 POH and the Laminar model (two batteries, two alternators, one avionics switch, no
 beacon or taxi light, a parking brake valve and a fuel-injected engine with a boost pump).
@@ -152,7 +158,7 @@ boost pump switch of the Laminar `SR22.systems.lua` on first use, so script load
 
 ## Turboprop profiles (Lancair Evolution, King Air C90B)
 
-Both turboprop profiles share the yoke buttons and curves of the piston profiles, but B1/B2 step the flaps (down / up), since the turboprops have no flap lever. The three
+Both turboprop profiles share the yoke buttons and the SR22 yoke curves, but B1/B2 step the flaps (down / up), since the turboprops have no flap lever. The three
 quadrant levers become **power** (black), **propeller** (blue, pulled fully back = feather) and **condition**
 (red, fully back = cutoff), in the lever directions of the reference setup. In the King Air each lever drives
 both engines, since the quadrant has three levers for six. The flap lever is gone, so B1/B2 are the only flap
