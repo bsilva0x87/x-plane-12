@@ -20,7 +20,7 @@ open **Settings → Joystick**, pick the pedals and check the axes below.
 
 | Axis | Pedal | X-Plane function | Null zone | Response curve (input → output) |
 |---|---|---|---|---|
-| 0 (125) | Left toe brake | Left toe brake | 5 % | 0.25 → 0.12, 0.50 → 0.35, 0.75 → 0.65, 1 → 1 |
+| 0 (125) | Left toe brake | Left toe brake | 5 % | 0.25 → 0.05, 0.50 → 0.18, 0.75 → 0.45, 1 → 1 |
 | 1 (126) | Right toe brake | Right toe brake | 5 % | the same |
 | 2 (127) | Rudder | Yaw | 3 % | 0.15 → 0.08, 0.50 → 0.35, 0.85 → 0.80, 1 → 1 |
 
@@ -30,7 +30,9 @@ Curves are Catmull-Rom (`axis_response_curve*`), no axis is reversed.
   in coordinated turns don't overshoot, while the ends still reach full deflection for crosswind and engine-out
   work. The 3 % null zone only hides sensor jitter.
 - **Toe brakes:** a 5 % dead zone at the start of travel so a resting foot does not drag the brakes, and a
-  progressive curve so light pressure gives gentle braking and full braking needs the pedal pressed to the stop.
+  strongly progressive curve: the first quarter of travel gives only 5 % braking and half travel 18 %, so taxi
+  corrections and differential braking stay gentle, while the last quarter rises from 45 % to full braking with
+  the pedal pressed to the stop.
 
 ## Tension
 

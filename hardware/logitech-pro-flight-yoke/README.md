@@ -31,6 +31,7 @@ Slots 0–3 hold other controllers from the reference setup; their identifiers a
 | `x-plane/X-Plane Keys.prf` | `X-Plane 12/Output/preferences/` |
 | `x-plane/aircraft/c172_switch_steps/` | `X-Plane 12/Aircraft/Laminar Research/Cessna 172 SP/plugins/xlua/scripts/` (T1–T6 step-by-step switches and lights) |
 | `x-plane/aircraft/c172_park_brake/` | `X-Plane 12/Aircraft/Laminar Research/Cessna 172 SP/plugins/xlua/scripts/` (toe brakes no longer release the parking brake) |
+| `x-plane/aircraft/c172_trim_speed/` | `X-Plane 12/Aircraft/Laminar Research/Cessna 172 SP/plugins/xlua/scripts/` (faster pitch trim on A1/A2) |
 | `x-plane/aircraft/sr22_switch_steps/` | `X-Plane 12/Aircraft/Laminar Research/Cirrus SR22/plugins/xlua/scripts/` (SR22 T1–T6 steps and boost pump) |
 | `x-plane/aircraft/evot_switch_steps/` | `X-Plane 12/Aircraft/Laminar Research/Lancair Evolution/plugins/xlua/scripts/` (Evolution steps and beta) |
 | `x-plane/aircraft/be9l_switch_steps/` | `X-Plane 12/Aircraft/Laminar Research/Beechcraft King Air C90B/plugins/xlua/scripts/` (King Air steps, starts and beta) |
@@ -54,13 +55,19 @@ Slots 0–3 hold other controllers from the reference setup; their identifiers a
 
 | X-Plane axis | Physical | Function | Response curve |
 |---|---|---|---|
-| 100 | Yoke left/right | Roll | Catmull-Rom, gentle center softening (0.5 → 0.42), 2% null zone |
-| 101 | Yoke push/pull | Pitch | Catmull-Rom, gentle center softening (0.5 → 0.40), 2% null zone |
+| 100 | Yoke left/right | Roll | Catmull-Rom, center gain halved (0.5 → 0.33), full deflection at the stops, 2% null zone |
+| 101 | Yoke push/pull | Pitch | Catmull-Rom, center gain halved (0.5 → 0.26), full deflection at the stops, 2% null zone |
 | 102 | Left lever (black) | Throttle | Linear |
 | 103 | Middle lever (blue) | **Flaps**, discretized to the 0/10/20/30° detents | Linear |
 | 104 | Right lever (red) | Mixture | Linear |
 
 Pitch and roll get a 2% null zone to stop center jitter; the levers stay linear with no null zone. Values are for the Cessna 172SP profile. Flap discretization is `_discretize_flap_axis 1`.
+
+The real C172SP controls are cable-driven and linear: the elevator moves 28° up / 23° down and the ailerons 20° up /
+15° down (TCDS 3A12), over about 6.5 in of fore/aft yoke travel and about 90° of rotation each way. This yoke has
+about half that pitch travel and a weak spring whose force does not grow with airspeed, so a linear axis feels twitchy
+around center. The C172SP curves halve the gain around center and still reach full deflection at the stops. The SR22,
+Lancair Evolution and King Air C90B profiles keep the previous, gentler curves (roll 0.5 → 0.42, pitch 0.5 → 0.40).
 
 ### Buttons
 
@@ -71,7 +78,7 @@ X-Plane button index = 648 + physical button number. The hat uses 640–647.
 | 640–647 | Hat (8-way) | View: hat switch (look around) |
 | 648 | E (yoke, left red button, back) | ATC push-to-talk, hold (`sim/operation/contact_atc_ptt`), on the left like the microphone switch of the real yoke |
 | 649 | D (yoke, right red button) | Autopilot disconnect (`sim/autopilot/servos_off_any`; the brakes are on the pedals) |
-| 650 / 651 | Yoke buttons 2 / 3 | Pitch trim down / up |
+| 650 / 651 | A1 / A2 (yoke buttons 2 / 3) | Pitch trim down / up. C172SP: `custom/c172/pitch_trim_down_fast` / `pitch_trim_up_fast`, 1.5 × the native rate. Other profiles: `sim/flight_controls/pitch_trim_down` / `pitch_trim_up` |
 | 652 / 653 | B1 / B2 | Landing light on / off (the flaps are on the middle lever) |
 | 654 / 655 | C1 / C2 | C172SP: control wheel steering (`sim/autopilot/control_wheel_steer`) / go-around (`sim/autopilot/take_off_go_around`). Other profiles: COM1 / NAV1 active-standby swap (`sim/radios/com1_standy_flip` / `nav1_standy_flip`) |
 | 656 / 658 | Mode dial left / right | Left / right side window, wing in view (`custom/view/dial_left` / `dial_right`, fixed head angle) |
@@ -118,9 +125,17 @@ sets `sim/aircraft/gear/acf_park_brake_toe` to 0 when the aircraft loads and at 
 only brake and the parking brake changes only with the throttle detent (or the space bar). It covers the 172SP, G1000
 and seaplane variants; copy it back if an X-Plane update removes it and the toe brakes release the parking brake again. These toggles live only in the **Cessna 172SP** profile; the base `X-Plane Joystick Settings.prf` (other aircraft) keeps explicit on/off commands.
 
+The Laminar 172SP runs the elevator trim from stop to stop in 20 s (`acf/_elev_trim_time 20`, about 0.05 of trim per
+second). `c172_trim_speed.lua` adds `custom/c172/pitch_trim_up_fast` and `custom/c172/pitch_trim_down_fast` for
+A1/A2: each holds the native `sim/flight_controls/pitch_trim_up` / `pitch_trim_down` and adds half of the movement it
+makes every frame, so the trim runs 1.5 times as fast (about 13 s from stop to stop). Because it scales the native
+movement, the trim still needs electrical power and stops at its limits. The keyboard trim and the autopilot keep the
+native rate. `FACTOR` at the top of the script sets the speed. It covers the 172SP, G1000 and seaplane variants; copy
+it back if an X-Plane update removes it and A1/A2 stop trimming.
+
 ## Cirrus SR22 profile
 
-`Cirrus SR22 - Joysticks.prf` keeps the same axes, curves and yoke buttons as the C172 profile (the middle lever is
+`Cirrus SR22 - Joysticks.prf` keeps the same axes and yoke buttons as the C172 profile, with the previous yoke curves (the middle lever is
 the flap lever, discretized to the SR22's 0/50/100 % detents; B1/B2 turn the landing light on and off) and changes
 what follows to match the SR22 POH and the Laminar model (two batteries, two alternators, one avionics switch, no
 beacon or taxi light, a parking brake valve and a fuel-injected engine with a boost pump).
@@ -143,7 +158,7 @@ boost pump switch of the Laminar `SR22.systems.lua` on first use, so script load
 
 ## Turboprop profiles (Lancair Evolution, King Air C90B)
 
-Both turboprop profiles share the yoke buttons and curves of the piston profiles, but B1/B2 step the flaps (down / up), since the turboprops have no flap lever. The three
+Both turboprop profiles share the yoke buttons and the SR22 yoke curves, but B1/B2 step the flaps (down / up), since the turboprops have no flap lever. The three
 quadrant levers become **power** (black), **propeller** (blue, pulled fully back = feather) and **condition**
 (red, fully back = cutoff), in the lever directions of the reference setup. In the King Air each lever drives
 both engines, since the quadrant has three levers for six. The flap lever is gone, so B1/B2 are the only flap
