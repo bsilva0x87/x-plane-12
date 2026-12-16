@@ -29,7 +29,7 @@ Response curves (input → output) depend on how the aircraft steers on the grou
 | Profile | Toe brakes (125, 126) | Rudder (127) |
 |---|---|---|
 | Cessna 172SP, King Air C90B, base `X-Plane Joystick Settings.prf` | 0.25 → 0.05, 0.50 → 0.18, 0.75 → 0.45, 1 → 1 | 0.15 → 0.08, 0.50 → 0.35, 0.85 → 0.80, 1 → 1 |
-| Cirrus SR22 | 0.10 → 0, 0.30 → 0.04, 0.50 → 0.16, 0.70 → 0.36, 1 → 0.80 | 0.15 → 0.10, 0.50 → 0.45, 0.85 → 0.82, 1 → 1 |
+| Cirrus SR22 | 0.10 → 0, 0.30 → 0.04, 0.50 → 0.16, 0.70 → 0.36, 1 → 0.80 | 0.15 → 0.13, 0.50 → 0.55, 0.85 → 0.90, 1 → 1 |
 | Lancair Evolution | 0.10 → 0, 0.30 → 0.10, 0.55 → 0.33, 0.80 → 0.65, 1 → 1 | the same as the C172SP |
 
 Curves are Catmull-Rom (`axis_response_curve*`), no axis is reversed.
@@ -64,7 +64,7 @@ Their profiles change only the toe brake curves:
   past that a more linear curve than the C172SP one (0.55 → 0.33) for taxi steering in the heavier airplane.
 - **Rudder:** the Evolution keeps the C172SP curve, soft around the centre. The SR22 rudder moves only ±15° (±20° in
   the C172SP) and its castering nosewheel adds no steering, so with the C172SP curve the rudder had almost no effect
-  early in the takeoff roll. Its curve gives more authority at mid travel (0.50 → 0.45) and still reaches full
+  early in the takeoff roll. Its curve gives more authority at mid travel (0.50 → 0.55), closer to the C172SP feel at speed, and still reaches full
   deflection at the stop.
 
 X-Plane's automatic toe braking for steering (`_brake_to_steer_power` in the `.acf`) is used only when no toe-brake
