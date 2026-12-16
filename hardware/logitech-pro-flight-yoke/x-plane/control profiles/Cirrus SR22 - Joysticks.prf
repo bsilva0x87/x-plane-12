@@ -5866,8 +5866,8 @@ _joy_BUTN_use646 sim/flight_controls/aileron_trim_left
 _joy_BUTN_use647 sim/none/none
 _joy_BUTN_use648 sim/operation/contact_atc_ptt
 _joy_BUTN_use649 sim/autopilot/servos_off_any
-_joy_BUTN_use650 sim/none/none
-_joy_BUTN_use651 sim/none/none
+_joy_BUTN_use650 sim/autopilot/servos_on
+_joy_BUTN_use651 sim/autopilot/servos_off_any
 _joy_BUTN_use652 sim/none/none
 _joy_BUTN_use653 sim/none/none
 _joy_BUTN_use654 sim/none/none
