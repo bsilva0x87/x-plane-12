@@ -33,6 +33,7 @@ Slots 0–3 hold other controllers from the reference setup; their identifiers a
 | `x-plane/aircraft/c172_park_brake/` | `X-Plane 12/Aircraft/Laminar Research/Cessna 172 SP/plugins/xlua/scripts/` (toe brakes no longer release the parking brake) |
 | `x-plane/aircraft/c172_trim_speed/` | `X-Plane 12/Aircraft/Laminar Research/Cessna 172 SP/plugins/xlua/scripts/` (faster pitch trim on A1/A2) |
 | `x-plane/aircraft/sr22_switch_steps/` | `X-Plane 12/Aircraft/Laminar Research/Cirrus SR22/plugins/xlua/scripts/` (SR22 T1–T6 steps and boost pump) |
+| `x-plane/aircraft/sr22_arrow_hat/` | `X-Plane 12/Aircraft/Laminar Research/Cirrus SR22/plugins/xlua/scripts/` (arrow keys as the view hat, diagonals included) |
 | `x-plane/aircraft/evot_switch_steps/` | `X-Plane 12/Aircraft/Laminar Research/Lancair Evolution/plugins/xlua/scripts/` (Evolution steps and beta) |
 | `x-plane/aircraft/be9l_switch_steps/` | `X-Plane 12/Aircraft/Laminar Research/Beechcraft King Air C90B/plugins/xlua/scripts/` (King Air steps, starts and beta) |
 | `x-plane/aircraft/pilot_eye_up/` | the `plugins/xlua/scripts/` folder of `Cessna 172 SP` (172SP and G1000), `Cirrus SR22`, `Lancair Evolution` and `Beechcraft King Air C90B` (eye raised three steps so the nose shows) |
@@ -142,6 +143,9 @@ beacon or taxi light, a parking brake valve and a fuel-injected engine with a bo
 
 | Index | Control | Command |
 |---|---|---|
+| 640 / 644 | Hat up / down | Pitch trim nose down / nose up (`sim/flight_controls/pitch_trim_down` / `pitch_trim_up`) |
+| 646 / 642 | Hat left / right | Roll trim left / right (`sim/flight_controls/aileron_trim_left` / `aileron_trim_right`) |
+| 641, 643, 645, 647 | Hat diagonals | None |
 | 662 | T1 | `custom/sr22/master_step_on`: BAT 1 → BAT 2 → ALT 1 → ALT 2, one per press |
 | 663 | T2 | `custom/sr22/master_step_off`: ALT 2 → ALT 1 → BAT 2 → BAT 1, one per press |
 | 664 / 665 | T3 / T4 | `custom/sr22/avionics_on` / `custom/sr22/avionics_off` |
@@ -155,6 +159,15 @@ The POH leaves the alternators off during engine start, so T1 is pressed twice b
 after (ALT 1, ALT 2). The strobes are the SR22's anti-collision lights and the landing light is used for taxi. The
 space bar toggles the parking brake valve in the **Cirrus SR22** keys profile. `sr22_switch_steps.lua` looks up the
 boost pump switch of the Laminar `SR22.systems.lua` on first use, so script load order does not matter.
+
+In the real SR22 the hat on the yoke is the 4-way trim switch: forward is nose-down pitch trim, aft nose-up, and left
+and right move the roll trim. The SR22 profile copies that, and the diagonals do nothing since the real switch has four
+positions. A1/A2 keep the pitch trim as well. Looking around moves to the keyboard: in the **Cirrus SR22** keys profile
+the Up, Down, Left and Right arrows run `custom/sr22/view_hat_up` / `_down` / `_left` / `_right` from
+`sr22_arrow_hat.lua`, which hold the X-Plane view hat while pressed and give the diagonal when two arrows are held
+together (Up + Left = hat up-left). The arrows used to move the head (`sim/general/up`, `down`, `left`, `right`); with
+Shift or Ctrl they still do, fast or slow. `pilot_eye_up.lua` calls `sim/general/up` directly, not through the key,
+so it is unaffected.
 
 ## Turboprop profiles (Lancair Evolution, King Air C90B)
 
