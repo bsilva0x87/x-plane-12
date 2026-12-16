@@ -5858,11 +5858,11 @@ _joy_BUTN_use638 sim/none/none
 _joy_BUTN_use639 sim/none/none
 _joy_BUTN_use640 sim/flight_controls/pitch_trim_down
 _joy_BUTN_use641 sim/none/none
-_joy_BUTN_use642 sim/flight_controls/aileron_trim_right
+_joy_BUTN_use642 custom/sr22/aileron_trim_right_fast
 _joy_BUTN_use643 sim/none/none
 _joy_BUTN_use644 sim/flight_controls/pitch_trim_up
 _joy_BUTN_use645 sim/none/none
-_joy_BUTN_use646 sim/flight_controls/aileron_trim_left
+_joy_BUTN_use646 custom/sr22/aileron_trim_left_fast
 _joy_BUTN_use647 sim/none/none
 _joy_BUTN_use648 sim/operation/contact_atc_ptt
 _joy_BUTN_use649 sim/autopilot/servos_off_any
