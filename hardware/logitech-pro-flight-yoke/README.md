@@ -137,12 +137,13 @@ it back if an X-Plane update removes it and A1/A2 stop trimming.
 ## Cirrus SR22 profile
 
 `Cirrus SR22 - Joysticks.prf` keeps the same axes and yoke buttons as the C172 profile, with the previous yoke curves (the middle lever is
-the flap lever, discretized to the SR22's 0/50/100 % detents; B1/B2 turn the landing light on and off) and changes
+the flap lever, discretized to the SR22's 0/50/100 % detents) and changes
 what follows to match the SR22 POH and the Laminar model (two batteries, two alternators, one avionics switch, no
 beacon or taxi light, a parking brake valve and a fuel-injected engine with a boost pump).
 
 | Index | Control | Command |
 |---|---|---|
+| 650–655 | A1, A2, B1, B2, C1, C2 | None |
 | 640 / 644 | Hat up / down | Pitch trim nose down / nose up (`sim/flight_controls/pitch_trim_down` / `pitch_trim_up`) |
 | 646 / 642 | Hat left / right | Roll trim left / right (`sim/flight_controls/aileron_trim_left` / `aileron_trim_right`) |
 | 641, 643, 645, 647 | Hat diagonals | None |
@@ -162,7 +163,9 @@ boost pump switch of the Laminar `SR22.systems.lua` on first use, so script load
 
 In the real SR22 the hat on the yoke is the 4-way trim switch: forward is nose-down pitch trim, aft nose-up, and left
 and right move the roll trim. The SR22 profile copies that, and the diagonals do nothing since the real switch has four
-positions. A1/A2 keep the pitch trim as well. Looking around moves to the keyboard: in the **Cirrus SR22** keys profile
+positions. The real side-yoke grip has only the trim switch, A/P DISC and the push-to-talk, so A1/A2, B1/B2 and C1/C2
+have no function in the SR22 profile: pitch trim is on the hat and the landing light stays on the T5/T6 light steps.
+Looking around moves to the keyboard: in the **Cirrus SR22** keys profile
 the Up, Down, Left and Right arrows run `custom/sr22/view_hat_up` / `_down` / `_left` / `_right` from
 `sr22_arrow_hat.lua`, which hold the X-Plane view hat while pressed and give the diagonal when two arrows are held
 together (Up + Left = hat up-left). The arrows used to move the head (`sim/general/up`, `down`, `left`, `right`); with
