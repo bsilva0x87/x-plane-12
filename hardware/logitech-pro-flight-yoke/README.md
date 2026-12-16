@@ -149,23 +149,25 @@ beacon or taxi light, a parking brake valve and a fuel-injected engine with a bo
 | 641, 643, 645, 647 | Hat diagonals | None |
 | 662 | T1 | `custom/sr22/master_on`: BAT 1, BAT 2, ALT 1 and ALT 2 on in one press |
 | 663 | T2 | `custom/sr22/master_off`: ALT 2, ALT 1, BAT 2 and BAT 1 off in one press |
-| 664 / 665 | T3 / T4 | `custom/sr22/avionics_on` / `custom/sr22/avionics_off` |
-| 666 | T5 | `custom/sr22/lights_step_on`: strobe → nav → landing, one per press |
-| 667 | T6 | `custom/sr22/lights_step_off`: landing → nav → strobe, one per press |
+| 664 / 665 | T3 / T4 | `custom/sr22/avionics_on` / `custom/sr22/avionics_off`: AVIONICS switch, which powers the MFD and the radios |
+| 666 / 667 | T5 / T6 | None |
 | 668 | Throttle lever detent | Parking brake valve toggle (`sim/flight_controls/park_brake_valve_toggle`) |
 | 669 | Middle lever detent | None (no carb heat on the fuel-injected engine) |
 | 670 | Mixture lever detent | `custom/sr22/boost_pump_toggle`: boost pump BOOST / OFF |
 
 T1 and T2 switch the whole master (both batteries and both alternators) in one press. The POH leaves the
 alternators off during engine start; the step commands `custom/sr22/master_step_on` / `master_step_off` (one switch
-per press) are still in the script for anyone who wants that flow on a button. The strobes are the SR22's anti-collision lights and the landing light is used for taxi. The
+per press) are still in the script for anyone who wants that flow on a button. The real SR22 has no PFD or
+MFD switch: the PFD comes on with the battery (essential bus) and the MFD with the AVIONICS switch on T3/T4. The
+lights are switched with the mouse on the cockpit panel, so T5/T6 have no function; the `lights_step_on` /
+`lights_step_off` commands stay in the script. The strobes are the SR22's anti-collision lights and the landing light is used for taxi. The
 space bar toggles the parking brake valve in the **Cirrus SR22** keys profile. `sr22_switch_steps.lua` looks up the
 boost pump switch of the Laminar `SR22.systems.lua` on first use, so script load order does not matter.
 
 In the real SR22 the hat on the yoke is the 4-way trim switch: forward is nose-down pitch trim, aft nose-up, and left
 and right move the roll trim. The SR22 profile copies that, and the diagonals do nothing since the real switch has four
 positions. The real side-yoke grip has only the trim switch, A/P DISC and the push-to-talk, so A1/A2, B1/B2 and C1/C2
-have no function in the SR22 profile: pitch trim is on the hat and the landing light stays on the T5/T6 light steps.
+have no function in the SR22 profile: pitch trim is on the hat and the lights are switched with the mouse in the cockpit.
 Looking around moves to the keyboard: in the **Cirrus SR22** keys profile
 the Up, Down, Left and Right arrows run `custom/sr22/view_hat_up` / `_down` / `_left` / `_right` from
 `sr22_arrow_hat.lua`, which hold the X-Plane view hat while pressed and give the diagonal when two arrows are held
