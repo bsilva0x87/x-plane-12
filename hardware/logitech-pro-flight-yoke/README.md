@@ -147,8 +147,8 @@ beacon or taxi light, a parking brake valve and a fuel-injected engine with a bo
 | 640 / 644 | Hat up / down | Pitch trim nose down / nose up (`sim/flight_controls/pitch_trim_down` / `pitch_trim_up`) |
 | 646 / 642 | Hat left / right | Roll trim left / right (`sim/flight_controls/aileron_trim_left` / `aileron_trim_right`) |
 | 641, 643, 645, 647 | Hat diagonals | None |
-| 662 | T1 | `custom/sr22/master_step_on`: BAT 1 → BAT 2 → ALT 1 → ALT 2, one per press |
-| 663 | T2 | `custom/sr22/master_step_off`: ALT 2 → ALT 1 → BAT 2 → BAT 1, one per press |
+| 662 | T1 | `custom/sr22/master_on`: BAT 1, BAT 2, ALT 1 and ALT 2 on in one press |
+| 663 | T2 | `custom/sr22/master_off`: ALT 2, ALT 1, BAT 2 and BAT 1 off in one press |
 | 664 / 665 | T3 / T4 | `custom/sr22/avionics_on` / `custom/sr22/avionics_off` |
 | 666 | T5 | `custom/sr22/lights_step_on`: strobe → nav → landing, one per press |
 | 667 | T6 | `custom/sr22/lights_step_off`: landing → nav → strobe, one per press |
@@ -156,8 +156,9 @@ beacon or taxi light, a parking brake valve and a fuel-injected engine with a bo
 | 669 | Middle lever detent | None (no carb heat on the fuel-injected engine) |
 | 670 | Mixture lever detent | `custom/sr22/boost_pump_toggle`: boost pump BOOST / OFF |
 
-The POH leaves the alternators off during engine start, so T1 is pressed twice before start (BAT 1, BAT 2) and twice
-after (ALT 1, ALT 2). The strobes are the SR22's anti-collision lights and the landing light is used for taxi. The
+T1 and T2 switch the whole master (both batteries and both alternators) in one press. The POH leaves the
+alternators off during engine start; the step commands `custom/sr22/master_step_on` / `master_step_off` (one switch
+per press) are still in the script for anyone who wants that flow on a button. The strobes are the SR22's anti-collision lights and the landing light is used for taxi. The
 space bar toggles the parking brake valve in the **Cirrus SR22** keys profile. `sr22_switch_steps.lua` looks up the
 boost pump switch of the Laminar `SR22.systems.lua` on first use, so script load order does not matter.
 
