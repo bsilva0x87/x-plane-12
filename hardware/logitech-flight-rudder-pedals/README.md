@@ -29,7 +29,7 @@ Response curves (input → output) depend on how the aircraft steers on the grou
 | Profile | Toe brakes (125, 126) | Rudder (127) |
 |---|---|---|
 | Cessna 172SP, King Air C90B, base `X-Plane Joystick Settings.prf` | 0.25 → 0.05, 0.50 → 0.18, 0.75 → 0.45, 1 → 1 | 0.15 → 0.08, 0.50 → 0.35, 0.85 → 0.80, 1 → 1 |
-| Cirrus SR22 | 0.10 → 0, 0.30 → 0.08, 0.55 → 0.28, 0.80 → 0.60, 1 → 1 | the same as the C172SP |
+| Cirrus SR22 | 0.15 → 0, 0.35 → 0.04, 0.60 → 0.14, 0.85 → 0.40, 1 → 1 | the same as the C172SP |
 | Lancair Evolution | 0.10 → 0, 0.30 → 0.10, 0.55 → 0.33, 0.80 → 0.65, 1 → 1 | the same as the C172SP |
 
 Curves are Catmull-Rom (`axis_response_curve*`), no axis is reversed.
@@ -54,11 +54,12 @@ grows more effective as speed builds, plus light differential braking. Different
 tight turns only: the takeoff roll and the landing rollout are steered with the rudder alone, feet off the brakes.
 Their profiles change only the toe brake curves:
 
-- **Toe brakes:** the first 10 % of travel gives no braking, so a foot resting on the pedals never drags a brake
-  and pulls the airplane on the takeoff roll. Past that the curve is more linear than the C172SP one and gives fine
-  control in the middle of travel, where taxi steering happens, and still reaches full braking at the stop. The
-  SR22 is a bit softer (0.55 → 0.28), since its brake coefficient is 1.0 against 0.8 in the C172; the heavier
-  Evolution is slightly firmer (0.55 → 0.33).
+- **Toe brakes, SR22:** the SR22 brake coefficient is 1.0 against 0.8 in the C172SP, so the same pedal travel brakes
+  25 % harder and a more linear curve made the nose dip on every taxi turn. Its curve is the C172SP curve scaled by
+  0.8, with the first 15 % of travel flat so a foot pushing the rudder never touches a brake on the takeoff roll;
+  full braking is still at the stop.
+- **Toe brakes, Evolution:** the first 10 % of travel gives no braking, so a resting foot never drags a brake, and
+  past that a more linear curve than the C172SP one (0.55 → 0.33) for taxi steering in the heavier airplane.
 - **Rudder:** the same curve as the C172SP, soft around the centre. Takeoff and landing are rudder-only, and a
   more sensitive centre made small foot movements overcorrect at takeoff speed.
 
