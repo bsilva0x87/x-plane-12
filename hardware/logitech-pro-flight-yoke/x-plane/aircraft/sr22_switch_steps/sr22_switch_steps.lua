@@ -4,6 +4,8 @@
 -- and the reverse on shutdown. The SR22 has no beacon or taxi light: the strobes are the
 -- anti-collision lights and the landing light is used for taxi.
 --
+--   custom/sr22/master_on         : BAT 1, BAT 2, ALT 1, ALT 2 all ON in one press
+--   custom/sr22/master_off        : ALT 2, ALT 1, BAT 2, BAT 1 all OFF in one press
 --   custom/sr22/master_step_on    : BAT 1 -> BAT 2 -> ALT 1 -> ALT 2 (next one that is OFF)
 --   custom/sr22/master_step_off   : ALT 2 -> ALT 1 -> BAT 2 -> BAT 1 (next one that is ON)
 --   custom/sr22/avionics_on       : AVIONICS ON (single switch)
@@ -48,6 +50,24 @@ local function find_boost_pump()
 		sr22DR_boost_pump = find_dataref("laminar/sr22/switch/boost_pump")
 		sr22CMD_boost_on  = find_command("laminar/sr22/switch/boost_pump_boost")
 		sr22CMD_boost_off = find_command("laminar/sr22/switch/boost_pump_off")
+	end
+end
+
+function master_on_CMDhandler(phase, duration)
+	if phase == 0 then
+		simCMD_battery_1_on:once()
+		simCMD_battery_2_on:once()
+		simCMD_generator_1_on:once()
+		simCMD_generator_2_on:once()
+	end
+end
+
+function master_off_CMDhandler(phase, duration)
+	if phase == 0 then
+		simCMD_generator_2_off:once()
+		simCMD_generator_1_off:once()
+		simCMD_battery_2_off:once()
+		simCMD_battery_1_off:once()
 	end
 end
 
@@ -122,6 +142,8 @@ function boost_pump_toggle_CMDhandler(phase, duration)
 	end
 end
 
+create_command("custom/sr22/master_on",         "SR22 master ON: BAT 1, BAT 2, ALT 1, ALT 2", master_on_CMDhandler)
+create_command("custom/sr22/master_off",        "SR22 master OFF: ALT 2, ALT 1, BAT 2, BAT 1", master_off_CMDhandler)
 create_command("custom/sr22/master_step_on",    "SR22 master: BAT 1, BAT 2, ALT 1, ALT 2",   master_step_on_CMDhandler)
 create_command("custom/sr22/master_step_off",   "SR22 master: ALT 2, ALT 1, BAT 2, BAT 1",   master_step_off_CMDhandler)
 create_command("custom/sr22/avionics_on",       "SR22 avionics on",                          avionics_on_CMDhandler)

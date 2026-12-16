@@ -146,10 +146,10 @@ Numpad-6 CTRL sim/view/quick_look_6_mem
 Numpad-7 CTRL sim/view/quick_look_7_mem
 Numpad-8 CTRL sim/view/quick_look_8_mem
 Numpad-9 CTRL sim/view/quick_look_9_mem
-Left <NONE> sim/general/left
-Right <NONE> sim/general/right
-Up <NONE> sim/general/up
-Down <NONE> sim/general/down
+Left <NONE> custom/sr22/view_hat_left
+Right <NONE> custom/sr22/view_hat_right
+Up <NONE> custom/sr22/view_hat_up
+Down <NONE> custom/sr22/view_hat_down
 . <NONE> sim/general/forward
 , <NONE> sim/general/backward
 = <NONE> sim/general/zoom_in

@@ -33,6 +33,7 @@ Slots 0–3 hold other controllers from the reference setup; their identifiers a
 | `x-plane/aircraft/c172_park_brake/` | `X-Plane 12/Aircraft/Laminar Research/Cessna 172 SP/plugins/xlua/scripts/` (toe brakes no longer release the parking brake) |
 | `x-plane/aircraft/c172_trim_speed/` | `X-Plane 12/Aircraft/Laminar Research/Cessna 172 SP/plugins/xlua/scripts/` (faster pitch trim on A1/A2) |
 | `x-plane/aircraft/sr22_switch_steps/` | `X-Plane 12/Aircraft/Laminar Research/Cirrus SR22/plugins/xlua/scripts/` (SR22 T1–T6 steps and boost pump) |
+| `x-plane/aircraft/sr22_arrow_hat/` | `X-Plane 12/Aircraft/Laminar Research/Cirrus SR22/plugins/xlua/scripts/` (arrow keys as the view hat, diagonals included) |
 | `x-plane/aircraft/evot_switch_steps/` | `X-Plane 12/Aircraft/Laminar Research/Lancair Evolution/plugins/xlua/scripts/` (Evolution steps and beta) |
 | `x-plane/aircraft/be9l_switch_steps/` | `X-Plane 12/Aircraft/Laminar Research/Beechcraft King Air C90B/plugins/xlua/scripts/` (King Air steps, starts and beta) |
 | `x-plane/aircraft/pilot_eye_up/` | the `plugins/xlua/scripts/` folder of `Cessna 172 SP` (172SP and G1000), `Cirrus SR22`, `Lancair Evolution` and `Beechcraft King Air C90B` (eye raised three steps so the nose shows) |
@@ -136,25 +137,46 @@ it back if an X-Plane update removes it and A1/A2 stop trimming.
 ## Cirrus SR22 profile
 
 `Cirrus SR22 - Joysticks.prf` keeps the same axes and yoke buttons as the C172 profile, with the previous yoke curves (the middle lever is
-the flap lever, discretized to the SR22's 0/50/100 % detents; B1/B2 turn the landing light on and off) and changes
+the flap lever, discretized to the SR22's 0/50/100 % detents) and changes
 what follows to match the SR22 POH and the Laminar model (two batteries, two alternators, one avionics switch, no
 beacon or taxi light, a parking brake valve and a fuel-injected engine with a boost pump).
 
 | Index | Control | Command |
 |---|---|---|
-| 662 | T1 | `custom/sr22/master_step_on`: BAT 1 → BAT 2 → ALT 1 → ALT 2, one per press |
-| 663 | T2 | `custom/sr22/master_step_off`: ALT 2 → ALT 1 → BAT 2 → BAT 1, one per press |
-| 664 / 665 | T3 / T4 | `custom/sr22/avionics_on` / `custom/sr22/avionics_off` |
-| 666 | T5 | `custom/sr22/lights_step_on`: strobe → nav → landing, one per press |
-| 667 | T6 | `custom/sr22/lights_step_off`: landing → nav → strobe, one per press |
+| 650 / 651 | A1 / A2 | Autopilot on (`sim/autopilot/servos_on`) / off (`sim/autopilot/servos_off_any`) |
+| 652–655 | B1, B2, C1, C2 | None |
+| 640 / 644 | Hat up / down | Pitch trim nose down / nose up (`sim/flight_controls/pitch_trim_down` / `pitch_trim_up`) |
+| 646 / 642 | Hat left / right | Roll trim left / right (`sim/flight_controls/aileron_trim_left` / `aileron_trim_right`) |
+| 641, 643, 645, 647 | Hat diagonals | None |
+| 662 | T1 | `custom/sr22/master_on`: BAT 1, BAT 2, ALT 1 and ALT 2 on in one press |
+| 663 | T2 | `custom/sr22/master_off`: ALT 2, ALT 1, BAT 2 and BAT 1 off in one press |
+| 664 / 665 | T3 / T4 | `custom/sr22/avionics_on` / `custom/sr22/avionics_off`: AVIONICS switch, which powers the MFD and the radios |
+| 666 / 667 | T5 / T6 | Crew oxygen valve on / off (`sim/oxy/crew_valve_on` / `crew_valve_off`), the same commands as the cockpit OXYGEN switch |
 | 668 | Throttle lever detent | Parking brake valve toggle (`sim/flight_controls/park_brake_valve_toggle`) |
 | 669 | Middle lever detent | None (no carb heat on the fuel-injected engine) |
 | 670 | Mixture lever detent | `custom/sr22/boost_pump_toggle`: boost pump BOOST / OFF |
 
-The POH leaves the alternators off during engine start, so T1 is pressed twice before start (BAT 1, BAT 2) and twice
-after (ALT 1, ALT 2). The strobes are the SR22's anti-collision lights and the landing light is used for taxi. The
+T1 and T2 switch the whole master (both batteries and both alternators) in one press. The POH leaves the
+alternators off during engine start; the step commands `custom/sr22/master_step_on` / `master_step_off` (one switch
+per press) are still in the script for anyone who wants that flow on a button. The real SR22 has no PFD or
+MFD switch: the PFD comes on with the battery (essential bus) and the MFD with the AVIONICS switch on T3/T4. T5/T6
+open and close the built-in oxygen, so the cockpit OXYGEN switch moves and the O2 annunciators follow. The lights
+are switched with the mouse on the cockpit panel; the `lights_step_on` / `lights_step_off` commands stay in the script. The strobes are the SR22's anti-collision lights and the landing light is used for taxi. The
 space bar toggles the parking brake valve in the **Cirrus SR22** keys profile. `sr22_switch_steps.lua` looks up the
 boost pump switch of the Laminar `SR22.systems.lua` on first use, so script load order does not matter.
+
+In the real SR22 the hat on the yoke is the 4-way trim switch: forward is nose-down pitch trim, aft nose-up, and left
+and right move the roll trim. The SR22 profile copies that, and the diagonals do nothing since the real switch has four
+positions. A1 engages the autopilot (the same as AP on the autopilot controller, and it never toggles it off) and A2
+disengages it; D stays A/P DISC. The real side-yoke grip has only the trim switch, A/P DISC and the push-to-talk, so
+B1/B2 and C1/C2 have no function in the SR22 profile: pitch trim is on the hat and the lights are switched with the
+mouse in the cockpit.
+Looking around moves to the keyboard: in the **Cirrus SR22** keys profile
+the Up, Down, Left and Right arrows run `custom/sr22/view_hat_up` / `_down` / `_left` / `_right` from
+`sr22_arrow_hat.lua`, which hold the X-Plane view hat while pressed and give the diagonal when two arrows are held
+together (Up + Left = hat up-left). The arrows used to move the head (`sim/general/up`, `down`, `left`, `right`); with
+Shift or Ctrl they still do, fast or slow. `pilot_eye_up.lua` calls `sim/general/up` directly, not through the key,
+so it is unaffected.
 
 ## Turboprop profiles (Lancair Evolution, King Air C90B)
 
