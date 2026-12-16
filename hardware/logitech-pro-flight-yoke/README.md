@@ -1,6 +1,6 @@
 # Logitech (Saitek) Pro Flight Yoke
 
-X-Plane 12 configuration for the Pro Flight Yoke with throttle quadrant, tuned for the Cessna 172SP, the Cirrus SR22, the Lancair Evolution and the King Air C90B.
+X-Plane 12 configuration for the Pro Flight Yoke with throttle quadrant, tuned for the Cessna 172SP, the Cessna 152 (ZL Simulation), the Robin DR401 (Aerobask), the Cirrus SR22, the Lancair Evolution and the King Air C90B.
 
 ## Hardware
 
@@ -24,6 +24,8 @@ Slots 0–3 hold other controllers from the reference setup; their identifiers a
 | `x-plane/X-Plane Joystick Settings.prf` | `X-Plane 12/Output/preferences/` |
 | `x-plane/control profiles/Cessna 172SP - Joysticks.prf` | `X-Plane 12/Output/preferences/control profiles/` |
 | `x-plane/control profiles/Cessna 172SP - Keys.prf` | `X-Plane 12/Output/preferences/control profiles/` |
+| `x-plane/control profiles/Cessna 152 - Joysticks.prf` / `- Keys.prf` | `X-Plane 12/Output/preferences/control profiles/` |
+| `x-plane/control profiles/Robin DR401 - Joysticks.prf` / `- Keys.prf` | `X-Plane 12/Output/preferences/control profiles/` |
 | `x-plane/control profiles/Cirrus SR22 - Joysticks.prf` | `X-Plane 12/Output/preferences/control profiles/` |
 | `x-plane/control profiles/Cirrus SR22 - Keys.prf` | `X-Plane 12/Output/preferences/control profiles/` |
 | `x-plane/control profiles/Lancair Evolution - Joysticks.prf` / `- Keys.prf` | `X-Plane 12/Output/preferences/control profiles/` |
@@ -32,6 +34,8 @@ Slots 0–3 hold other controllers from the reference setup; their identifiers a
 | `x-plane/aircraft/c172_switch_steps/` | `X-Plane 12/Aircraft/Laminar Research/Cessna 172 SP/plugins/xlua/scripts/` (T1–T6 step-by-step switches and lights) |
 | `x-plane/aircraft/c172_park_brake/` | `X-Plane 12/Aircraft/Laminar Research/Cessna 172 SP/plugins/xlua/scripts/` (toe brakes no longer release the parking brake) |
 | `x-plane/aircraft/c172_trim_speed/` | `X-Plane 12/Aircraft/Laminar Research/Cessna 172 SP/plugins/xlua/scripts/` (faster pitch trim on A1/A2) |
+| `x-plane/aircraft/c152_switch_steps/`, `c152_trim_speed/`, `c152_flap_lever/` | `X-Plane 12/Aircraft/Cessna 152 ZL/plugins/xlua/scripts/` (see the Cessna 152 profile below) |
+| `x-plane/aircraft/dr401_switch_steps/` and `yoke_view_dial/` | `X-Plane 12/Aircraft/Robin DR401/plugins/xlua/scripts/` (see the Robin DR401 profile below) |
 | `x-plane/aircraft/sr22_switch_steps/` | `X-Plane 12/Aircraft/Laminar Research/Cirrus SR22/plugins/xlua/scripts/` (SR22 T1–T6 steps and boost pump) |
 | `x-plane/aircraft/sr22_arrow_hat/` | `X-Plane 12/Aircraft/Laminar Research/Cirrus SR22/plugins/xlua/scripts/` (arrow keys as the view hat, diagonals included) |
 | `x-plane/aircraft/evot_switch_steps/` | `X-Plane 12/Aircraft/Laminar Research/Lancair Evolution/plugins/xlua/scripts/` (Evolution steps and beta) |
@@ -133,6 +137,83 @@ makes every frame, so the trim runs 1.5 times as fast (about 13 s from stop to s
 movement, the trim still needs electrical power and stops at its limits. The keyboard trim and the autopilot keep the
 native rate. `FACTOR` at the top of the script sets the speed. It covers the 172SP, G1000 and seaplane variants; copy
 it back if an X-Plane update removes it and A1/A2 stop trimming.
+
+## Cessna 152 profile (ZL Simulation)
+
+For the free [ZL Simulation Cessna 152](https://github.com/zeta976/Cessna-152) (CC BY-NC 4.0), installed as
+`X-Plane 12/Aircraft/Cessna 152 ZL`. `Cessna 152 - Joysticks.prf` starts from the Cessna 172SP profile and keeps its
+yoke curves, levers, pedals (calibration, null zones and toe-brake curves untouched), hat, view dial, push-to-talk (E),
+landing light (B1/B2), parking brake, starter and magnetos. The keys profile is the C172SP one.
+
+The yoke curves stay the C172SP ones on purpose. They compensate this yoke (about half the real pitch travel and a weak
+spring), not the airplane. The ZL model already carries the C152 surface travel from TCDS 3A19 (elevator 25° up /
+18° down, ailerons 20° up / 15° down; the Laminar C172SP model uses 20° / 15° on the elevator) and a much lighter
+airframe (1,670 lb maximum weight in the POH, against 2,550 lb for the C172SP), so with the same curves the C152 is
+livelier in pitch and roll than the C172SP, as the real one is. A softer curve would cancel that difference.
+
+| Index | Control | Command |
+|---|---|---|
+| 649 | D | None: the C152 has no autopilot and its yoke only carries the microphone switch |
+| 650 / 651 | A1 / A2 | `custom/c152/pitch_trim_down_fast` / `pitch_trim_up_fast`, 1.5 × the native rate (same trim time as the C172SP, 20 s stop to stop) |
+| 654 / 655 | C1 / C2 | COM1 / NAV1 active-standby swap (`sim/radios/com1_standy_flip` / `nav1_standy_flip`), no G1000 or autopilot |
+| 662 | T1 | `custom/c152/master_step_on`: BAT ON, then ALT ON |
+| 663 | T2 | `custom/c152/master_step_off`: ALT OFF, then BAT OFF |
+| 664 / 665 | T3 / T4 | Avionics ON / OFF (`sim/systems/avionics_on` / `avionics_off`), one switch |
+| 666 | T5 | `custom/c152/lights_step_on`: beacon → nav, one per press |
+| 667 | T6 | `custom/c152/lights_step_off`: nav → beacon, one per press |
+| 669 | Middle lever detent | Carb heat toggle (`sim/engines/carb_heat_toggle`), the O-235 is carbureted |
+| 670 | Mixture lever detent | Primer (`ZLSimulation/C152/engine/primer_toggle`): one press pulls the knob, the next pushes it and primes, as in the POH start flow (gravity fuel feed, no electric fuel pump) |
+
+The C152 has no taxi light and no strobes. Its own XTLua scripts take over the alternator, light and flap commands
+and copy its cockpit switches into the sim every frame, so:
+
+- `c152_switch_steps.lua` uses the sim commands the aircraft replaces and reads the sim datarefs back. The model does
+  not link the master halves, so T2 turns ALT off first, the order the real split switch allows.
+- `c152_flap_lever.lua` lets the middle lever drive the flaps, like the real preselect flap lever (0/10/20/30°). The aircraft overwrites the sim flap handle with its
+  own flap switch (`ZLSimulation/C152/electrical/flap_lever`), so the script reads the processed flap axis
+  (`sim/joystick/joy_mapped_axis_value`, axis assignment 11), rounds it to the 0/10/20/30° detents and moves the
+  switch when the lever reaches a new detent.
+- `c152_trim_speed.lua` is the C172SP trim script with the `custom/c152` names. The C152 trim is mechanical, so it
+  works without electrical power.
+- `yoke_view_dial.lua` is the shared dial script. `pilot_eye_up.lua` is left out: the C152 eye point differs.
+
+These scripts are xlua scripts, while the aircraft ships XTLua. Copy the Laminar xlua plugin from
+`Aircraft/Laminar Research/Cessna 172 SP/plugins/xlua` (`init.lua` and the `*_x64` folders, not its scripts) to
+`Aircraft/Cessna 152 ZL/plugins/xlua`, then the scripts to its `scripts/` folder. The two plugins have different
+signatures and load side by side.
+
+On Apple Silicon the XTLua plugin bundled with the C152 is Intel-only (`plugins/xtlua/64/mac.xpl`), so in native
+X-Plane the aircraft loads without its systems. Replace `mac.xpl`, `init.lua` and `init/init.lua` with the universal
+build from the [XTLua repository](https://github.com/mSparks43/XTLua) (`deploy/xtlua`), or run X-Plane under Rosetta.
+
+Link the profile once in **Settings → Joystick → profile** with the C152 loaded.
+
+## Robin DR401 profile (Aerobask)
+
+For the free [Aerobask Robin DR401 CDI 155](https://www.aerobask.com/dr401.php) (CC BY-NC-ND 3.0), installed as
+`X-Plane 12/Aircraft/Robin DR401`. It ships its own universal xlua plugin, so the scripts go straight into its
+`plugins/xlua/scripts/`. `Robin DR401 - Joysticks.prf` starts from the Cessna 172SP profile and keeps its yoke curves,
+pedals (calibration, null zones and toe-brake curves untouched), hat, view dial, push-to-talk (E), A/P disconnect (D),
+CWS and GA (C1/C2: the DR401 has a G1000 with the GFC 700 autopilot), landing light (B1/B2), parking brake and the
+flap lever. The keys profile is the C172SP one. The changes follow the aircraft's normal checklist (in its
+`manuals/` folder):
+
+| Index | Control | Command |
+|---|---|---|
+| Axis 104 | Right lever (red) | None: the Centurion diesel is a single-lever FADEC engine, its script sets the mixture and links the propeller to the thrust lever |
+| 650 / 651 | A1 / A2 | Native pitch trim (`sim/flight_controls/pitch_trim_down` / `pitch_trim_up`): the trim is electric and already runs stop to stop in 12 s (`acf/_elev_trim_time 12`) |
+| 660 | Start/Stop | `aerobask/dr401/starter_key_right`: first press turns the key OFF → ON, then hold to crank, release when the engine starts |
+| 661 | Reset | `aerobask/dr401/engine_master_to`: engine master (FADEC) ON / OFF; wait for the preheat light to go out before cranking |
+| 662 / 663 | T1 / T2 | `custom/dr401/master_step_on`: BAT → ALT / `master_step_off`: ALT → BAT |
+| 664 / 665 | T3 / T4 | Avionics ON / OFF (`sim/systems/avionics_on` / `avionics_off`) |
+| 666 / 667 | T5 / T6 | `custom/dr401/lights_step_on`: strobe → nav → taxi / `lights_step_off`: taxi → nav → strobe |
+| 669 | Middle lever detent | `aerobask/dr401/fadec_test`: hold for the FADEC self-check before take-off (thrust lever at idle) |
+| 670 | Mixture lever detent | Electric fuel pump toggle (on for start, take-off and approach) |
+
+The middle lever keeps the flap axis: X-Plane discretizes it to the two DR401 notches (take-off and landing). The DR401
+has no beacon switch; its `general.lua` lights the beacon with the strobes. `pilot_eye_up.lua` is left out: the DR401
+eye point differs. The yoke curves stay the C172SP ones for the same reason as in the C152: they compensate the yoke,
+and the airplane's own response is in its `.acf`.
 
 ## Cirrus SR22 profile
 
