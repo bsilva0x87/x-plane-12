@@ -12,6 +12,10 @@
 --   custom/sr22/avionics_off      : AVIONICS OFF
 --   custom/sr22/lights_step_on    : next light ON: STROBE -> NAV -> LAND
 --   custom/sr22/lights_step_off   : next light OFF: LAND -> NAV -> STROBE
+--   custom/sr22/ignition_key      : ignition key in steps: 1st press LEFT, 2nd RIGHT, 3rd BOTH; held in BOTH
+--                                   (half a second or more) it turns to START and springs back to BOTH on release
+--   custom/sr22/fuel_left         : fuel selector to LEFT (turns the cockpit selector one notch at a time)
+--   custom/sr22/fuel_right        : fuel selector to RIGHT
 --   custom/sr22/boost_pump_toggle : BOOST PUMP: OFF/PRIME -> BOOST, BOOST -> OFF
 --
 
@@ -21,6 +25,13 @@ simDR_avionics_on  = find_dataref("sim/cockpit2/switches/avionics_power_on")
 simDR_nav_on       = find_dataref("sim/cockpit2/switches/navigation_lights_on")
 simDR_strobe_on    = find_dataref("sim/cockpit2/switches/strobe_lights_on")
 simDR_landing_on   = find_dataref("sim/cockpit2/switches/landing_lights_on")
+
+simDR_ignition_key = find_dataref("sim/cockpit2/engine/actuators/ignition_key")
+
+simCMD_mag_left        = find_command("sim/magnetos/magnetos_left_1")
+simCMD_mag_right       = find_command("sim/magnetos/magnetos_right_1")
+simCMD_mag_both        = find_command("sim/magnetos/magnetos_both_1")
+simCMD_starter         = find_command("sim/starters/engage_starter_1")
 
 simCMD_battery_1_on    = find_command("sim/electrical/battery_1_on")
 simCMD_battery_1_off   = find_command("sim/electrical/battery_1_off")
@@ -131,6 +142,69 @@ function lights_step_off_CMDhandler(phase, duration)
 	end
 end
 
+-- The fuel selector belongs to SR22.systems.lua: laminar/sr22/fuel_selector_pos is 0 = OFF, 1 = LEFT,
+-- 2 = RIGHT, 3 = OFF, and laminar/sr22/fuel_sel_left / fuel_sel_right turn it one notch. Looked up on
+-- first use, like the boost pump.
+sr22DR_fuel_selector  = nil
+sr22CMD_fuel_sel_left = nil
+sr22CMD_fuel_sel_right = nil
+
+local function find_fuel_selector()
+	if sr22DR_fuel_selector == nil then
+		sr22DR_fuel_selector   = find_dataref("laminar/sr22/fuel_selector_pos")
+		sr22CMD_fuel_sel_left  = find_command("laminar/sr22/fuel_sel_left")
+		sr22CMD_fuel_sel_right = find_command("laminar/sr22/fuel_sel_right")
+	end
+end
+
+local function fuel_selector_to(target)
+	find_fuel_selector()
+	local pos = sr22DR_fuel_selector
+	while pos < target do
+		sr22CMD_fuel_sel_right:once()
+		pos = pos + 1
+	end
+	while pos > target do
+		sr22CMD_fuel_sel_left:once()
+		pos = pos - 1
+	end
+end
+
+function fuel_left_CMDhandler(phase, duration)
+	if phase == 0 then fuel_selector_to(1) end
+end
+
+function fuel_right_CMDhandler(phase, duration)
+	if phase == 0 then fuel_selector_to(2) end
+end
+
+-- X-Plane key values: 0 = OFF, 1 = LEFT, 2 = RIGHT, 3 = BOTH, 4 = START.
+local KEY_HOLD_TO_START = 0.5
+local starter_engaged = false
+
+function ignition_key_CMDhandler(phase, duration)
+	if phase == 0 then
+		local key = simDR_ignition_key[0]
+		if key == 0 then
+			simCMD_mag_left:once()
+		elseif key == 1 then
+			simCMD_mag_right:once()
+		elseif key == 2 then
+			simCMD_mag_both:once()
+		end
+	elseif phase == 1 then
+		if not starter_engaged and duration >= KEY_HOLD_TO_START and simDR_ignition_key[0] >= 3 then
+			simCMD_starter:start()
+			starter_engaged = true
+		end
+	elseif phase == 2 then
+		if starter_engaged then
+			simCMD_starter:stop()
+			starter_engaged = false
+		end
+	end
+end
+
 function boost_pump_toggle_CMDhandler(phase, duration)
 	if phase == 0 then
 		find_boost_pump()
@@ -150,4 +224,7 @@ create_command("custom/sr22/avionics_on",       "SR22 avionics on",             
 create_command("custom/sr22/avionics_off",      "SR22 avionics off",                         avionics_off_CMDhandler)
 create_command("custom/sr22/lights_step_on",    "SR22 lights: next ON (strobe, nav, landing)",  lights_step_on_CMDhandler)
 create_command("custom/sr22/lights_step_off",   "SR22 lights: next OFF (landing, nav, strobe)", lights_step_off_CMDhandler)
+create_command("custom/sr22/ignition_key",      "SR22 ignition key: LEFT, RIGHT, BOTH, hold for START", ignition_key_CMDhandler)
+create_command("custom/sr22/fuel_left",         "SR22 fuel selector LEFT",                   fuel_left_CMDhandler)
+create_command("custom/sr22/fuel_right",        "SR22 fuel selector RIGHT",                  fuel_right_CMDhandler)
 create_command("custom/sr22/boost_pump_toggle", "SR22 boost pump: boost / off",              boost_pump_toggle_CMDhandler)

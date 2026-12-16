@@ -5870,13 +5870,14 @@ _joy_BUTN_use650 sim/autopilot/servos_on
 _joy_BUTN_use651 sim/autopilot/servos_off_any
 _joy_BUTN_use652 sim/none/none
 _joy_BUTN_use653 sim/none/none
-_joy_BUTN_use654 sim/none/none
-_joy_BUTN_use655 sim/none/none
+_joy_BUTN_use654 custom/sr22/fuel_left
+_joy_BUTN_use655 custom/sr22/fuel_right
 _joy_BUTN_use656 custom/view/dial_left
 _joy_BUTN_use657 custom/view/dial_center
 _joy_BUTN_use658 custom/view/dial_right
 _joy_BUTN_use659 sim/operation/pause_toggle
-_joy_BUTN_use660 sim/starters/engage_starter_1
+_joy_BUTN_use660 custom/sr22/ignition_key
+_joy_BUTN_use_desc660 SR22 ignition key: LEFT, RIGHT, BOTH, hold for START
 _joy_BUTN_use661 sim/magnetos/magnetos_both_1
 _joy_BUTN_use662 custom/sr22/master_on
 _joy_BUTN_use663 custom/sr22/master_off
@@ -5886,7 +5887,7 @@ _joy_BUTN_use666 sim/oxy/crew_valve_on
 _joy_BUTN_use667 sim/oxy/crew_valve_off
 _joy_BUTN_use668 sim/flight_controls/park_brake_valve_toggle
 _joy_BUTN_use669 sim/none/none
-_joy_BUTN_use670 custom/sr22/boost_pump_toggle
+_joy_BUTN_use670 sim/none/none
 _joy_BUTN_use671 sim/none/none
 _joy_BUTN_use672 sim/none/none
 _joy_BUTN_use673 sim/none/none
