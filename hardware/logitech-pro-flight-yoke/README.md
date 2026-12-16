@@ -36,7 +36,8 @@ Slots 0–3 hold other controllers from the reference setup; their identifiers a
 | `x-plane/aircraft/c172_trim_speed/` | `X-Plane 12/Aircraft/Laminar Research/Cessna 172 SP/plugins/xlua/scripts/` (faster pitch trim on A1/A2) |
 | `x-plane/aircraft/c152_switch_steps/`, `c152_trim_speed/`, `c152_flap_lever/` | `X-Plane 12/Aircraft/Cessna 152 ZL/plugins/xlua/scripts/` (see the Cessna 152 profile below) |
 | `x-plane/aircraft/dr401_switch_steps/` and `yoke_view_dial/` | `X-Plane 12/Aircraft/Robin DR401/plugins/xlua/scripts/` (see the Robin DR401 profile below) |
-| `x-plane/aircraft/sr22_switch_steps/` | `X-Plane 12/Aircraft/Laminar Research/Cirrus SR22/plugins/xlua/scripts/` (SR22 T1–T6 steps and boost pump) |
+| `x-plane/aircraft/sr22_switch_steps/` | `X-Plane 12/Aircraft/Laminar Research/Cirrus SR22/plugins/xlua/scripts/` (SR22 master, avionics, oxygen, ignition key and fuel selector commands) |
+| `x-plane/aircraft/sr22_trim_speed/` | `X-Plane 12/Aircraft/Laminar Research/Cirrus SR22/plugins/xlua/scripts/` (roll trim on the hat twice as fast) |
 | `x-plane/aircraft/sr22_arrow_hat/` | `X-Plane 12/Aircraft/Laminar Research/Cirrus SR22/plugins/xlua/scripts/` (arrow keys as the view hat, diagonals included) |
 | `x-plane/aircraft/evot_switch_steps/` | `X-Plane 12/Aircraft/Laminar Research/Lancair Evolution/plugins/xlua/scripts/` (Evolution steps and beta) |
 | `x-plane/aircraft/be9l_switch_steps/` | `X-Plane 12/Aircraft/Laminar Research/Beechcraft King Air C90B/plugins/xlua/scripts/` (King Air steps, starts and beta) |
@@ -225,9 +226,12 @@ beacon or taxi light, a parking brake valve and a fuel-injected engine with a bo
 | Index | Control | Command |
 |---|---|---|
 | 650 / 651 | A1 / A2 | Autopilot on (`sim/autopilot/servos_on`) / off (`sim/autopilot/servos_off_any`) |
-| 652–655 | B1, B2, C1, C2 | None |
+| 652 / 653 | B1 / B2 | None |
+| 654 / 655 | C1 / C2 | Fuel selector LEFT / RIGHT (`custom/sr22/fuel_left` / `fuel_right`), turning the cockpit selector |
+| 660 | Start/Stop | `custom/sr22/ignition_key`: 1st press LEFT, 2nd RIGHT, 3rd BOTH; held in BOTH it turns to START and springs back to BOTH on release |
+| 661 | Reset | Magnetos BOTH (`sim/magnetos/magnetos_both_1`) |
 | 640 / 644 | Hat up / down | Pitch trim nose down / nose up (`sim/flight_controls/pitch_trim_down` / `pitch_trim_up`) |
-| 646 / 642 | Hat left / right | Roll trim left / right (`sim/flight_controls/aileron_trim_left` / `aileron_trim_right`) |
+| 646 / 642 | Hat left / right | Roll trim left / right at twice the native rate (`custom/sr22/aileron_trim_left_fast` / `aileron_trim_right_fast`) |
 | 641, 643, 645, 647 | Hat diagonals | None |
 | 662 | T1 | `custom/sr22/master_on`: BAT 1, BAT 2, ALT 1 and ALT 2 on in one press |
 | 663 | T2 | `custom/sr22/master_off`: ALT 2, ALT 1, BAT 2 and BAT 1 off in one press |
@@ -235,7 +239,7 @@ beacon or taxi light, a parking brake valve and a fuel-injected engine with a bo
 | 666 / 667 | T5 / T6 | Crew oxygen valve on / off (`sim/oxy/crew_valve_on` / `crew_valve_off`), the same commands as the cockpit OXYGEN switch |
 | 668 | Throttle lever detent | Parking brake valve toggle (`sim/flight_controls/park_brake_valve_toggle`) |
 | 669 | Middle lever detent | None (no carb heat on the fuel-injected engine) |
-| 670 | Mixture lever detent | `custom/sr22/boost_pump_toggle`: boost pump BOOST / OFF |
+| 670 | Mixture lever detent | None: the boost pump is switched with the mouse in the cockpit |
 
 T1 and T2 switch the whole master (both batteries and both alternators) in one press. The POH leaves the
 alternators off during engine start; the step commands `custom/sr22/master_step_on` / `master_step_off` (one switch
@@ -248,10 +252,18 @@ boost pump switch of the Laminar `SR22.systems.lua` on first use, so script load
 
 In the real SR22 the hat on the yoke is the 4-way trim switch: forward is nose-down pitch trim, aft nose-up, and left
 and right move the roll trim. The SR22 profile copies that, and the diagonals do nothing since the real switch has four
-positions. A1 engages the autopilot (the same as AP on the autopilot controller, and it never toggles it off) and A2
-disengages it; D stays A/P DISC. The real side-yoke grip has only the trim switch, A/P DISC and the push-to-talk, so
-B1/B2 and C1/C2 have no function in the SR22 profile: pitch trim is on the hat and the lights are switched with the
-mouse in the cockpit.
+positions. The native roll trim runs from stop to stop in 10 s (`acf/_ailn_trim_time 10`), which felt slow on the hat, so
+`sr22_trim_speed.lua` holds the native command and adds as much again every frame: about 5 s from stop to stop, still
+electric and still limited by the native stops (`FACTOR` at the top of the script sets the speed). A1 engages the autopilot (the same as AP on the autopilot controller, and it never toggles it off) and A2
+disengages it; D stays A/P DISC. B1/B2 have no function: pitch trim is on the hat and the lights are switched with the mouse in the cockpit. C1/C2 turn
+the fuel selector to LEFT / RIGHT one notch at a time through the Laminar `laminar/sr22/fuel_sel_left` /
+`fuel_sel_right` commands, so the cockpit selector moves (positions OFF, LEFT, RIGHT, OFF).
+
+Start/Stop is the ignition key. The real key turns OFF → R → L → BOTH → START; on this yoke the first press selects
+LEFT, the second RIGHT and the third BOTH, and holding the button in BOTH for half a second turns the key to START
+until it is released, when it springs back to BOTH. Reset still sets the magnetos to BOTH. The boost pump is no longer
+on the mixture lever detent: the POH uses BOOST for engine start, takeoff, landing and tank switching, so it is a
+deliberate switch on the panel, operated with the mouse like the fuel selector.
 Looking around moves to the keyboard: in the **Cirrus SR22** keys profile
 the Up, Down, Left and Right arrows run `custom/sr22/view_hat_up` / `_down` / `_left` / `_right` from
 `sr22_arrow_hat.lua`, which hold the X-Plane view hat while pressed and give the diagonal when two arrows are held
