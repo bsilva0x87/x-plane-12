@@ -29,8 +29,8 @@ Response curves (input → output) depend on how the aircraft steers on the grou
 | Profile | Toe brakes (125, 126) | Rudder (127) |
 |---|---|---|
 | Cessna 172SP, King Air C90B, base `X-Plane Joystick Settings.prf` | 0.25 → 0.05, 0.50 → 0.18, 0.75 → 0.45, 1 → 1 | 0.15 → 0.08, 0.50 → 0.35, 0.85 → 0.80, 1 → 1 |
-| Cirrus SR22 | 0.25 → 0.10, 0.50 → 0.30, 0.75 → 0.60, 1 → 1 | 0.15 → 0.12, 0.50 → 0.45, 0.85 → 0.85, 1 → 1 |
-| Lancair Evolution | 0.25 → 0.12, 0.50 → 0.35, 0.75 → 0.65, 1 → 1 | 0.15 → 0.12, 0.50 → 0.45, 0.85 → 0.85, 1 → 1 |
+| Cirrus SR22 | 0.10 → 0, 0.30 → 0.08, 0.55 → 0.28, 0.80 → 0.60, 1 → 1 | the same as the C172SP |
+| Lancair Evolution | 0.10 → 0, 0.30 → 0.10, 0.55 → 0.33, 0.80 → 0.65, 1 → 1 | the same as the C172SP |
 
 Curves are Catmull-Rom (`axis_response_curve*`), no axis is reversed.
 
@@ -50,13 +50,17 @@ the nosewheel directly, and its brake curve is soft because the brakes are mostl
 
 The SR22 and the Evolution have a free-castering nosewheel (`_gear_castors 1` in the `.acf`, no linked steering), so
 the pedals never move the wheel. Per the Cirrus POH they steer with the rudder, which works through the prop wash and
-grows more effective as speed builds, plus light differential braking. Their profiles change both curves:
+grows more effective as speed builds, plus light differential braking. Differential braking is for slow taxi and
+tight turns only: the takeoff roll and the landing rollout are steered with the rudder alone, feet off the brakes.
+Their profiles change only the toe brake curves:
 
-- **Toe brakes:** a more linear curve that gives fine control in the first half of travel, where taxi steering
-  happens, and still reaches full braking at the stop. The SR22 is a bit softer (0.50 → 0.30), since its brake
-  coefficient is 1.0 against 0.8 in the C172; the heavier Evolution is slightly firmer (0.50 → 0.35).
-- **Rudder:** near-linear (0.50 → 0.45), because on the ground it works only aerodynamically and needs its full
-  authority. In the air the SR22 rudder-aileron interconnect keeps it calm.
+- **Toe brakes:** the first 10 % of travel gives no braking, so a foot resting on the pedals never drags a brake
+  and pulls the airplane on the takeoff roll. Past that the curve is more linear than the C172SP one and gives fine
+  control in the middle of travel, where taxi steering happens, and still reaches full braking at the stop. The
+  SR22 is a bit softer (0.55 → 0.28), since its brake coefficient is 1.0 against 0.8 in the C172; the heavier
+  Evolution is slightly firmer (0.55 → 0.33).
+- **Rudder:** the same curve as the C172SP, soft around the centre. Takeoff and landing are rudder-only, and a
+  more sensitive centre made small foot movements overcorrect at takeoff speed.
 
 X-Plane's automatic toe braking for steering (`_brake_to_steer_power` in the `.acf`) is used only when no toe-brake
 axes exist, so it is ignored with these pedals and the `.acf` files stay unchanged.
