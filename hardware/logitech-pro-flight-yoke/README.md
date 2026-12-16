@@ -151,7 +151,7 @@ beacon or taxi light, a parking brake valve and a fuel-injected engine with a bo
 | 662 | T1 | `custom/sr22/master_on`: BAT 1, BAT 2, ALT 1 and ALT 2 on in one press |
 | 663 | T2 | `custom/sr22/master_off`: ALT 2, ALT 1, BAT 2 and BAT 1 off in one press |
 | 664 / 665 | T3 / T4 | `custom/sr22/avionics_on` / `custom/sr22/avionics_off`: AVIONICS switch, which powers the MFD and the radios |
-| 666 / 667 | T5 / T6 | None |
+| 666 / 667 | T5 / T6 | Crew oxygen valve on / off (`sim/oxy/crew_valve_on` / `crew_valve_off`), the same commands as the cockpit OXYGEN switch |
 | 668 | Throttle lever detent | Parking brake valve toggle (`sim/flight_controls/park_brake_valve_toggle`) |
 | 669 | Middle lever detent | None (no carb heat on the fuel-injected engine) |
 | 670 | Mixture lever detent | `custom/sr22/boost_pump_toggle`: boost pump BOOST / OFF |
@@ -159,9 +159,9 @@ beacon or taxi light, a parking brake valve and a fuel-injected engine with a bo
 T1 and T2 switch the whole master (both batteries and both alternators) in one press. The POH leaves the
 alternators off during engine start; the step commands `custom/sr22/master_step_on` / `master_step_off` (one switch
 per press) are still in the script for anyone who wants that flow on a button. The real SR22 has no PFD or
-MFD switch: the PFD comes on with the battery (essential bus) and the MFD with the AVIONICS switch on T3/T4. The
-lights are switched with the mouse on the cockpit panel, so T5/T6 have no function; the `lights_step_on` /
-`lights_step_off` commands stay in the script. The strobes are the SR22's anti-collision lights and the landing light is used for taxi. The
+MFD switch: the PFD comes on with the battery (essential bus) and the MFD with the AVIONICS switch on T3/T4. T5/T6
+open and close the built-in oxygen, so the cockpit OXYGEN switch moves and the O2 annunciators follow. The lights
+are switched with the mouse on the cockpit panel; the `lights_step_on` / `lights_step_off` commands stay in the script. The strobes are the SR22's anti-collision lights and the landing light is used for taxi. The
 space bar toggles the parking brake valve in the **Cirrus SR22** keys profile. `sr22_switch_steps.lua` looks up the
 boost pump switch of the Laminar `SR22.systems.lua` on first use, so script load order does not matter.
 
