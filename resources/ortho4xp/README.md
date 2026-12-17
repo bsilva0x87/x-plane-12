@@ -30,7 +30,7 @@ The areas, provider and zoom levels live in [areas.py](areas.py). The Curitiba c
 
 You need Python 3 with Ortho4XP's dependencies (its `requirements.txt` plus GDAL and its Python bindings, for the
 GeoTIFF DEM), [osmium-tool](https://osmcode.org/osmium-tool/), and about 45 GB free for the downloaded imagery and
-the finished tiles (about 25 GB).
+the finished tiles (about 24 GB: Curitiba 16 GB, Paranaguá 5 GB, Ponta Grossa 1.5 GB).
 
 1. Clone Ortho4XP and install its dependencies.
 2. Download the three Copernicus DEM tiles into one folder:
