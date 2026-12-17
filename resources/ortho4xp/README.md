@@ -8,11 +8,11 @@ imagery provider's terms do not allow redistributing it.
 
 | Area | Radius | Zoom level | Ortho4XP tiles |
 |---|---|---|---|
-| Curitiba (SBBI, SBCT) | 50 km | ZL16 | `-26-050`, `-26-049` |
-| Ponta Grossa (SBPG) | 10 km | ZL16 | `-26-051` |
-| Paranaguá (SSPG) | 10 km | ZL16 | `-26-049` |
+| Curitiba (SBBI, SBCT) | 50 km | ZL18 | `-26-050`, `-26-049` |
+| Ponta Grossa (SBPG) | 10 km | ZL18 | `-26-051` |
+| Paranaguá (SSPG) | 10 km | ZL18 | `-26-049` |
 | Rest of each tile | — | ZL14 | all three |
-| Airports with an ICAO code, plus 1 km | — | ZL17 | all three |
+| Airports with an ICAO code, plus 1 NM | — | ZL19 (Bing's maximum here) | all three |
 
 The areas, provider and zoom levels live in [areas.py](areas.py). The Curitiba circle reaches about 2 km into tile
 `-25-050` at its northern edge; that sliver keeps the default scenery.
@@ -29,8 +29,8 @@ The areas, provider and zoom levels live in [areas.py](areas.py). The Curitiba c
 ## Build
 
 You need Python 3 with Ortho4XP's dependencies (its `requirements.txt` plus GDAL and its Python bindings, for the
-GeoTIFF DEM), [osmium-tool](https://osmcode.org/osmium-tool/), and about 15 GB free for the downloaded imagery and
-the finished tiles.
+GeoTIFF DEM), [osmium-tool](https://osmcode.org/osmium-tool/), and about 45 GB free for the downloaded imagery and
+the finished tiles (about 25 GB).
 
 1. Clone Ortho4XP and install its dependencies.
 2. Download the three Copernicus DEM tiles into one folder:
@@ -55,7 +55,11 @@ the finished tiles.
    python3 build_tiles.py
    ```
 
-   `--tiles -26-051` builds one tile; `--overlays-only` redoes only the overlays. The script writes the tile
+   `--tiles -26-051` builds one tile; `--overlays-only` redoes only the overlays. To build faster, start one
+   process per tile with `--tiles` and its own log, `> "$ORTHO4XP_DIR/build_-26-0xx.log"`; the tiles share no
+   temporary files.
+5. Follow the progress with `ORTHO4XP_DIR=/path/to/Ortho4XP python3 status.py --watch 30`: one bar per tile with
+   the textures done against those its DSF needs, the size so far and the current step. The script writes the tile
    configs (`Ortho4XP_-26-0xx.cfg`) into Ortho4XP's `Tiles/` folder, so the GUI can reopen and tweak them.
 
 

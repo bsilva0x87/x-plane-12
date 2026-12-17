@@ -24,14 +24,14 @@ import sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
-from areas import AREAS, TILES, PROVIDER, BASE_ZL, AIRPORT_ZL  # noqa: E402
+from areas import AREAS, TILES, PROVIDER, BASE_ZL, AIRPORT_ZL, AIRPORT_EXTENT_KM  # noqa: E402
 
 TILE_SETTINGS = {
     "default_website": PROVIDER,
     "default_zl": BASE_ZL,
     "cover_airports_with_highres": "ICAO",
     "cover_zl": AIRPORT_ZL,
-    "cover_extent": 1.0,
+    "cover_extent": AIRPORT_EXTENT_KM,
     "water_tech": "XP12",
     "mesh_zl": 19,
     "curvature_tol": 2.0,
@@ -124,7 +124,7 @@ def main():
     os.chdir(o4)
     with open("Ortho4XP.cfg", "w") as f:
         f.write(f"custom_overlay_src={overlay_src}\n")
-        f.write("verbosity=1\ncleaning_level=1\nmax_convert_slots=6\n")
+        f.write("verbosity=1\ncleaning_level=1\nmax_convert_slots=4\n")
     sys.path[:0] = [os.path.join(o4, "src"), os.path.join(o4, "Providers")]
     import O4_Imagery_Utils as IMG
     import O4_Vector_Map as VMAP
