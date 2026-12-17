@@ -24,7 +24,9 @@ import sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
-from areas import AREAS, TILES, PROVIDER, BASE_ZL, AIRPORT_ZL, AIRPORT_EXTENT_KM  # noqa: E402
+from areas import (AREAS, TILES, AIRPORT_COVER_TILES, AIRPORTS, PROVIDER, BASE_ZL, AIRPORT_ZL,
+                   AIRPORT_EXTENT_KM, SINGLE_AIRPORT_ZL, SINGLE_AIRPORT_RING_ZL,
+                   SINGLE_AIRPORT_RING_KM)  # noqa: E402
 
 TILE_SETTINGS = {
     "default_website": PROVIDER,
@@ -155,6 +157,13 @@ def main():
     IMG.initialize_combined_providers_dict()
 
     zones = [(circle(lat, lon, r), zl, PROVIDER, name) for name, lat, lon, r, zl in AREAS]
+    # Earlier zones win where they overlap, so each aerodrome's inner circle
+    # comes before its ring.
+    for icao, lat, lon, rwy in AIRPORTS:
+        zones.append((circle(lat, lon, rwy / 2 + AIRPORT_EXTENT_KM), SINGLE_AIRPORT_ZL, PROVIDER, icao))
+        zones.append(
+            (circle(lat, lon, rwy / 2 + SINGLE_AIRPORT_RING_KM), SINGLE_AIRPORT_RING_ZL, PROVIDER, icao + " ring")
+        )
     for lat, lon in TILES:
         name = tile_name(lat, lon)
         if args.tiles and name not in args.tiles:
@@ -163,6 +172,8 @@ def main():
             tile = CFG.Tile(lat, lon, "")
             for key, value in TILE_SETTINGS.items():
                 setattr(tile, key, value)
+            if (lat, lon) not in AIRPORT_COVER_TILES:
+                tile.cover_airports_with_highres = "False"
             tile.custom_dem = dem_file(dem_dir, lat, lon)
             tile.zone_list = [(p, zl, prov) for p, zl, prov, _ in zones if touches(p, lat, lon)]
             print(name, "zones:", [z[3] for z in zones if touches(z[0], lat, lon)], flush=True)
