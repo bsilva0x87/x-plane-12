@@ -10,6 +10,7 @@ user's own disk, paints on top of them and writes the result into the aircraft c
   * "TRANSPORTE PÚBLICO" under the rear side windows, both sides
   * "CIRRUS" + FlyUni wordmark (no tagline) just ahead of the doors, both sides
   * registration PR-LIB on the aft fuselage, both sides
+  * thin wavy Cirrus line under the main stripe, both sides
 
 Decals are laid out in a side view, in meters (z forward/aft, y up, as in the OBJ), and projected on
 the texture through the 3D position of every texel. See README.md for the full procedure.
@@ -51,6 +52,15 @@ ERASE_BOXES = [
     (1.85, 3.45, 0.98, 1.36),              # stock registration (with its outline and shadow)
     (3.70, 4.40, 1.45, 1.72),              # "RHODIUM" title on the fin
 ]
+# Thin wavy Cirrus line under the main stripe, as on the real aircraft. The wing root hides the middle,
+# so it is drawn in two runs: ahead of the wing, and from the tail cone until it meets the lower swoosh.
+WAVE_COLOR = (58, 62, 72)
+WAVE_WIDTH = 0.012
+WAVE_RUNS = [
+    [(-1.48, 1.000), (-1.20, 0.975), (-0.90, 0.982), (-0.60, 1.010)],
+    [(3.70, 0.885), (3.25, 0.912), (2.85, 0.920), (2.50, 0.893), (2.30, 0.845)],
+]
+WAVE_TAPER = 0.25                          # meters over which a free end narrows to nothing
 
 
 # ---------------------------------------------------------------- helpers -------------------------
@@ -132,6 +142,34 @@ def emblem(size):
 
 
 # ---------------------------------------------------------------- canvases ------------------------
+def catmull_rom(points, n=60):
+    pts = [points[0]] + list(points) + [points[-1]]
+    out = []
+    for i in range(1, len(pts) - 2):
+        p0, p1, p2, p3 = (np.array(pts[j], float) for j in (i - 1, i, i + 1, i + 2))
+        for t in np.linspace(0, 1, n, endpoint=False):
+            out.append(0.5 * ((2 * p1) + (-p0 + p2) * t + (2 * p0 - 5 * p1 + 4 * p2 - p3) * t * t
+                              + (-p0 + 3 * p1 - 3 * p2 + p3) * t ** 3))
+    out.append(np.array(points[-1], float))
+    return np.array(out)
+
+
+def draw_wave(canvas, X, Y):
+    """Draw the wavy line runs; the first point of each run is a free end that tapers."""
+    d = ImageDraw.Draw(canvas)
+    for run in WAVE_RUNS:
+        path = catmull_rom(run)
+        dist = np.r_[0, np.cumsum(np.linalg.norm(np.diff(path, axis=0), axis=1))]
+        for (p0, p1, s_) in zip(path, path[1:], dist):
+            w = WAVE_WIDTH * PPM * min(1.0, s_ / WAVE_TAPER)
+            if w < 0.5:
+                continue
+            a, b = (X(p0[0]), Y(p0[1])), (X(p1[0]), Y(p1[1]))
+            d.line([a, b], fill=WAVE_COLOR + (255,), width=max(1, round(w)))
+            r = w / 2
+            d.ellipse([b[0] - r, b[1] - r, b[0] + r, b[1] + r], fill=WAVE_COLOR + (255,))
+
+
 def side_canvas(side, logo_path, window_ring):
     """RGBA canvas in side-view pixels for one side. Right side is drawn as seen from the right."""
     W, H = int((Z1 - Z0) * PPM), int((Y1 - Y0) * PPM)
@@ -148,6 +186,8 @@ def side_canvas(side, logo_path, window_ring):
     ring = window_ring if side == "left" else window_ring.transpose(Image.FLIP_LEFT_RIGHT)
     red = Image.new("RGBA", (W, H), RED + (255,))
     c.paste(red, (0, 0), ring)
+
+    draw_wave(c, X, Y)
 
     # TRANSPORTE PÚBLICO
     f = font(SANS_BOLD, ["Demi"], int(TITLE_HEIGHT * PPM / 0.72))
@@ -226,15 +266,20 @@ def window_ring_mask(pos, nrm):
 
 # ---------------------------------------------------------------- projection ----------------------
 def sample(canvas, z, y, side):
+    """Bilinear lookup of the canvas, softened to about one texel so thin lines do not alias."""
     W, H = canvas.size
-    a = np.asarray(canvas).astype(np.float32)
+    soft = canvas.convert("RGBa").filter(ImageFilter.GaussianBlur(1.0)).convert("RGBA")
+    a = np.asarray(soft)
     x = (z - Z0) * PPM
     if side == "right":
         x = W - 1 - x
     yy = (Y1 - y) * PPM
-    xi = np.clip(np.round(x).astype(int), 0, W - 1)
-    yi = np.clip(np.round(yy).astype(int), 0, H - 1)
-    out = a[yi, xi]
+    x0 = np.clip(np.floor(x).astype(int), 0, W - 2)
+    y0 = np.clip(np.floor(yy).astype(int), 0, H - 2)
+    fx = np.clip(x - x0, 0, 1)[:, None]
+    fy = np.clip(yy - y0, 0, 1)[:, None]
+    out = (a[y0, x0] * (1 - fx) * (1 - fy) + a[y0, x0 + 1] * fx * (1 - fy)
+           + a[y0 + 1, x0] * (1 - fx) * fy + a[y0 + 1, x0 + 1] * fx * fy)
     outside = (x < 0) | (x >= W) | (yy < 0) | (yy >= H)
     out[outside] = 0
     return out

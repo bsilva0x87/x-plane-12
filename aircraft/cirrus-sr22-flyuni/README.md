@@ -18,6 +18,7 @@ already on your disk, plus this documentation. See [Copyright and license](#copy
 | Front side windows | red outline, both doors |
 | Under the rear side windows | `TRANSPORTE PÚBLICO`, both sides |
 | Just ahead of the doors | `CIRRUS` badge over the FlyUni wordmark, **without** the "Unindo distâncias" tagline, both sides |
+| Wavy Cirrus line | thin gray wavy line under the main stripe, ahead of the wing and under the registration, both sides |
 | Aft fuselage | `PR-LIB` in navy, replacing the stock registration; the `RHODIUM` fin title is painted over |
 | Flight model, systems, sounds, cockpit | unchanged from the Laminar SR22 |
 | Joystick profile | the **Cirrus SR22** profile (yoke buttons, rudder and toe-brake curves) is linked to the copy |
