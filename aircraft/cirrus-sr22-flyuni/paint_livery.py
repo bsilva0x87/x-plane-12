@@ -61,6 +61,9 @@ WAVE_RUNS = [
     [(3.70, 0.885), (3.25, 0.912), (2.85, 0.920), (2.50, 0.893), (2.30, 0.845)],
 ]
 WAVE_TAPER = 0.25                          # meters over which a free end narrows to nothing
+# The stock Rhodium silver reads too dark next to the real aircraft: lighten the gray paint by 25 %.
+# Stripes, tires and other dark parts (luminance under ~60) are left alone.
+BODY_LIGHTEN = 1.25
 
 
 # ---------------------------------------------------------------- helpers -------------------------
@@ -365,7 +368,13 @@ def paint(aircraft, logo, base_livery, cache=None):
         for sel in sides.values():
             rgb = erase_box(rgb, sel, z, y, box, rng)
 
-    # 2. decals
+    # 2. lighter silver
+    lum = rgb @ np.array([0.299, 0.587, 0.114], np.float32)
+    sat = rgb.max(-1) - rgb.min(-1)
+    w = np.clip((lum - 55) / 35, 0, 1) * np.clip((40 - sat) / 20, 0, 1)
+    rgb = rgb * (1 + (BODY_LIGHTEN - 1) * w[..., None])
+
+    # 3. decals
     ring = window_ring_mask(pos, nrm)
     for side, sel in sides.items():
         canvas = side_canvas(side, logo, ring)
