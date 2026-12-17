@@ -27,6 +27,7 @@ the Claude Code skills used to maintain it.
 | `resources/branding/` | Aeroclube do Paraná logo used by the checklists |
 | `plugins/` | Plugins and scenery of the reference setup, plus base setup |
 | `hardware/` | Controller configs and setup (Logitech/Saitek Pro Flight Yoke) |
+| `aircraft/` | Aircraft variants built from stock X-Plane aircraft by script (`cirrus-sr22-flyuni/`: FlyUni PR-LIB scheme on the SR22) |
 | `docs/` | Setup guides (graphics settings for Apple Silicon at 1080p, add-on aircraft in `docs/add-on-aircraft.md`) |
 | `REQUIREMENTS.md` | Minimum and recommended hardware and software |
 | `AGENTS.md` | Project rules for contributors and coding agents (`CLAUDE.md` imports it) |

@@ -1,0 +1,344 @@
+#!/usr/bin/env python3
+"""Paint the FlyUni PR-LIB scheme on a copy of the Laminar Research Cirrus SR22.
+
+The script never ships third-party art. It reads the Laminar textures and the FlyUni logo from the
+user's own disk, paints on top of them and writes the result into the aircraft copy:
+
+  * base: the "Rhodium Sterling" livery that ships with X-Plane (satin silver, original Cirrus stripe)
+  * the stock registration and the "RHODIUM" tail title are painted over
+  * red outline around the front side windows (both doors)
+  * "TRANSPORTE PÚBLICO" under the rear side windows, both sides
+  * "CIRRUS" + FlyUni wordmark (no tagline) just ahead of the doors, both sides
+  * registration PR-LIB on the aft fuselage, both sides
+
+Decals are laid out in a side view, in meters (z forward/aft, y up, as in the OBJ), and projected on
+the texture through the 3D position of every texel. See README.md for the full procedure.
+"""
+
+from __future__ import annotations
+
+import argparse
+import shutil
+import sys
+from pathlib import Path
+
+import numpy as np
+from PIL import Image, ImageDraw, ImageFilter, ImageFont
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import obj8  # noqa: E402
+
+# ---------------------------------------------------------------- scheme --------------------------
+REGISTRATION = "PR-LIB"
+TITLE = "TRANSPORTE PÚBLICO"
+NAVY = (26, 34, 51)
+RED = (222, 44, 56)
+FLY_BLUE = (36, 92, 170)
+
+# Side-view canvas, meters. z grows aft, y up.
+Z0, Z1, Y0, Y1 = -3.4, 5.6, -0.3, 3.0
+PPM = 1000  # canvas pixels per meter
+
+# Geometry of the Laminar SR22 exterior, measured on side renders (meters).
+FRONT_WINDOW_SEED = (-0.10, 1.73)          # a point inside the front (door) side window
+WINDOW_RING = 0.045                        # red outline width
+REAR_WINDOW_CENTER_Z = 0.78
+TITLE_TOP_Y = 1.43
+TITLE_HEIGHT = 0.055                       # cap height
+LOGO_BOX = (-1.40, -0.84, 1.17)            # z front, z aft, y bottom of the wordmark
+REG_BOX = (1.95, 3.35, 1.05, 1.30)         # z0, z1, y0, y1 of the registration
+ERASE_BOXES = [
+    (1.85, 3.45, 0.98, 1.36),              # stock registration (with its outline and shadow)
+    (3.70, 4.40, 1.45, 1.72),              # "RHODIUM" title on the fin
+]
+
+
+# ---------------------------------------------------------------- helpers -------------------------
+def font(path_candidates, style_words, size):
+    for path in path_candidates:
+        p = Path(path)
+        if not p.exists():
+            continue
+        for index in range(0, 20):
+            try:
+                f = ImageFont.truetype(str(p), size=size, index=index)
+            except OSError:
+                break
+            if all(w.lower() in " ".join(f.getname()).lower() for w in style_words):
+                return f
+        try:
+            return ImageFont.truetype(str(p), size=size)
+        except OSError:
+            continue
+    return ImageFont.load_default(size=size)
+
+
+SANS_BOLD = ["/System/Library/Fonts/Avenir Next.ttc", "/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf",
+             "C:/Windows/Fonts/arialbd.ttf"]
+
+
+def to_px(z, y):
+    return (z - Z0) * PPM, (Y1 - y) * PPM
+
+
+def text_layer(canvas, txt, f, x, y, fill, anchor="la", spacing=0.0):
+    """Draw text with optional letter spacing (fraction of the font size)."""
+    d = ImageDraw.Draw(canvas)
+    if not spacing:
+        d.text((x, y), txt, font=f, fill=fill, anchor=anchor)
+        return
+    widths = [f.getlength(c) for c in txt]
+    gap = f.size * spacing
+    total = sum(widths) + gap * (len(txt) - 1)
+    if anchor[0] == "m":
+        x -= total / 2
+    elif anchor[0] == "r":
+        x -= total
+    for c, w in zip(txt, widths):
+        d.text((x, y), c, font=f, fill=fill, anchor="l" + anchor[1])
+        x += w + gap
+
+
+def wordmark(logo_path):
+    """FlyUni wordmark without the tagline: 'FLY' recolored blue, 'uni' kept red."""
+    im = Image.open(logo_path).convert("RGBA")
+    a = np.asarray(im).astype(np.float32)
+    alpha = a[..., 3]
+    rows = np.where(alpha.max(1) > 20)[0]
+    # The tagline sits under a blank band: keep the first block of rows only.
+    cut = rows[0]
+    for r0, r1 in zip(rows, rows[1:]):
+        if r1 - r0 > 2:
+            cut = r0
+            break
+    else:
+        cut = rows[-1]
+    a = a[: cut + 1]
+    white = (a[..., :3].min(-1) > 180) & (a[..., 3] > 0)
+    a[white, 0:3] = FLY_BLUE
+    cols = np.where(a[..., 3].max(0) > 20)[0]
+    a = a[:, cols[0]: cols[-1] + 1]
+    return Image.fromarray(a.astype(np.uint8), "RGBA")
+
+
+def emblem(size):
+    """Generic square badge (navy square with a light swoosh), not a copy of any trademark."""
+    s = Image.new("RGBA", (size, size), (0, 0, 0, 0))
+    d = ImageDraw.Draw(s)
+    d.rounded_rectangle([0, 0, size - 1, size - 1], radius=size // 8, fill=NAVY + (255,))
+    w = max(2, size // 9)
+    d.arc([size * 0.15, size * 0.25, size * 1.3, size * 1.4], 190, 260, fill=(220, 224, 230, 255), width=w)
+    return s
+
+
+# ---------------------------------------------------------------- canvases ------------------------
+def side_canvas(side, logo_path, window_ring):
+    """RGBA canvas in side-view pixels for one side. Right side is drawn as seen from the right."""
+    W, H = int((Z1 - Z0) * PPM), int((Y1 - Y0) * PPM)
+    c = Image.new("RGBA", (W, H), (0, 0, 0, 0))
+
+    def X(z):  # canvas x for a given z, as seen from that side
+        x = (z - Z0) * PPM
+        return x if side == "left" else W - 1 - x
+
+    def Y(y):
+        return (Y1 - y) * PPM
+
+    # red window outline
+    ring = window_ring if side == "left" else window_ring.transpose(Image.FLIP_LEFT_RIGHT)
+    red = Image.new("RGBA", (W, H), RED + (255,))
+    c.paste(red, (0, 0), ring)
+
+    # TRANSPORTE PÚBLICO
+    f = font(SANS_BOLD, ["Demi"], int(TITLE_HEIGHT * PPM / 0.72))
+    text_layer(c, TITLE, f, X(REAR_WINDOW_CENTER_Z), Y(TITLE_TOP_Y), NAVY + (255,), anchor="ma", spacing=0.06)
+
+    # registration
+    z0, z1, y0, y1 = REG_BOX
+    fr = font(SANS_BOLD, ["Bold"], 10)
+    target_h = (y1 - y0) * PPM
+    cap = fr.getbbox("PRLIB")
+    size = int(10 * target_h / (cap[3] - cap[1]))
+    fr = font(SANS_BOLD, ["Bold"], size)
+    width = fr.getlength(REGISTRATION) + size * 0.05 * (len(REGISTRATION) - 1)
+    max_w = (z1 - z0) * PPM
+    if width > max_w:
+        size = int(size * max_w / width)
+        fr = font(SANS_BOLD, ["Bold"], size)
+    zc = (z0 + z1) / 2
+    text_layer(c, REGISTRATION, fr, X(zc), Y(y0), NAVY + (255,), anchor="ms", spacing=0.05)
+
+    # CIRRUS + FlyUni wordmark, ahead of the door
+    lz0, lz1, ly0 = LOGO_BOX
+    wm = wordmark(logo_path)
+    wm_w = int((lz1 - lz0) * PPM)
+    wm_h = int(wm.height * wm_w / wm.width)
+    wm = wm.resize((wm_w, wm_h), Image.LANCZOS)
+    if side == "left":
+        x_left = int(X(lz0))
+    else:
+        x_left = int(X(lz1))
+    y_top = int(Y(ly0) - wm_h)
+    c.alpha_composite(wm, (x_left, y_top))
+
+    cap_h = int(wm_h * 0.42)
+    fc = font(SANS_BOLD, ["Demi"], int(cap_h / 0.72))
+    em = emblem(int(cap_h * 1.25))
+    gap = int(cap_h * 0.5)
+    base = y_top - int(cap_h * 0.45)
+    if side == "left":
+        # badge then CIRRUS, left aligned over FLY
+        c.alpha_composite(em, (x_left, base - em.height))
+        text_layer(c, "CIRRUS", fc, x_left + em.width + gap, base, NAVY + (255,), anchor="ls", spacing=0.18)
+    else:
+        # CIRRUS then badge, right aligned over uni (as on the real aircraft)
+        x_right = x_left + wm_w
+        c.alpha_composite(em, (x_right - em.width, base - em.height))
+        text_layer(c, "CIRRUS", fc, x_right - em.width - gap, base, NAVY + (255,), anchor="rs", spacing=0.18)
+    return c
+
+
+def window_ring_mask(pos, nrm):
+    """Mask of the red outline: a band around the front side window opening (left side view)."""
+    W, H = int((Z1 - Z0) * PPM), int((Y1 - Y0) * PPM)
+    s = 0.25  # work at a quarter of the canvas resolution, then scale up
+    m = Image.new("L", (int(W * s), int(H * s)), 0)
+    d = ImageDraw.Draw(m)
+    cen = pos.mean(1)
+    nx = nrm.mean(1)[:, 0]
+    sel = (cen[:, 0] < -0.15) & (nx < 0.2)
+    for tri in pos[sel]:
+        d.polygon([((p[2] - Z0) * PPM * s, (Y1 - p[1]) * PPM * s) for p in tri], fill=255)
+    m = m.filter(ImageFilter.MaxFilter(3)).filter(ImageFilter.MinFilter(3))  # close pinholes
+    seed = (int((FRONT_WINDOW_SEED[0] - Z0) * PPM * s), int((Y1 - FRONT_WINDOW_SEED[1]) * PPM * s))
+    if m.getpixel(seed) != 0:
+        raise SystemExit("window seed is not inside the window opening; check FRONT_WINDOW_SEED")
+    ImageDraw.floodfill(m, seed, 128)
+    hole = np.asarray(m) == 128
+    hole_img = Image.fromarray((hole * 255).astype(np.uint8)).resize((W, H), Image.BILINEAR)
+    r = int(WINDOW_RING * PPM)
+    grown = hole_img.filter(ImageFilter.GaussianBlur(r / 2)).point(lambda v: 255 if v > 3 else 0)
+    grown = grown.filter(ImageFilter.MaxFilter(2 * (r // 3) + 1))
+    ring = np.asarray(grown).astype(np.int16) - (np.asarray(hole_img) > 250) * 255
+    ring = np.clip(ring, 0, 255).astype(np.uint8)
+    return Image.fromarray(ring).filter(ImageFilter.GaussianBlur(1.5))
+
+
+# ---------------------------------------------------------------- projection ----------------------
+def sample(canvas, z, y, side):
+    W, H = canvas.size
+    a = np.asarray(canvas).astype(np.float32)
+    x = (z - Z0) * PPM
+    if side == "right":
+        x = W - 1 - x
+    yy = (Y1 - y) * PPM
+    xi = np.clip(np.round(x).astype(int), 0, W - 1)
+    yi = np.clip(np.round(yy).astype(int), 0, H - 1)
+    out = a[yi, xi]
+    outside = (x < 0) | (x >= W) | (yy < 0) | (yy >= H)
+    out[outside] = 0
+    return out
+
+
+def fill_masked(img, mask):
+    """Replace masked pixels with a smooth fill from the unmasked neighbourhood (push-pull)."""
+    levels = []
+    col = img.astype(np.float64) * (~mask)[..., None]
+    w = (~mask).astype(np.float64)
+    while True:
+        levels.append((col, w))
+        if min(w.shape) <= 1 or (w > 0).all():
+            break
+        h2, w2 = (w.shape[0] + 1) // 2 * 2, (w.shape[1] + 1) // 2 * 2
+        c = np.zeros((h2, w2, 3))
+        ww = np.zeros((h2, w2))
+        c[: col.shape[0], : col.shape[1]] = col
+        ww[: w.shape[0], : w.shape[1]] = w
+        col = c.reshape(h2 // 2, 2, w2 // 2, 2, 3).sum((1, 3))
+        w = ww.reshape(h2 // 2, 2, w2 // 2, 2).sum((1, 3))
+    col, w = levels[-1]
+    est = col / np.maximum(w, 1e-9)[..., None]
+    for col, w in reversed(levels[:-1]):
+        up = np.stack([np.asarray(Image.fromarray(est[..., ch].astype(np.float32), "F")
+                                  .resize((est.shape[1] * 2, est.shape[0] * 2), Image.BILINEAR))
+                       for ch in range(3)], -1)[: w.shape[0], : w.shape[1]]
+        here = col / np.maximum(w, 1e-9)[..., None]
+        blend = np.clip(w, 0, 1)[..., None]
+        est = here * blend + up * (1 - blend)
+    out = img.astype(np.float64).copy()
+    out[mask] = est[mask]
+    return out.astype(np.float32)
+
+
+def paint(aircraft, logo, base_livery, cache=None):
+    objects = aircraft / "objects"
+    base_dir = aircraft / "liveries" / base_livery / "objects"
+    if not base_dir.exists():
+        raise SystemExit(f"base livery not found: {base_dir}")
+    tex = Image.open(base_dir / "ext.png").convert("RGBA")
+    size = tex.width
+    print("reading", objects / "SR22_exterior.obj")
+    pos, nrm, uv = obj8.read_obj8(objects / "SR22_exterior.obj")
+    if cache and Path(cache).exists():
+        mp = np.load(cache)
+        P, N, cov = mp["P"], mp["N"], mp["cov"]
+    else:
+        print("rasterizing UV maps at", size)
+        P, N, cov = obj8.uv_maps(pos, nrm, uv, size)
+        if cache:
+            np.savez_compressed(cache, P=P, N=N, cov=cov)
+
+    img = np.asarray(tex).astype(np.float32)
+    rgb = img[..., :3]
+    z, y = P[..., 2], P[..., 1]
+    sides = {
+        "left": cov & (N[..., 0] < -0.15) & (P[..., 0] < 0.0),
+        "right": cov & (N[..., 0] > 0.15) & (P[..., 0] > 0.0),
+    }
+
+    # 1. paint over the stock registration and tail title
+    erase = np.zeros(cov.shape, bool)
+    for z0, z1, y0, y1 in ERASE_BOXES:
+        box = (z >= z0) & (z <= z1) & (y >= y0) & (y <= y1)
+        erase |= box & (sides["left"] | sides["right"])
+    # keep the original stripe: only replace pixels darker or lighter than the silver around them
+    bg = fill_masked(rgb, erase)
+    diff = np.abs(rgb - bg).max(-1)
+    erase &= diff > 12
+    erase_img = Image.fromarray((erase * 255).astype(np.uint8)).filter(ImageFilter.MaxFilter(5))
+    erase = np.asarray(erase_img) > 0
+    rgb = np.where(erase[..., None], fill_masked(rgb, erase), rgb)
+    rng = np.random.default_rng(7)
+    rgb = np.where(erase[..., None], rgb + rng.normal(0, 1.2, rgb.shape), rgb)
+
+    # 2. decals
+    ring = window_ring_mask(pos, nrm)
+    for side, sel in sides.items():
+        canvas = side_canvas(side, logo, ring)
+        d = sample(canvas, z[sel], y[sel], side)
+        a = d[:, 3:4] / 255.0
+        rgb[sel] = rgb[sel] * (1 - a) + d[:, :3] * a
+
+    img[..., :3] = np.clip(rgb, 0, 255)
+    out = Image.fromarray(img.astype(np.uint8), "RGBA")
+    if np.asarray(tex)[..., 3].min() == 255:
+        out = out.convert("RGB")
+    out.save(objects / "ext.png", optimize=False)
+    for name in ("ext_NML.png", "int1.png"):
+        if (base_dir / name).exists():
+            shutil.copy2(base_dir / name, objects / name)
+    print("wrote", objects / "ext.png")
+
+
+def main():
+    ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    ap.add_argument("aircraft", type=Path, help="the copied aircraft folder (Aircraft/Cirrus SR22 - FlyUni)")
+    ap.add_argument("--logo", type=Path, required=True, help="FlyUni logo PNG with transparency")
+    ap.add_argument("--base-livery", default="Rhodium Sterling")
+    ap.add_argument("--cache", help="optional .npz cache for the UV maps")
+    a = ap.parse_args()
+    paint(a.aircraft, a.logo, a.base_livery, a.cache)
+
+
+if __name__ == "__main__":
+    main()
