@@ -49,7 +49,7 @@ python3 -m venv .venv
 ```
 
 Python needs Tk support (Ortho4XP imports it even without the GUI). The GDAL bindings read the GeoTIFF DEM; without
-them Ortho4XP silently flattens the terrain to sea level.
+them Ortho4XP flattens the terrain to sea level with only a warning in the log.
 
 ### 3. Source data (once, or to refresh)
 
