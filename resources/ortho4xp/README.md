@@ -57,9 +57,7 @@ the finished tiles (about 25 GB).
 
    `--tiles -26-051` builds one tile; `--overlays-only` redoes only the overlays. To build faster, start one
    process per tile with `--tiles` and its own log, `> "$ORTHO4XP_DIR/build_-26-0xx.log"`; the tiles share no
-   temporary files.
-5. Follow the progress with `ORTHO4XP_DIR=/path/to/Ortho4XP python3 status.py --watch 30`: one bar per tile with
-   the textures done against those its DSF needs, the size so far and the current step. The script writes the tile
+   temporary files. The script writes the tile
    configs (`Ortho4XP_-26-0xx.cfg`) into Ortho4XP's `Tiles/` folder, so the GUI can reopen and tweak them.
 
 
