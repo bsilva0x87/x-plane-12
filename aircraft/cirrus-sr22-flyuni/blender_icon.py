@@ -69,14 +69,26 @@ world = bpy.data.worlds.new("sky")
 scene.world = world
 world.use_nodes = True
 world.node_tree.nodes["Background"].inputs["Color"].default_value = (0.45, 0.5, 0.58, 1)
-world.node_tree.nodes["Background"].inputs["Strength"].default_value = 1.0
+world.node_tree.nodes["Background"].inputs["Strength"].default_value = 0.30
 sun = bpy.data.objects.new("sun", bpy.data.lights.new("sun", "SUN"))
-sun.data.energy = 3.0
-sun.rotation_euler = (math.radians(35), 0, math.radians(140))
+sun.data.energy = 4.5
+sun.data.angle = math.radians(3)  # soft-edged shadows
+sun.rotation_euler = (math.radians(45), 0, math.radians(150))  # high, from the camera side
 scene.collection.objects.link(sun)
 
-engines = {e.identifier for e in bpy.types.RenderSettings.bl_rna.properties["engine"].enum_items}
-scene.render.engine = "BLENDER_EEVEE" if "BLENDER_EEVEE" in engines else "BLENDER_EEVEE_NEXT"
+# Cycles gives the contact shadows and ambient occlusion the stock icons have.
+scene.render.engine = "CYCLES"
+scene.cycles.samples = 96
+scene.cycles.use_denoising = True
+try:
+    prefs = bpy.context.preferences.addons["cycles"].preferences
+    prefs.compute_device_type = "METAL"
+    prefs.get_devices()
+    for dev in prefs.devices:
+        dev.use = True
+    scene.cycles.device = "GPU"
+except Exception:  # no GPU backend: CPU still works, only slower
+    scene.cycles.device = "CPU"
 scene.render.film_transparent = True
 scene.render.resolution_x, scene.render.resolution_y = 1600, 900
 scene.render.image_settings.color_mode = "RGBA"

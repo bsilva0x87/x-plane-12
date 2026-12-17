@@ -48,7 +48,7 @@ REAR_WINDOW_CENTER_Z = 0.78
 TITLE_TOP_Y = 1.43
 TITLE_HEIGHT = 0.055                       # cap height
 LOGO_BOX = (-1.40, -0.84, 1.17)            # z front, z aft, y bottom of the wordmark
-REG_BOX = (1.95, 3.35, 1.05, 1.30)         # z0, z1, y0, y1 of the registration
+REG_BOX = (1.62, 3.36, 1.05, 1.355)       # z0, z1, y0, y1 of the registration
 ERASE_BOXES = [
     (1.85, 3.45, 0.98, 1.36),              # stock registration (with its outline and shadow)
     (3.70, 4.40, 1.45, 1.72),              # "RHODIUM" title on the fin
@@ -66,10 +66,10 @@ WAVE_TAPER = 0.25                          # meters over which a free end narrow
 # rudder trailing edge (measured on the reference photos). It replaces the single thin line of the
 # stock livery aft of the registration.
 STRIPE_COLOR = (24, 30, 42)
-THIN_COLOR = (128, 128, 128)              # 50 % black, carbon gray; runs 18 mm under the band
+THIN_COLOR = (128, 128, 128)              # 50 % black, carbon gray; runs 8 mm under the band
 STRIPE_RUNS = [
     (0.110, [(3.41, 1.345), (3.94, 1.435), (4.29, 1.505), (4.64, 1.600), (5.07, 1.705), (5.30, 1.765)], STRIPE_COLOR),
-    (0.0275, [(3.41, 1.258), (3.94, 1.348), (4.29, 1.418), (4.64, 1.513), (5.07, 1.618), (5.30, 1.678)], THIN_COLOR),
+    (0.0275, [(3.41, 1.268), (3.94, 1.358), (4.29, 1.428), (4.64, 1.523), (5.07, 1.628), (5.30, 1.688)], THIN_COLOR),
 ]
 STOCK_TAIL_LINE = (3.40, 5.40, 1.30, 1.48)  # z0, z1, y0, y1 of the stock thin line to remove
 
