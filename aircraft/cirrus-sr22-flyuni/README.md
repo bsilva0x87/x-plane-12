@@ -1,8 +1,15 @@
-# Cirrus SR22 - FlyUni (PR-LIB)
+# Cirrus SR22 - FlyUni (PR-LIB and PR-CPD)
 
-A FlyUni-style scheme for the Laminar Research Cirrus SR22 that ships with X-Plane 12, built as a separate copy of the
-aircraft so X-Plane updates never overwrite it. It shows up in the aircraft picker as **Cirrus SR22 - FlyUni**, next to
-the other Cirrus aircraft.
+Two FlyUni-style schemes for the Laminar Research Cirrus SR22 that ships with X-Plane 12, each built as a separate copy
+of the aircraft so X-Plane updates never overwrite it. They show up in the aircraft picker next to the other Cirrus
+aircraft:
+
+| Picker name | Tail | Scheme | Painter |
+| --- | --- | --- | --- |
+| **Cirrus SR22 - FlyUni** | PR-LIB | satin silver, red window outline, `TRANSPORTE PÚBLICO`, Cirrus tail stripe | `paint_livery.py` |
+| **Cirrus SR22 - FlyUni PR-CPD** | PR-CPD | white, dark belt line and swoosh, small Brazilian flag on the fin | `paint_pr_cpd.py` |
+
+The tables and steps below describe PR-LIB; [PR-CPD](#pr-cpd-white) lists what differs.
 
 This folder holds **no aircraft files and no artwork**: only the scripts that build the copy and paint it from files
 already on your disk, plus this documentation. See [Copyright and license](#copyright-and-license) below.
@@ -36,7 +43,8 @@ transparency (white "FLY", red "uni"). The logo is not distributed here: use a c
 ```bash
 python3 -m pip install pillow numpy
 XPLANE_ROOT="$HOME/Library/Application Support/Steam/steamapps/common/X-Plane 12" \
-  ./install.sh /path/to/flyuni-logo.png
+  ./install.sh /path/to/flyuni-logo.png            # PR-LIB
+  ./install.sh /path/to/flyuni-logo.png pr-cpd     # PR-CPD
 ```
 
 Quit X-Plane first. `install.sh` then:
@@ -54,6 +62,22 @@ Running it again repaints from the stock livery; it never paints on top of its o
 
 If the joystick profile does not follow the copy, load it once by hand: **Settings → Joystick → profile → Cirrus SR22**
 with the FlyUni SR22 loaded.
+
+## PR-CPD (white)
+
+`./install.sh <logo> pr-cpd` builds **Cirrus SR22 - FlyUni PR-CPD** the same way (own copy, tail number, joystick
+profile link, yoke scripts, icons) and paints it with `paint_pr_cpd.py`:
+
+| Item | Value |
+| --- | --- |
+| Base livery | `Platinum BajaWhite`, whose dark belt line and swoosh around the registration match the real aircraft |
+| Body | the teal paint turned white, keeping its shading and grime; the dark lines and window frames stay |
+| Removed | stock registration and the `PLATINUM` fin title |
+| Wordmark | FlyUni (no tagline, no `CIRRUS`) on the cowling below the windshield, ahead of the oil door, both sides |
+| Registration | `PR-CPD` inside the swoosh, both sides |
+| Flag | small Brazilian flag (10 cm, 20:14) on the fixed fin cap above the rudder, both sides |
+
+Positions are the constants at the top of `paint_pr_cpd.py`; it reuses the projection and helpers of `paint_livery.py`.
 
 ## How the painting works
 
