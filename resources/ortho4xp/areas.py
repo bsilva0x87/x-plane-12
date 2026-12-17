@@ -6,6 +6,8 @@ higher zoom level over a lower-resolution base that fills the rest of the tile.
 
 AREAS = [
     # name, latitude (°), longitude (°), radius (km), zoom level
+    # Earlier areas win where they overlap, so small high-zoom spots go first.
+    ("Quatro Barras", -25.3672, -49.0767, 1.852, 19),
     ("Curitiba", -25.4284, -49.2733, 50, 18),
     ("Ponta Grossa", -25.0950, -50.1619, 10, 18),
     ("Paranagua", -25.5205, -48.5095, 10, 18),

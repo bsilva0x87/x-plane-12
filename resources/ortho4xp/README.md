@@ -9,6 +9,7 @@ imagery provider's terms do not allow redistributing it.
 | Area | Radius | Zoom level | Ortho4XP tiles |
 |---|---|---|---|
 | Curitiba (SBBI, SBCT) | 50 km | ZL18 | `-26-050`, `-26-049` |
+| Quatro Barras, town centre | 1 NM | ZL19 | `-26-050` |
 | Ponta Grossa (SBPG) | 10 km | ZL18 | `-26-051` |
 | Paranaguá (SSPG) | 10 km | ZL18 | `-26-049` |
 | Rest of each tile | — | ZL14 | all five |
