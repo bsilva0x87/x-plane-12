@@ -26,48 +26,107 @@ The areas, provider and zoom levels live in [areas.py](areas.py). The Curitiba c
   buildings, forests, roads, power lines and obstacles stay where X-Plane puts them.
 - **Water**: `water_tech` is `XP12`, so the bay of Paranaguá uses X-Plane 12 water.
 
-## Build
+## Run it again
 
-You need Python 3 with Ortho4XP's dependencies (its `requirements.txt` plus GDAL and its Python bindings, for the
-GeoTIFF DEM), [osmium-tool](https://osmcode.org/osmium-tool/), and about 45 GB free for the downloaded imagery and
-the finished tiles (about 24 GB: Curitiba 16 GB, Paranaguá 5 GB, Ponta Grossa 1.5 GB).
+Use this to rebuild after a fresh install, to pick up newer imagery or OpenStreetMap data, or after changing
+[areas.py](areas.py). Expect about 1 hour with the three tiles in parallel, almost all of it imagery download.
 
-1. Clone Ortho4XP and install its dependencies.
-2. Download the three Copernicus DEM tiles into one folder:
+### 1. Prerequisites (once)
 
-   ```bash
-   for w in 049 050 051; do
-     n=Copernicus_DSM_COG_10_S26_00_W${w}_00_DEM
-     curl -fO "https://copernicus-dem-30m.s3.amazonaws.com/$n/$n.tif"
-   done
-   ```
+- Python 3, Git, [GDAL](https://gdal.org) (command-line tools and `gdal-config`), and
+  [osmium-tool](https://osmcode.org/osmium-tool/), from your package manager.
+- About 45 GB free on the drive that holds Ortho4XP: about 24 GB of finished tiles (Curitiba 16 GB, Paranaguá
+  5 GB, Ponta Grossa 1.5 GB), the downloaded imagery cache and the source data.
 
-3. Download the [Geofabrik extract of southern Brazil](https://download.geofabrik.de/south-america/brazil/sul.html)
-   (`sul-latest.osm.pbf`, about 450 MB). Ortho4XP normally asks public Overpass servers for roads, water and
-   airports, but they rate-limit whole-tile queries; the script answers those queries from this file instead.
-4. Run the build (mostly imagery download):
+### 2. Ortho4XP (once)
 
-   ```bash
-   ORTHO4XP_DIR=/path/to/Ortho4XP \
-   XPLANE_ROOT="$XPLANE_ROOT" \
-   DEM_DIR=/path/to/copernicus-dem \
-   OSM_PBF=/path/to/sul-latest.osm.pbf \
-   python3 build_tiles.py
-   ```
+```bash
+git clone https://github.com/oscarpilote/Ortho4XP.git
+cd Ortho4XP
+python3 -m venv .venv
+.venv/bin/pip install numpy shapely rtree pillow requests pyproj scikit-fmm setuptools wheel
+.venv/bin/pip install --no-build-isolation "gdal==$(gdal-config --version)"
+```
 
-   `--tiles -26-051` builds one tile; `--overlays-only` redoes only the overlays. To build faster, start one
-   process per tile with `--tiles` and its own log, `> "$ORTHO4XP_DIR/build_-26-0xx.log"`; the tiles share no
-   temporary files. The script writes the tile
-   configs (`Ortho4XP_-26-0xx.cfg`) into Ortho4XP's `Tiles/` folder, so the GUI can reopen and tweak them.
+Python needs Tk support (Ortho4XP imports it even without the GUI). The GDAL bindings read the GeoTIFF DEM; without
+them Ortho4XP silently flattens the terrain to sea level.
 
+### 3. Source data (once, or to refresh)
 
-## Install
+```bash
+# Elevation: Copernicus GLO-30, 30 m, one file per tile
+mkdir -p Elevation_data/copernicus-glo30 && cd Elevation_data/copernicus-glo30
+for w in 049 050 051; do
+  n=Copernicus_DSM_COG_10_S26_00_W${w}_00_DEM
+  curl -fO "https://copernicus-dem-30m.s3.amazonaws.com/$n/$n.tif"
+done
+cd ../..
 
-Copy or link into `$XPLANE_ROOT/Custom Scenery/`:
+# Roads, water and airports: Geofabrik extract of southern Brazil (about 450 MB, updated daily)
+mkdir -p OSM_extract
+curl -fL -o OSM_extract/sul-latest.osm.pbf \
+  https://download.geofabrik.de/south-america/brazil/sul-latest.osm.pbf
+```
 
-- `Tiles/zOrtho4XP_-26-049`, `zOrtho4XP_-26-050`, `zOrtho4XP_-26-051`
-- `yOrtho4XP_Overlays`
+Ortho4XP normally asks public Overpass servers for the OpenStreetMap data, but they rate-limit whole-tile queries.
+With `OSM_PBF` set, `build_tiles.py` answers those queries from the Geofabrik file through osmium instead.
+
+To refresh OpenStreetMap data, download the extract again and delete `OSM_extract/tile_*.osm.pbf` and
+`OSM_data/`. To refresh imagery, delete `Orthophotos/` and the tiles' `textures/` folders.
+
+### 4. Build
+
+Close X-Plane first if the tiles are already installed: the build rewrites files X-Plane reads. Then, from the
+Ortho4XP folder, start one process per tile:
+
+```bash
+export ORTHO4XP_DIR="$PWD"
+export XPLANE_ROOT="/path/to/X-Plane 12"
+export DEM_DIR="$PWD/Elevation_data/copernicus-glo30"
+export OSM_PBF="$PWD/OSM_extract/sul-latest.osm.pbf"
+REPO=/path/to/x-plane-12
+for t in -26-049 -26-050 -26-051; do
+  .venv/bin/python -u "$REPO/resources/ortho4xp/build_tiles.py" --tiles "$t" > "build_$t.log" 2>&1 &
+done
+wait
+```
+
+Each log ends with `done`. Look for `Crash` or `Traceback` if one does not; a rerun skips the textures that are
+already finished. Other options: `--overlays-only` redoes only the overlays, `--skip-overlays` skips them. The
+script also writes each tile's config (`Tiles/zOrtho4XP_-26-0xx/Ortho4XP_-26-0xx.cfg`), so the Ortho4XP GUI can
+reopen and tweak a tile.
+
+Ortho4XP leaves `.bak` copies of the configs and DSFs; delete them when the build is done:
+
+```bash
+find Tiles yOrtho4XP_Overlays -name "*.bak" -delete
+```
+
+### 5. Install
+
+With X-Plane closed, link the tiles and copy the overlays into `$XPLANE_ROOT/Custom Scenery/`:
+
+```bash
+CS="$XPLANE_ROOT/Custom Scenery"
+for t in -26-049 -26-050 -26-051; do ln -sfn "$PWD/Tiles/zOrtho4XP_$t" "$CS/zOrtho4XP_$t"; done
+mkdir -p "$CS/yOrtho4XP_Overlays/Earth nav data"
+cp -R "yOrtho4XP_Overlays/Earth nav data/" "$CS/yOrtho4XP_Overlays/Earth nav data/"
+```
 
 Order in `scenery_packs.ini`, top to bottom: custom airports, `*GLOBAL_AIRPORTS*`, libraries,
-`yOrtho4XP_Overlays`, then the `zOrtho4XP_...` tiles. Set texture quality to High (see
-[graphics-settings.md](../../docs/graphics-settings.md)).
+`yOrtho4XP_Overlays`, then the `zOrtho4XP_...` tiles:
+
+```
+SCENERY_PACK Custom Scenery/yOrtho4XP_Overlays/
+SCENERY_PACK Custom Scenery/zOrtho4XP_-26-049/
+SCENERY_PACK Custom Scenery/zOrtho4XP_-26-050/
+SCENERY_PACK Custom Scenery/zOrtho4XP_-26-051/
+```
+
+Set texture quality to the maximum (see [graphics-settings.md](../../docs/graphics-settings.md)). After the first
+flight, `Log.txt` should list a `DSF load time` line for each `zOrtho4XP` tile and no `E/SCN` errors.
+
+### Known issue
+
+OpenStreetMap's coastline is cut at the eastern edge of tile `-26-049` (near 48° W, east of Ilha do Mel), and
+Ortho4XP reports it during step 1. Check the sea there; the bay of Paranaguá is not affected.
