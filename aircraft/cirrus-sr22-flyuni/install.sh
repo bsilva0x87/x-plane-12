@@ -3,8 +3,8 @@
 #
 # Usage: XPLANE_ROOT=/path/to/X-Plane\ 12 ./install.sh /path/to/flyuni-logo.png [pr-lib|pr-cpd]
 #
-#   pr-lib (default)  "Cirrus SR22 - FlyUni"         satin silver, red window outline
-#   pr-cpd            "Cirrus SR22 - FlyUni PR-CPD"  white, dark belt line and swoosh
+#   pr-lib (default)  "Cirrus SR22 - PR-LIB"  satin silver, red window outline
+#   pr-cpd            "Cirrus SR22 - PR-CPD"  white, dark belt line and swoosh
 #
 # Quit X-Plane first: it rewrites its preferences on exit.
 set -euo pipefail
@@ -16,8 +16,8 @@ PYTHON="${PYTHON:-python3}"
 HERE="$(cd "$(dirname "$0")" && pwd)"
 
 case "$SCHEME" in
-  pr-lib) NAME="Cirrus SR22 - FlyUni";        TAIL="PR-LIB"; PAINTER="paint_livery.py" ;;
-  pr-cpd) NAME="Cirrus SR22 - FlyUni PR-CPD"; TAIL="PR-CPD"; PAINTER="paint_pr_cpd.py" ;;
+  pr-lib) NAME="Cirrus SR22 - PR-LIB"; TAIL="PR-LIB"; PAINTER="paint_livery.py" ;;
+  pr-cpd) NAME="Cirrus SR22 - PR-CPD"; TAIL="PR-CPD"; PAINTER="paint_pr_cpd.py" ;;
   *) echo "unknown scheme: $SCHEME (pr-lib or pr-cpd)" >&2; exit 1 ;;
 esac
 SRC="$XPLANE_ROOT/Aircraft/Laminar Research/Cirrus SR22"

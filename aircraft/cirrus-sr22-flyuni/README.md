@@ -1,4 +1,4 @@
-# Cirrus SR22 - FlyUni (PR-LIB and PR-CPD)
+# Cirrus SR22 FlyUni (PR-LIB and PR-CPD)
 
 Two FlyUni-style schemes for the Laminar Research Cirrus SR22 that ships with X-Plane 12, each built as a separate copy
 of the aircraft so X-Plane updates never overwrite it. They show up in the aircraft picker next to the other Cirrus
@@ -6,8 +6,8 @@ aircraft:
 
 | Picker name | Tail | Scheme | Painter |
 | --- | --- | --- | --- |
-| **Cirrus SR22 - FlyUni** | PR-LIB | satin silver, red window outline, `TRANSPORTE PÚBLICO`, Cirrus tail stripe | `paint_livery.py` |
-| **Cirrus SR22 - FlyUni PR-CPD** | PR-CPD | white, dark belt line and swoosh, small Brazilian flag on the fin | `paint_pr_cpd.py` |
+| **Cirrus SR22 - PR-LIB** | PR-LIB | satin silver, red window outline, `TRANSPORTE PÚBLICO`, Cirrus tail stripe | `paint_livery.py` |
+| **Cirrus SR22 - PR-CPD** | PR-CPD | white, dark belt line and swoosh, small Brazilian flag on the fin | `paint_pr_cpd.py` |
 
 The tables and steps below describe PR-LIB; [PR-CPD](#pr-cpd-white) lists what differs.
 
@@ -18,8 +18,8 @@ already on your disk, plus this documentation. See [Copyright and license](#copy
 
 | Item | Value |
 |---|---|
-| Folder | `$XPLANE_ROOT/Aircraft/Cirrus SR22 - FlyUni` (outside `Laminar Research`) |
-| Name in the picker | `Cirrus SR22 - FlyUni` (`acf/_name`) |
+| Folder | `$XPLANE_ROOT/Aircraft/Cirrus SR22 - PR-LIB` (outside `Laminar Research`) |
+| Name in the picker | `Cirrus SR22 - PR-LIB` (`acf/_name`) |
 | Registration | `PR-LIB` (tail number, ATC callsign) |
 | Base paint | the stock **Rhodium Sterling** livery, its silver lightened by 50 % (`BODY_LIGHTEN`, 25 % and then 20 % more): satin metallic finish, original Cirrus stripe kept |
 | Front side windows | red outline, both doors |
@@ -49,7 +49,7 @@ XPLANE_ROOT="$HOME/Library/Application Support/Steam/steamapps/common/X-Plane 12
 
 Quit X-Plane first. `install.sh` then:
 
-1. copies `Aircraft/Laminar Research/Cirrus SR22` to `Aircraft/Cirrus SR22 - FlyUni` and renames the `.acf`, icon,
+1. copies `Aircraft/Laminar Research/Cirrus SR22` to `Aircraft/Cirrus SR22 - PR-LIB` and renames the `.acf`, icon,
    prefs and VR files to match;
 2. sets the picker name, the tail number and the ATC callsign, and selects the default (painted) livery;
 3. links the `Cirrus SR22` joystick profile to the copy in `Output/preferences/Miscellaneous.prf` (a `.bak` is kept);
@@ -65,7 +65,7 @@ with the FlyUni SR22 loaded.
 
 ## PR-CPD (white)
 
-`./install.sh <logo> pr-cpd` builds **Cirrus SR22 - FlyUni PR-CPD** the same way (own copy, tail number, joystick
+`./install.sh <logo> pr-cpd` builds **Cirrus SR22 - PR-CPD** the same way (own copy, tail number, joystick
 profile link, yoke scripts, icons) and paints it with `paint_pr_cpd.py`:
 
 | Item | Value |
@@ -91,7 +91,7 @@ All positions are constants at the top of `paint_livery.py` (meters, `z` aft and
 decal, edit the constant, run the script again and check the result with:
 
 ```bash
-python3 render_preview.py "$XPLANE_ROOT/Aircraft/Cirrus SR22 - FlyUni" --out /tmp/sr22-preview
+python3 render_preview.py "$XPLANE_ROOT/Aircraft/Cirrus SR22 - PR-LIB" --out /tmp/sr22-preview
 ```
 
 `ext_NML.png` and `int1.png` come from the same stock livery, so the finish stays satin metallic.
@@ -108,7 +108,7 @@ fuselage and the fin:
 
 ```bash
 blender -b --factory-startup --python blender_review.py -- \
-  "$XPLANE_ROOT/Aircraft/Cirrus SR22 - FlyUni" /tmp/sr22-review
+  "$XPLANE_ROOT/Aircraft/Cirrus SR22 - PR-LIB" /tmp/sr22-review
 ```
 
 On macOS, `blender` is `/Applications/Blender.app/Contents/MacOS/Blender`. The cabin objects matter: the inner skin of
