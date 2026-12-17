@@ -9,10 +9,13 @@ imagery provider's terms do not allow redistributing it.
 | Area | Radius | Zoom level | Ortho4XP tiles |
 |---|---|---|---|
 | Curitiba (SBBI, SBCT) | 50 km | ZL18 | `-26-050`, `-26-049` |
+| Quatro Barras, town centre | 1 NM | ZL19 | `-26-050` |
 | Ponta Grossa (SBPG) | 10 km | ZL18 | `-26-051` |
 | Paranaguá (SSPG) | 10 km | ZL18 | `-26-049` |
-| Rest of each tile | — | ZL14 | all three |
-| Airports with an ICAO code, plus 1 NM | — | ZL19 (Bing's maximum here) | all three |
+| Rest of each tile | — | ZL14 | all five |
+| Airports with an ICAO code, plus 1 NM (includes Guaratuba, SSGB) | — | ZL19 (Bing's maximum here) | `-26-049`, `-26-050`, `-26-051` |
+| Foz do Iguaçu (SBFI): half the runway plus 1 NM, then a ring to half the runway plus 5 km | 2.95 km, 6.1 km | ZL18, ZL17 | `-26-055` |
+| Joinville (SBJV): half the runway plus 1 NM, then a ring to half the runway plus 5 km | 2.67 km, 5.8 km | ZL18, ZL17 | `-27-049` |
 
 The areas, provider and zoom levels live in [areas.py](areas.py). The Curitiba circle reaches about 2 km into tile
 `-25-050` at its northern edge; that sliver keeps the default scenery.
@@ -56,8 +59,8 @@ them Ortho4XP flattens the terrain to sea level with only a warning in the log.
 ```bash
 # Elevation: Copernicus GLO-30, 30 m, one file per tile
 mkdir -p Elevation_data/copernicus-glo30 && cd Elevation_data/copernicus-glo30
-for w in 049 050 051; do
-  n=Copernicus_DSM_COG_10_S26_00_W${w}_00_DEM
+for n in S26_00_W049 S26_00_W050 S26_00_W051 S26_00_W055 S27_00_W049; do
+  n=Copernicus_DSM_COG_10_${n}_00_DEM
   curl -fO "https://copernicus-dem-30m.s3.amazonaws.com/$n/$n.tif"
 done
 cd ../..
@@ -85,7 +88,7 @@ export XPLANE_ROOT="/path/to/X-Plane 12"
 export DEM_DIR="$PWD/Elevation_data/copernicus-glo30"
 export OSM_PBF="$PWD/OSM_extract/sul-latest.osm.pbf"
 REPO=/path/to/x-plane-12
-for t in -26-049 -26-050 -26-051; do
+for t in -26-049 -26-050 -26-051 -26-055 -27-049; do
   .venv/bin/python -u "$REPO/resources/ortho4xp/build_tiles.py" --tiles "$t" > "build_$t.log" 2>&1 &
 done
 wait
@@ -108,7 +111,7 @@ With X-Plane closed, link the tiles and copy the overlays into `$XPLANE_ROOT/Cus
 
 ```bash
 CS="$XPLANE_ROOT/Custom Scenery"
-for t in -26-049 -26-050 -26-051; do ln -sfn "$PWD/Tiles/zOrtho4XP_$t" "$CS/zOrtho4XP_$t"; done
+for t in -26-049 -26-050 -26-051 -26-055 -27-049; do ln -sfn "$PWD/Tiles/zOrtho4XP_$t" "$CS/zOrtho4XP_$t"; done
 mkdir -p "$CS/yOrtho4XP_Overlays/Earth nav data"
 cp -R "yOrtho4XP_Overlays/Earth nav data/" "$CS/yOrtho4XP_Overlays/Earth nav data/"
 ```
@@ -121,12 +124,17 @@ SCENERY_PACK Custom Scenery/yOrtho4XP_Overlays/
 SCENERY_PACK Custom Scenery/zOrtho4XP_-26-049/
 SCENERY_PACK Custom Scenery/zOrtho4XP_-26-050/
 SCENERY_PACK Custom Scenery/zOrtho4XP_-26-051/
+SCENERY_PACK Custom Scenery/zOrtho4XP_-26-055/
+SCENERY_PACK Custom Scenery/zOrtho4XP_-27-049/
 ```
 
 Set texture quality to the maximum (see [graphics-settings.md](../../docs/graphics-settings.md)). After the first
 flight, `Log.txt` should list a `DSF load time` line for each `zOrtho4XP` tile and no `E/SCN` errors.
 
-### Known issue
+### Known issues
+
+The Geofabrik extract covers Brazil only, so on tile `-26-055` the Argentine and Paraguayan side of the border has
+no OpenStreetMap water or roads in the mesh; the imagery still shows them.
 
 OpenStreetMap's coastline is cut at the eastern edge of tile `-26-049` (near 48° W, east of Ilha do Mel), and
 Ortho4XP reports it during step 1. Check the sea there; the bay of Paranaguá is not affected.
