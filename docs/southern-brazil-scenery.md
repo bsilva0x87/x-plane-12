@@ -36,13 +36,11 @@ SBBI and SBCT packages are listed in [plugins/README.md](../plugins/README.md).
 
 ## Orthophotos
 
-### Ready-made: Orthophoto Curitiba
+### Ready-made packages
 
-A freeware orthophoto of Curitiba around SBBI and SBCT is on
-[X-Plane.org](https://forums.x-plane.org/files/file/36607-orthophoto-curitiba-brazil/) (login required). It was
-made for X-Plane 11 in 2017, so treat it as a trial in X-Plane 12: check `Log.txt` for errors and compare the
-imagery with the Gateway airports before keeping it. Install it in `Custom Scenery` below the airports and
-libraries. For wider or newer coverage, build the `-26-050` tile with Ortho4XP instead.
+The X-Plane.org *Orthophoto Curitiba* package (2017, made for X-Plane 11) is no longer downloadable: its Google
+Drive folder is gone. No other ready-made orthophoto of the region exists, so build the `-26-050` tile with
+Ortho4XP for Curitiba, SBBI and SBCT.
 
 ### Ortho4XP
 

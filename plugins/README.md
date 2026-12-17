@@ -22,9 +22,8 @@ download each one from its official source.
 | MisterX Library | 2.0c | Library for gateway airports |
 | OpenSceneryX | 4.4.0 | Library for gateway airports |
 | openSAM_Library | 5.5.2 | openSAM objects |
-| Orthophoto Curitiba | 1.0.0 | Freeware orthophoto of Curitiba around SBBI and SBCT ([X-Plane.org](https://forums.x-plane.org/files/file/36607-orthophoto-curitiba-brazil/), login required); made for X-Plane 11, on trial in X-Plane 12 |
 
-Order in `scenery_packs.ini`: airports first, then libraries, then orthophotos at the bottom.
+Order in `scenery_packs.ini`: airports first, then libraries, then Ortho4XP overlays and tiles at the bottom.
 
 ### SBCT without RescueX
 
