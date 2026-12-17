@@ -64,6 +64,13 @@ done
 
 # 5. Paint and make the picker icons.
 "$PYTHON" "$HERE/paint_livery.py" "$DST" --logo "$LOGO"
-"$PYTHON" "$HERE/render_preview.py" "$DST" --out "$DST/preview" --icons
+# Picker icons in the stock style (3/4 view, transparent, reflection) need Blender; without it, a flat
+# side view is used instead.
+BLENDER="${BLENDER:-/Applications/Blender.app/Contents/MacOS/Blender}"
+if [[ -x "$BLENDER" ]] || command -v "$BLENDER" >/dev/null 2>&1; then
+  "$BLENDER" -b --factory-startup --python "$HERE/blender_icon.py" -- "$DST"
+else
+  "$PYTHON" "$HERE/render_preview.py" "$DST" --out "$DST/preview" --icons
+fi
 
 echo "Done: $DST"

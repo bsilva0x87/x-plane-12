@@ -46,7 +46,9 @@ Quit X-Plane first. `install.sh` then:
 2. sets the picker name, the tail number and the ATC callsign, and selects the default (painted) livery;
 3. links the `Cirrus SR22` joystick profile to the copy in `Output/preferences/Miscellaneous.prf` (a `.bak` is kept);
 4. copies the SR22 yoke xlua scripts from this repository;
-5. runs `paint_livery.py` and `render_preview.py --icons`.
+5. runs `paint_livery.py`, then `blender_icon.py` for picker icons in the stock style (front three-quarter view,
+   transparent background, mirror reflection). Without Blender (`BLENDER` overrides its path) it falls back to
+   flat side-view icons from `render_preview.py --icons`.
 
 Running it again repaints from the stock livery; it never paints on top of its own output.
 
