@@ -240,34 +240,52 @@ def sample(canvas, z, y, side):
     return out
 
 
-def fill_masked(img, mask):
-    """Replace masked pixels with a smooth fill from the unmasked neighbourhood (push-pull)."""
-    levels = []
-    col = img.astype(np.float64) * (~mask)[..., None]
-    w = (~mask).astype(np.float64)
-    while True:
-        levels.append((col, w))
-        if min(w.shape) <= 1 or (w > 0).all():
-            break
-        h2, w2 = (w.shape[0] + 1) // 2 * 2, (w.shape[1] + 1) // 2 * 2
-        c = np.zeros((h2, w2, 3))
-        ww = np.zeros((h2, w2))
-        c[: col.shape[0], : col.shape[1]] = col
-        ww[: w.shape[0], : w.shape[1]] = w
-        col = c.reshape(h2 // 2, 2, w2 // 2, 2, 3).sum((1, 3))
-        w = ww.reshape(h2 // 2, 2, w2 // 2, 2).sum((1, 3))
-    col, w = levels[-1]
-    est = col / np.maximum(w, 1e-9)[..., None]
-    for col, w in reversed(levels[:-1]):
-        up = np.stack([np.asarray(Image.fromarray(est[..., ch].astype(np.float32), "F")
-                                  .resize((est.shape[1] * 2, est.shape[0] * 2), Image.BILINEAR))
-                       for ch in range(3)], -1)[: w.shape[0], : w.shape[1]]
-        here = col / np.maximum(w, 1e-9)[..., None]
-        blend = np.clip(w, 0, 1)[..., None]
-        est = here * blend + up * (1 - blend)
-    out = img.astype(np.float64).copy()
-    out[mask] = est[mask]
-    return out.astype(np.float32)
+def erase_box(rgb, side, z, y, box, rng, band=0.3, step=0.01):
+    """Paint over markings inside a side-view box with the silver found just ahead of and behind it.
+
+    On a fuselage or fin side the paint shade changes mostly with height, so each 1 cm row of the box
+    gets the median color of the same row in the clean bands next to it, blended along z. Only texels
+    that differ from that estimate (lettering, its outline and shadow) are replaced, so the original
+    grime around them stays.
+    """
+    z0, z1, y0, y1 = box
+    inside = side & (z >= z0) & (z <= z1) & (y >= y0) & (y <= y1)
+    if not inside.any():
+        return rgb
+    rows = np.arange(y0, y1 + step, step)
+    est = {}
+    for name, bmask in (("a", side & (z >= z0 - band) & (z < z0) & (y >= y0) & (y <= y1)),
+                        ("b", side & (z > z1) & (z <= z1 + band) & (y >= y0) & (y <= y1))):
+        col, yy = rgb[bmask], y[bmask]
+        ref = np.median(col, 0)
+        ok = np.abs(col - ref).max(-1) < 25  # skip stripes and other markings in the band
+        col, yy = col[ok], yy[ok]
+        med = np.full((len(rows), 3), np.nan)
+        for i, r in enumerate(rows):
+            m = np.abs(yy - r) <= step
+            if m.sum() > 20:
+                med[i] = np.median(col[m], 0)
+        for ch in range(3):  # fill rows with no samples
+            good = ~np.isnan(med[:, ch])
+            med[:, ch] = np.interp(rows, rows[good], med[good, ch]) if good.any() else ref[ch]
+        est[name] = med
+    zi, yi = z[inside], y[inside]
+    t = np.clip((zi - z0) / (z1 - z0), 0, 1)[:, None]
+    ea = np.stack([np.interp(yi, rows, est["a"][:, c]) for c in range(3)], -1)
+    eb = np.stack([np.interp(yi, rows, est["b"][:, c]) for c in range(3)], -1)
+    guess = ea * (1 - t) + eb * t
+    cur = rgb[inside]
+    off = np.abs(cur - guess).max(-1)
+    mark = np.zeros(inside.shape, bool)
+    mark[inside] = off > 10
+    mark = np.asarray(Image.fromarray((mark * 255).astype(np.uint8)).filter(ImageFilter.MaxFilter(7))) > 0
+    mark &= inside
+    soft = np.asarray(Image.fromarray((mark * 255).astype(np.uint8)).filter(ImageFilter.GaussianBlur(2))) / 255.0
+    soft = np.where(inside, soft, 0)[..., None]
+    full = np.zeros_like(rgb)
+    full[inside] = guess
+    full += rng.normal(0, 1.2, rgb.shape)
+    return rgb * (1 - soft) + full * soft
 
 
 def paint(aircraft, logo, base_livery, cache=None):
@@ -297,19 +315,10 @@ def paint(aircraft, logo, base_livery, cache=None):
     }
 
     # 1. paint over the stock registration and tail title
-    erase = np.zeros(cov.shape, bool)
-    for z0, z1, y0, y1 in ERASE_BOXES:
-        box = (z >= z0) & (z <= z1) & (y >= y0) & (y <= y1)
-        erase |= box & (sides["left"] | sides["right"])
-    # keep the original stripe: only replace pixels darker or lighter than the silver around them
-    bg = fill_masked(rgb, erase)
-    diff = np.abs(rgb - bg).max(-1)
-    erase &= diff > 12
-    erase_img = Image.fromarray((erase * 255).astype(np.uint8)).filter(ImageFilter.MaxFilter(5))
-    erase = np.asarray(erase_img) > 0
-    rgb = np.where(erase[..., None], fill_masked(rgb, erase), rgb)
     rng = np.random.default_rng(7)
-    rgb = np.where(erase[..., None], rgb + rng.normal(0, 1.2, rgb.shape), rgb)
+    for box in ERASE_BOXES:
+        for sel in sides.values():
+            rgb = erase_box(rgb, sel, z, y, box, rng)
 
     # 2. decals
     ring = window_ring_mask(pos, nrm)

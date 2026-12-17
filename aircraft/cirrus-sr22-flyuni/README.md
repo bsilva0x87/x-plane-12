@@ -68,6 +68,26 @@ python3 render_preview.py "$XPLANE_ROOT/Aircraft/Cirrus SR22 - FlyUni" --out /tm
 
 `ext_NML.png` and `int1.png` come from the same stock livery, so the finish stays satin metallic.
 
+The stock registration and the `RHODIUM` fin title are painted over row by row: each 1 cm row of the box takes the
+silver found just ahead of and behind it, and only the lettering, its outline and its shadow are replaced, so the
+original stripe and grime stay untouched.
+
+## Review in Blender
+
+`blender_review.py` loads the exterior and the cabin objects with their textures into Blender (headless), lights them
+with a sun and a sky and renders both sides, the front and rear three-quarters, and close-ups of the cabin, the aft
+fuselage and the fin:
+
+```bash
+blender -b --factory-startup --python blender_review.py -- \
+  "$XPLANE_ROOT/Aircraft/Cirrus SR22 - FlyUni" /tmp/sr22-review
+```
+
+On macOS, `blender` is `/Applications/Blender.app/Contents/MacOS/Blender`. The cabin objects matter: the inner skin of
+the doors shares texture space with the outside, so without them the decals of the far door show through the
+windows. In X-Plane the cabin covers them, as in the review. Pass `--exterior-only` after the output folder to see the
+bare shell.
+
 ## Copyright and license
 
 - **Scripts and documentation in this folder:** © the PP-A contributors, licensed
