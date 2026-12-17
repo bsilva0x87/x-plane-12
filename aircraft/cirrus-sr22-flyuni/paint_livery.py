@@ -455,7 +455,7 @@ def paint(aircraft, logo, base_livery, cache=None):
 
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("aircraft", type=Path, help="the copied aircraft folder (Aircraft/Cirrus SR22 - FlyUni)")
+    ap.add_argument("aircraft", type=Path, help="the copied aircraft folder (Aircraft/Cirrus SR22 - PR-LIB)")
     ap.add_argument("--logo", type=Path, required=True, help="FlyUni logo PNG with transparency")
     ap.add_argument("--base-livery", default="Rhodium Sterling")
     ap.add_argument("--cache", help="optional .npz cache for the UV maps")
