@@ -66,9 +66,10 @@ WAVE_TAPER = 0.25                          # meters over which a free end narrow
 # rudder trailing edge (measured on the reference photos). It replaces the single thin line of the
 # stock livery aft of the registration.
 STRIPE_COLOR = (24, 30, 42)
+THIN_COLOR = (128, 128, 128)              # 50 % black, carbon gray; runs 18 mm under the band
 STRIPE_RUNS = [
-    (0.110, [(3.41, 1.345), (3.94, 1.435), (4.29, 1.505), (4.64, 1.600), (5.07, 1.705), (5.30, 1.765)]),
-    (0.025, [(3.41, 1.260), (3.94, 1.320), (4.29, 1.380), (4.64, 1.455), (5.00, 1.540), (5.30, 1.610)]),
+    (0.110, [(3.41, 1.345), (3.94, 1.435), (4.29, 1.505), (4.64, 1.600), (5.07, 1.705), (5.30, 1.765)], STRIPE_COLOR),
+    (0.0275, [(3.41, 1.258), (3.94, 1.348), (4.29, 1.418), (4.64, 1.513), (5.07, 1.618), (5.30, 1.678)], THIN_COLOR),
 ]
 STOCK_TAIL_LINE = (3.40, 5.40, 1.30, 1.48)  # z0, z1, y0, y1 of the stock thin line to remove
 
@@ -171,13 +172,13 @@ def catmull_rom(points, n=60):
 def draw_stripes(canvas, X, Y):
     """Tail stripe runs: constant width, square ends, filled as one polygon for clean edges."""
     d = ImageDraw.Draw(canvas)
-    for width, run in STRIPE_RUNS:
+    for width, run, color in STRIPE_RUNS:
         path = np.array([(X(z), Y(y)) for z, y in catmull_rom(run)])
         tang = np.gradient(path, axis=0)
         tang /= np.maximum(np.linalg.norm(tang, axis=1, keepdims=True), 1e-9)
         normal = np.c_[-tang[:, 1], tang[:, 0]] * (width * PPM / 2)
         outline = np.r_[path + normal, (path - normal)[::-1]]
-        d.polygon([tuple(p) for p in outline], fill=STRIPE_COLOR + (255,))
+        d.polygon([tuple(p) for p in outline], fill=color + (255,))
 
 
 def erase_line(rgb, side, z, y, box, rng, step=0.01):
