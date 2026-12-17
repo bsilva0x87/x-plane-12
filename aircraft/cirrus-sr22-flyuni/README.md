@@ -14,7 +14,7 @@ already on your disk, plus this documentation. See [Copyright and license](#copy
 | Folder | `$XPLANE_ROOT/Aircraft/Cirrus SR22 - FlyUni` (outside `Laminar Research`) |
 | Name in the picker | `Cirrus SR22 - FlyUni` (`acf/_name`) |
 | Registration | `PR-LIB` (tail number, ATC callsign) |
-| Base paint | the stock **Rhodium Sterling** livery, its silver lightened by 25 % (`BODY_LIGHTEN`): satin metallic finish, original Cirrus stripe kept |
+| Base paint | the stock **Rhodium Sterling** livery, its silver lightened by 50 % (`BODY_LIGHTEN`, 25 % and then 20 % more): satin metallic finish, original Cirrus stripe kept |
 | Front side windows | red outline, both doors |
 | Under the rear side windows | `TRANSPORTE PÚBLICO`, both sides |
 | Just ahead of the doors | `CIRRUS` badge over the FlyUni wordmark, **without** the "Unindo distâncias" tagline, both sides |

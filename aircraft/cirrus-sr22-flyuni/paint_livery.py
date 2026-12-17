@@ -72,9 +72,9 @@ STRIPE_RUNS = [
 ]
 STOCK_TAIL_LINE = (3.40, 5.40, 1.30, 1.48)  # z0, z1, y0, y1 of the stock thin line to remove
 
-# The stock Rhodium silver reads too dark next to the real aircraft: lighten the gray paint by 25 %.
+# The stock Rhodium silver reads too dark next to the real aircraft: lighten the gray paint by 50 % (25 %, then 20 % more).
 # Stripes, tires and other dark parts (luminance under ~60) are left alone.
-BODY_LIGHTEN = 1.25
+BODY_LIGHTEN = 1.50  # 1.25 x 1.20
 
 
 # ---------------------------------------------------------------- helpers -------------------------
