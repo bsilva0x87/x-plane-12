@@ -1,0 +1,111 @@
+# Cirrus SR22 - FlyUni (PR-LIB)
+
+A FlyUni-style scheme for the Laminar Research Cirrus SR22 that ships with X-Plane 12, built as a separate copy of the
+aircraft so X-Plane updates never overwrite it. It shows up in the aircraft picker as **Cirrus SR22 - FlyUni**, next to
+the other Cirrus aircraft.
+
+This folder holds **no aircraft files and no artwork**: only the scripts that build the copy and paint it from files
+already on your disk, plus this documentation. See [Copyright and license](#copyright-and-license) below.
+
+## What it changes
+
+| Item | Value |
+|---|---|
+| Folder | `$XPLANE_ROOT/Aircraft/Cirrus SR22 - FlyUni` (outside `Laminar Research`) |
+| Name in the picker | `Cirrus SR22 - FlyUni` (`acf/_name`) |
+| Registration | `PR-LIB` (tail number, ATC callsign) |
+| Base paint | the stock **Rhodium Sterling** livery, its silver lightened by 50 % (`BODY_LIGHTEN`, 25 % and then 20 % more): satin metallic finish, original Cirrus stripe kept |
+| Front side windows | red outline, both doors |
+| Under the rear side windows | `TRANSPORTE PÚBLICO`, both sides |
+| Just ahead of the doors | `CIRRUS` badge over the FlyUni wordmark, **without** the "Unindo distâncias" tagline, both sides |
+| Tail stripe | Cirrus wide navy band over a thin carbon-gray line (50 % black) that runs 18 mm under it, rising from the registration to the rudder, both sides; replaces the stock thin line aft of the registration |
+| Wavy Cirrus line | thin gray wavy line under the main stripe, ahead of the wing and under the registration, both sides |
+| Aft fuselage | `PR-LIB` in navy, replacing the stock registration; the `RHODIUM` fin title is painted over |
+| Flight model, systems, sounds, cockpit | unchanged from the Laminar SR22 |
+| Joystick profile | the **Cirrus SR22** profile (yoke buttons, rudder and toe-brake curves) is linked to the copy |
+| xlua scripts | `sr22_switch_steps`, `sr22_trim_speed`, `sr22_arrow_hat`, `pilot_eye_up`, `yoke_view_dial` from `hardware/logitech-pro-flight-yoke` |
+
+The pedal behavior (castering nosewheel, rudder and toe-brake curves) lives in the joystick profile, so the copy flies
+and taxis exactly like the tuned SR22. See `hardware/logitech-flight-rudder-pedals/README.md`.
+
+## Build
+
+Requirements: X-Plane 12 with the Laminar Cirrus SR22, Python 3 with Pillow and numpy, and the FlyUni logo as a PNG with
+transparency (white "FLY", red "uni"). The logo is not distributed here: use a copy you are allowed to use.
+
+```bash
+python3 -m pip install pillow numpy
+XPLANE_ROOT="$HOME/Library/Application Support/Steam/steamapps/common/X-Plane 12" \
+  ./install.sh /path/to/flyuni-logo.png
+```
+
+Quit X-Plane first. `install.sh` then:
+
+1. copies `Aircraft/Laminar Research/Cirrus SR22` to `Aircraft/Cirrus SR22 - FlyUni` and renames the `.acf`, icon,
+   prefs and VR files to match;
+2. sets the picker name, the tail number and the ATC callsign, and selects the default (painted) livery;
+3. links the `Cirrus SR22` joystick profile to the copy in `Output/preferences/Miscellaneous.prf` (a `.bak` is kept);
+4. copies the SR22 yoke xlua scripts from this repository;
+5. runs `paint_livery.py`, then `blender_icon.py` for picker icons in the stock style (front three-quarter view,
+   transparent background, mirror reflection). Without Blender (`BLENDER` overrides its path) it falls back to
+   flat side-view icons from `render_preview.py --icons`.
+
+Running it again repaints from the stock livery; it never paints on top of its own output.
+
+If the joystick profile does not follow the copy, load it once by hand: **Settings → Joystick → profile → Cirrus SR22**
+with the FlyUni SR22 loaded.
+
+## How the painting works
+
+`obj8.py` reads `objects/SR22_exterior.obj` (vertices, indices and the parked pose of every animation) and rasterizes
+each triangle in texture space, so every texel of `ext.png` knows the 3D point it lands on. `paint_livery.py` lays out
+the decals in a side view, in meters, and projects them on the texture through those points; the left and right sides
+are told apart by the surface normal. The red window outline is found from the geometry itself: the opening of the
+front side window is traced in the side view and grown by 45 mm.
+
+All positions are constants at the top of `paint_livery.py` (meters, `z` aft and `y` up, as in the OBJ). To nudge a
+decal, edit the constant, run the script again and check the result with:
+
+```bash
+python3 render_preview.py "$XPLANE_ROOT/Aircraft/Cirrus SR22 - FlyUni" --out /tmp/sr22-preview
+```
+
+`ext_NML.png` and `int1.png` come from the same stock livery, so the finish stays satin metallic.
+
+The stock registration and the `RHODIUM` fin title are painted over row by row: each 1 cm row of the box takes the
+silver found just ahead of and behind it, and only the lettering, its outline and its shadow are replaced, so the
+original stripe and grime stay untouched.
+
+## Review in Blender
+
+`blender_review.py` loads the exterior and the cabin objects with their textures into Blender (headless), lights them
+with a sun and a sky and renders both sides, the front and rear three-quarters, and close-ups of the cabin, the aft
+fuselage and the fin:
+
+```bash
+blender -b --factory-startup --python blender_review.py -- \
+  "$XPLANE_ROOT/Aircraft/Cirrus SR22 - FlyUni" /tmp/sr22-review
+```
+
+On macOS, `blender` is `/Applications/Blender.app/Contents/MacOS/Blender`. The cabin objects matter: the inner skin of
+the doors shares texture space with the outside, so without them the decals of the far door show through the
+windows. In X-Plane the cabin covers them, as in the review. Pass `--exterior-only` after the output folder to see the
+bare shell.
+
+## Copyright and license
+
+- **Scripts and documentation in this folder:** © the PP-A contributors, licensed
+  [CC BY-NC-SA 4.0](LICENSE.md). You may share and adapt them with credit, under the same license, and
+  **never for commercial purposes**: no selling, bundling with paid products, paid downloads, donations-for-access or
+  any other paid distribution, of these files or of a livery built with them. This is the same practice followed
+  by freeware liveries for X-Plane and other simulators.
+- **The aircraft** (model, textures, liveries, flight model, sounds, manuals) is © Laminar Research and is not
+  included. It comes with your X-Plane 12 license and stays under its terms. A livery built with these scripts is a
+  derivative of the Laminar textures: keep it for personal use and do not redistribute it.
+- **FlyUni name and logo** belong to their owner. They are not included and are not licensed by this repository. The
+  scheme is a non-commercial tribute for flight-simulator use, with no affiliation with or endorsement by FlyUni.
+- **Cirrus, SR22 and related marks** belong to Cirrus Design Corporation. The badge drawn next to `CIRRUS` is a
+  generic shape, not a copy of the Cirrus emblem.
+- **Registration PR-LIB** is used only to match the real aircraft the scheme is based on.
+
+Simulation use only: nothing here is valid for real flight operations.
