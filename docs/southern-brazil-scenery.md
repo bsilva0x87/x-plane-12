@@ -34,7 +34,17 @@ as the SBFL terminal opened in 2019. Compare it with the Gateway version before 
 Custom airports go in `Custom Scenery/`, above `*GLOBAL_AIRPORTS*` in `scenery_packs.ini`. The reference setup's
 SBBI and SBCT packages are listed in [plugins/README.md](../plugins/README.md).
 
-## Orthophotos (Ortho4XP)
+## Orthophotos
+
+### Ready-made: Orthophoto Curitiba
+
+A freeware orthophoto of Curitiba around SBBI and SBCT is on
+[X-Plane.org](https://forums.x-plane.org/files/file/36607-orthophoto-curitiba-brazil/) (login required). It was
+made for X-Plane 11 in 2017, so treat it as a trial in X-Plane 12: check `Log.txt` for errors and compare the
+imagery with the Gateway airports before keeping it. Install it in `Custom Scenery` below the airports and
+libraries. For wider or newer coverage, build the `-26-050` tile with Ortho4XP instead.
+
+### Ortho4XP
 
 AutoOrtho runs on Windows and Linux only, so Ortho4XP is the route on macOS. It runs on Python 3 (Homebrew's is
 enough) and builds the tiles offline.
