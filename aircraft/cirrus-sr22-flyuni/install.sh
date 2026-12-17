@@ -58,7 +58,6 @@ fi
 # 3. Use the Cirrus SR22 joystick profile (yoke buttons, pedal curves) for the copy as well.
 KEY="P acf_profile ${NAME// /___} Cirrus___SR22"
 if [[ -f "$MISC" ]] && ! grep -qF "$KEY" "$MISC"; then
-  cp "$MISC" "$MISC.bak"
   printf '%s\n' "$KEY" >> "$MISC"
 fi
 
