@@ -39,8 +39,9 @@ SBBI and SBCT packages are listed in [plugins/README.md](../plugins/README.md).
 ### Ready-made packages
 
 The X-Plane.org *Orthophoto Curitiba* package (2017, made for X-Plane 11) is no longer downloadable: its Google
-Drive folder is gone. No other ready-made orthophoto of the region exists, so build the `-26-050` tile with
-Ortho4XP for Curitiba, SBBI and SBCT.
+Drive folder is gone. No other ready-made orthophoto of the region exists, so build them with Ortho4XP:
+[resources/ortho4xp](../resources/ortho4xp/README.md) rebuilds Curitiba (50 km), Ponta Grossa and Paranaguá (10 km
+each) with 30 m elevation and X-Plane 12 overlays.
 
 ### Ortho4XP
 

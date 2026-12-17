@@ -22,6 +22,7 @@ download each one from its official source.
 | MisterX Library | 2.0c | Library for gateway airports |
 | OpenSceneryX | 4.4.0 | Library for gateway airports |
 | openSAM_Library | 5.5.2 | openSAM objects |
+| yOrtho4XP_Overlays + zOrtho4XP_-26-049/050/051 | — | Curitiba region orthophotos, built from [resources/ortho4xp](../resources/ortho4xp/README.md) |
 
 Order in `scenery_packs.ini`: airports first, then libraries, then Ortho4XP overlays and tiles at the bottom.
 
