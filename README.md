@@ -24,6 +24,7 @@ the Claude Code skills used to maintain it.
 | `.claude/skills/git/` | Claude Code skill for the git flow of this repository (branches, commits, PRs, squash merge) |
 | `outputs/checklists/` | Generated checklist PDFs (A5, black & white) |
 | `resources/SBBI/` | Flight plans (`.fms`) and situations (`.sit`) for SBBI |
+| `resources/ortho4xp/` | Recipe to rebuild the Curitiba, Ponta Grossa and Paranaguá orthophotos with Ortho4XP |
 | `resources/branding/` | Aeroclube do Paraná logo used by the checklists |
 | `plugins/` | Plugins and scenery of the reference setup, plus base setup |
 | `hardware/` | Controller configs and setup (Logitech/Saitek Pro Flight Yoke) |
