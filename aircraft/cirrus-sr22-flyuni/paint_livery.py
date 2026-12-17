@@ -11,6 +11,7 @@ user's own disk, paints on top of them and writes the result into the aircraft c
   * "CIRRUS" + FlyUni wordmark (no tagline) just ahead of the doors, both sides
   * registration PR-LIB on the aft fuselage, both sides
   * thin wavy Cirrus line under the main stripe, both sides
+  * Cirrus tail stripe (wide band over a thin line) from the registration to the rudder
 
 Decals are laid out in a side view, in meters (z forward/aft, y up, as in the OBJ), and projected on
 the texture through the 3D position of every texel. See README.md for the full procedure.
@@ -61,6 +62,16 @@ WAVE_RUNS = [
     [(3.70, 0.885), (3.25, 0.912), (2.85, 0.920), (2.50, 0.893), (2.30, 0.845)],
 ]
 WAVE_TAPER = 0.25                          # meters over which a free end narrows to nothing
+# Cirrus tail stripe: a wide band with a thin line under it, rising from the registration to the
+# rudder trailing edge (measured on the reference photos). It replaces the single thin line of the
+# stock livery aft of the registration.
+STRIPE_COLOR = (24, 30, 42)
+STRIPE_RUNS = [
+    (0.060, [(3.41, 1.320), (3.94, 1.410), (4.29, 1.480), (4.64, 1.575), (5.07, 1.680), (5.30, 1.740)]),
+    (0.025, [(3.41, 1.260), (3.94, 1.320), (4.29, 1.380), (4.64, 1.455), (5.00, 1.540), (5.30, 1.610)]),
+]
+STOCK_TAIL_LINE = (3.40, 5.40, 1.30, 1.48)  # z0, z1, y0, y1 of the stock thin line to remove
+
 # The stock Rhodium silver reads too dark next to the real aircraft: lighten the gray paint by 25 %.
 # Stripes, tires and other dark parts (luminance under ~60) are left alone.
 BODY_LIGHTEN = 1.25
@@ -157,6 +168,51 @@ def catmull_rom(points, n=60):
     return np.array(out)
 
 
+def draw_stripes(canvas, X, Y):
+    """Tail stripe runs: constant width, square ends, filled as one polygon for clean edges."""
+    d = ImageDraw.Draw(canvas)
+    for width, run in STRIPE_RUNS:
+        path = np.array([(X(z), Y(y)) for z, y in catmull_rom(run)])
+        tang = np.gradient(path, axis=0)
+        tang /= np.maximum(np.linalg.norm(tang, axis=1, keepdims=True), 1e-9)
+        normal = np.c_[-tang[:, 1], tang[:, 0]] * (width * PPM / 2)
+        outline = np.r_[path + normal, (path - normal)[::-1]]
+        d.polygon([tuple(p) for p in outline], fill=STRIPE_COLOR + (255,))
+
+
+def erase_line(rgb, side, z, y, box, rng, step=0.01):
+    """Remove a thin dark line: each marked texel takes the median silver of its own 1 cm column."""
+    z0, z1, y0, y1 = box
+    inside = side & (z >= z0) & (z <= z1) & (y >= y0) & (y <= y1)
+    if not inside.any():
+        return rgb
+    lum = rgb @ np.array([0.299, 0.587, 0.114], np.float32)
+    dark = np.zeros(inside.shape, bool)
+    dark[inside] = lum[inside] < np.median(lum[inside]) - 12
+    dark = np.asarray(Image.fromarray((dark * 255).astype(np.uint8)).filter(ImageFilter.MaxFilter(7))) > 0
+    dark &= inside
+    clean = inside & ~dark
+    zc, cc = z[clean], rgb[clean]
+    cols = np.arange(z0, z1 + step, step)
+    med = np.full((len(cols), 3), np.nan)
+    order = np.argsort(zc)
+    zc, cc = zc[order], cc[order]
+    lo = np.searchsorted(zc, cols - step)
+    hi = np.searchsorted(zc, cols + step)
+    for i, (a, b) in enumerate(zip(lo, hi)):
+        if b - a > 10:
+            med[i] = np.median(cc[a:b], 0)
+    good = ~np.isnan(med[:, 0])
+    if not good.any():
+        return rgb
+    for ch in range(3):
+        med[:, ch] = np.interp(cols, cols[good], med[good, ch])
+    out = rgb.copy()
+    zi = z[dark]
+    out[dark] = np.stack([np.interp(zi, cols, med[:, c]) for c in range(3)], -1) + rng.normal(0, 1.0, (dark.sum(), 3))
+    return out
+
+
 def draw_wave(canvas, X, Y):
     """Draw the wavy line runs; the first point of each run is a free end that tapers."""
     d = ImageDraw.Draw(canvas)
@@ -191,6 +247,7 @@ def side_canvas(side, logo_path, window_ring):
     c.paste(red, (0, 0), ring)
 
     draw_wave(c, X, Y)
+    draw_stripes(c, X, Y)
 
     # TRANSPORTE PÚBLICO
     f = font(SANS_BOLD, ["Demi"], int(TITLE_HEIGHT * PPM / 0.72))
@@ -367,6 +424,8 @@ def paint(aircraft, logo, base_livery, cache=None):
     for box in ERASE_BOXES:
         for sel in sides.values():
             rgb = erase_box(rgb, sel, z, y, box, rng)
+    for sel in sides.values():
+        rgb = erase_line(rgb, sel, z, y, STOCK_TAIL_LINE, rng)
 
     # 2. lighter silver
     lum = rgb @ np.array([0.299, 0.587, 0.114], np.float32)
