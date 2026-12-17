@@ -1,18 +1,25 @@
 #!/usr/bin/env bash
-# Build "Cirrus SR22 - FlyUni" (PR-LIB) from the Laminar Research Cirrus SR22 that ships with X-Plane 12.
+# Build a FlyUni Cirrus SR22 from the Laminar Research Cirrus SR22 that ships with X-Plane 12.
 #
-# Usage: XPLANE_ROOT=/path/to/X-Plane\ 12 ./install.sh /path/to/flyuni-logo.png
+# Usage: XPLANE_ROOT=/path/to/X-Plane\ 12 ./install.sh /path/to/flyuni-logo.png [pr-lib|pr-cpd]
+#
+#   pr-lib (default)  "Cirrus SR22 - FlyUni"         satin silver, red window outline
+#   pr-cpd            "Cirrus SR22 - FlyUni PR-CPD"  white, dark belt line and swoosh
 #
 # Quit X-Plane first: it rewrites its preferences on exit.
 set -euo pipefail
 
-LOGO="${1:?usage: install.sh <flyuni-logo.png>}"
+LOGO="${1:?usage: install.sh <flyuni-logo.png> [pr-lib|pr-cpd]}"
+SCHEME="${2:-pr-lib}"
 XPLANE_ROOT="${XPLANE_ROOT:-$HOME/Library/Application Support/Steam/steamapps/common/X-Plane 12}"
 PYTHON="${PYTHON:-python3}"
 HERE="$(cd "$(dirname "$0")" && pwd)"
 
-NAME="Cirrus SR22 - FlyUni"
-TAIL="PR-LIB"
+case "$SCHEME" in
+  pr-lib) NAME="Cirrus SR22 - FlyUni";        TAIL="PR-LIB"; PAINTER="paint_livery.py" ;;
+  pr-cpd) NAME="Cirrus SR22 - FlyUni PR-CPD"; TAIL="PR-CPD"; PAINTER="paint_pr_cpd.py" ;;
+  *) echo "unknown scheme: $SCHEME (pr-lib or pr-cpd)" >&2; exit 1 ;;
+esac
 SRC="$XPLANE_ROOT/Aircraft/Laminar Research/Cirrus SR22"
 DST="$XPLANE_ROOT/Aircraft/$NAME"
 MISC="$XPLANE_ROOT/Output/preferences/Miscellaneous.prf"
@@ -63,7 +70,7 @@ for s in sr22_switch_steps sr22_trim_speed sr22_arrow_hat pilot_eye_up yoke_view
 done
 
 # 5. Paint and make the picker icons.
-"$PYTHON" "$HERE/paint_livery.py" "$DST" --logo "$LOGO"
+"$PYTHON" "$HERE/$PAINTER" "$DST" --logo "$LOGO"
 # Picker icons in the stock style (3/4 view, transparent, reflection) need Blender; without it, a flat
 # side view is used instead.
 BLENDER="${BLENDER:-/Applications/Blender.app/Contents/MacOS/Blender}"
