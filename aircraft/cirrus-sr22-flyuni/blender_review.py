@@ -1,7 +1,7 @@
 """Render the painted SR22 in Blender to review the livery on the 3D model.
 
 Run headless:
-  blender -b --factory-startup --python blender_review.py -- "<aircraft folder>" <output folder>
+  blender -b --factory-startup --python blender_review.py -- "<aircraft folder>" <output folder> [--livery "<name>"]
 
 It imports `objects/SR22_exterior.obj` through `obj8.py` (parked pose), applies `objects/ext.png` with a
 satin metallic material and renders a set of views with a sun and a sky: both sides, both front
@@ -22,6 +22,20 @@ import obj8  # noqa: E402
 argv = sys.argv[sys.argv.index("--") + 1:]
 aircraft, out = Path(argv[0]), Path(argv[1])
 out.mkdir(parents=True, exist_ok=True)
+LIVERY = argv[argv.index("--livery") + 1] if "--livery" in argv else None
+
+
+def texture(obj_path, tex_name):
+    """The livery's copy of a texture when --livery is given and has one, else the aircraft's own."""
+    if not tex_name:
+        return None
+    if LIVERY:
+        p = obj_path.parent.parent / "liveries" / LIVERY / "objects" / tex_name
+        if p.exists():
+            return p
+    p = obj_path.parent / tex_name
+    return p if p.exists() else None
+
 
 bpy.ops.wm.read_factory_settings(use_empty=True)
 scene = bpy.context.scene
@@ -53,9 +67,10 @@ def load(obj_path, metallic, roughness):
     mat.use_nodes = True
     nt = mat.node_tree
     bsdf = nt.nodes["Principled BSDF"]
-    if tex_name and (obj_path.parent / tex_name).exists():
+    tex_path = texture(obj_path, tex_name)
+    if tex_path:
         tex = nt.nodes.new("ShaderNodeTexImage")
-        tex.image = bpy.data.images.load(str(obj_path.parent / tex_name))
+        tex.image = bpy.data.images.load(str(tex_path))
         nt.links.new(tex.outputs["Color"], bsdf.inputs["Base Color"])
     bsdf.inputs["Metallic"].default_value = metallic
     bsdf.inputs["Roughness"].default_value = roughness
