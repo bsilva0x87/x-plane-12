@@ -1,26 +1,29 @@
-# Cirrus SR22 FlyUni (PR-LIB and PR-CPD)
+# Cirrus SR22 FlyUni liveries (PR-LIB and PR-CPD)
 
-Two FlyUni-style schemes for the Laminar Research Cirrus SR22 that ships with X-Plane 12, each built as a separate copy
-of the aircraft so X-Plane updates never overwrite it. They show up in the aircraft picker next to the other Cirrus
-aircraft:
+Two FlyUni-style liveries for the Laminar Research Cirrus SR22 that ships with X-Plane 12. They are variations of the
+stock aircraft, not copies of it: pick **Cirrus SR-22** in the aircraft picker and choose the livery, next to the stock
+ones.
 
-| Picker name | Tail | Scheme | Painter |
+| Livery | Tail | Scheme | Painter |
 | --- | --- | --- | --- |
-| **Cirrus SR22 - PR-LIB** | PR-LIB | satin silver, red window outline, `TRANSPORTE PÚBLICO`, Cirrus tail stripe | `paint_livery.py` |
-| **Cirrus SR22 - PR-CPD** | PR-CPD | white, dark belt line and swoosh, small Brazilian flag on the fin | `paint_pr_cpd.py` |
+| **FlyUni PR-LIB** | PR-LIB | satin silver, red window outline, `TRANSPORTE PÚBLICO`, Cirrus tail stripe | `paint_livery.py` |
+| **FlyUni PR-CPD** | PR-CPD | white, dark belt line and swoosh, small Brazilian flag on the fin | `paint_pr_cpd.py` |
 
-The tables and steps below describe PR-LIB; [PR-CPD](#pr-cpd-white) lists what differs.
+Being liveries of the stock SR22, both keep everything tied to it: flight model, systems, the **Cirrus SR22** joystick
+profile (yoke buttons, castering nosewheel, rudder and toe-brake curves, see
+`hardware/logitech-flight-rudder-pedals/README.md`) and the yoke xlua scripts from `hardware/logitech-pro-flight-yoke`.
 
-This folder holds **no aircraft files and no artwork**: only the scripts that build the copy and paint it from files
-already on your disk, plus this documentation. See [Copyright and license](#copyright-and-license) below.
+The tables below describe PR-LIB; [PR-CPD](#pr-cpd-white) lists what differs.
+
+This folder holds **no aircraft files and no artwork**: only the scripts that paint the liveries from files already on
+your disk, plus this documentation. See [Copyright and license](#copyright-and-license) below.
 
 ## What it changes
 
 | Item | Value |
 |---|---|
-| Folder | `$XPLANE_ROOT/Aircraft/Cirrus SR22 - PR-LIB` (outside `Laminar Research`) |
-| Name in the picker | `Cirrus SR22 - PR-LIB` (`acf/_name`) |
-| Registration | `PR-LIB` (tail number, ATC callsign) |
+| Folder | `$XPLANE_ROOT/Aircraft/Laminar Research/Cirrus SR22/liveries/FlyUni PR-LIB` |
+| Registration | `PR-LIB`, painted, and in the livery's `tailnum.txt` for ATC |
 | Base paint | the stock **Rhodium Sterling** livery, its silver lightened by 50 % (`BODY_LIGHTEN`, 25 % and then 20 % more): satin metallic finish, original Cirrus stripe kept |
 | Front side windows | red outline, both doors |
 | Under the rear side windows | `TRANSPORTE PÚBLICO`, both sides |
@@ -28,45 +31,38 @@ already on your disk, plus this documentation. See [Copyright and license](#copy
 | Tail stripe | Cirrus wide navy band over a thin carbon-gray line (50 % black) that runs 8 mm under it, rising from the registration to the rudder, both sides; replaces the stock thin line aft of the registration |
 | Wavy Cirrus line | thin gray wavy line under the main stripe, ahead of the wing and under the registration, both sides |
 | Aft fuselage | `PR-LIB` in navy, replacing the stock registration; the `RHODIUM` fin title is painted over |
-| Flight model, systems, sounds, cockpit | unchanged from the Laminar SR22 |
-| Joystick profile | the **Cirrus SR22** profile (yoke buttons, rudder and toe-brake curves) is linked to the copy |
-| xlua scripts | `sr22_switch_steps`, `sr22_trim_speed`, `sr22_arrow_hat`, `pilot_eye_up`, `yoke_view_dial` from `hardware/logitech-pro-flight-yoke` |
-
-The pedal behavior (castering nosewheel, rudder and toe-brake curves) lives in the joystick profile, so the copy flies
-and taxis exactly like the tuned SR22. See `hardware/logitech-flight-rudder-pedals/README.md`.
+| Picker icon | stock-style render of the livery, in the livery folder |
 
 ## Build
 
-Requirements: X-Plane 12 with the Laminar Cirrus SR22, Python 3 with Pillow and numpy, and the FlyUni logo as a PNG with
-transparency (white "FLY", red "uni"). The logo is not distributed here: use a copy you are allowed to use.
+Requirements: X-Plane 12 with the Laminar Cirrus SR22, Python 3 with Pillow and numpy, Blender for the picker icons,
+and the FlyUni logo as a PNG with transparency (white "FLY", red "uni"). The logo is not distributed here: use a copy
+you are allowed to use.
 
 ```bash
 python3 -m pip install pillow numpy
 XPLANE_ROOT="$HOME/Library/Application Support/Steam/steamapps/common/X-Plane 12" \
-  ./install.sh /path/to/flyuni-logo.png            # PR-LIB
-  ./install.sh /path/to/flyuni-logo.png pr-cpd     # PR-CPD
+  ./install.sh /path/to/flyuni-logo.png             # both liveries
+./install.sh /path/to/flyuni-logo.png pr-cpd        # one of them: pr-lib or pr-cpd
 ```
 
-Quit X-Plane first. `install.sh` then:
+For each livery `install.sh`:
 
-1. copies `Aircraft/Laminar Research/Cirrus SR22` to `Aircraft/Cirrus SR22 - PR-LIB` and renames the `.acf`, icon,
-   prefs and VR files to match;
-2. sets the picker name, the tail number and the ATC callsign, and selects the default (painted) livery;
-3. links the `Cirrus SR22` joystick profile to the copy in `Output/preferences/Miscellaneous.prf`;
-4. copies the SR22 yoke xlua scripts from this repository;
-5. runs `paint_livery.py`, then `blender_icon.py` for picker icons in the stock style (front three-quarter view,
-   transparent background, mirror reflection). Without Blender (`BLENDER` overrides its path) it falls back to
-   flat side-view icons from `render_preview.py --icons`.
+1. creates `liveries/FlyUni <tail>` in the stock SR22 folder;
+2. runs the painter, which writes `objects/ext.png` and reuses `ext_NML.png` and `int1.png` from the base livery
+   (X-Plane only looks in the livery and the aircraft folders, so they must be there; on APFS they are clones that
+   take no extra disk space);
+3. writes `tailnum.txt` with the registration;
+4. runs `blender_icon.py` for the picker icons in the stock style (front three-quarter view, transparent background,
+   mirror reflection). `BLENDER` overrides the Blender path; without Blender the livery shows the aircraft's own icon.
 
-Running it again repaints from the stock livery; it never paints on top of its own output.
-
-If the joystick profile does not follow the copy, load it once by hand: **Settings → Joystick → profile → Cirrus SR22**
-with the FlyUni SR22 loaded.
+Running it again repaints from the stock liveries; it never paints on top of its own output. It touches nothing outside
+the two livery folders. If an X-Plane update ever removes them, run it again.
 
 ## PR-CPD (white)
 
-`./install.sh <logo> pr-cpd` builds **Cirrus SR22 - PR-CPD** the same way (own copy, tail number, joystick
-profile link, yoke scripts, icons) and paints it with `paint_pr_cpd.py`:
+`./install.sh <logo> pr-cpd` builds the **FlyUni PR-CPD** livery the same way (`tailnum.txt`, icons) and paints it
+with `paint_pr_cpd.py`:
 
 | Item | Value |
 | --- | --- |
@@ -91,7 +87,8 @@ All positions are constants at the top of `paint_livery.py` (meters, `z` aft and
 decal, edit the constant, run the script again and check the result with:
 
 ```bash
-python3 render_preview.py "$XPLANE_ROOT/Aircraft/Cirrus SR22 - PR-LIB" --out /tmp/sr22-preview
+python3 render_preview.py "$XPLANE_ROOT/Aircraft/Laminar Research/Cirrus SR22" --livery "FlyUni PR-LIB" \
+  --out /tmp/sr22-preview
 ```
 
 `ext_NML.png` and `int1.png` come from the same stock livery, so the finish stays satin metallic.
@@ -108,7 +105,7 @@ fuselage and the fin:
 
 ```bash
 blender -b --factory-startup --python blender_review.py -- \
-  "$XPLANE_ROOT/Aircraft/Cirrus SR22 - PR-LIB" /tmp/sr22-review
+  "$XPLANE_ROOT/Aircraft/Laminar Research/Cirrus SR22" /tmp/sr22-review --livery "FlyUni PR-LIB"
 ```
 
 On macOS, `blender` is `/Applications/Blender.app/Contents/MacOS/Blender`. The cabin objects matter: the inner skin of

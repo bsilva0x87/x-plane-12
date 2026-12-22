@@ -2,7 +2,7 @@
 """Render flat side views of the painted SR22 and, optionally, the aircraft-picker icons.
 
 No lighting, just the texture as it lands on the model: good enough to check decal placement before
-starting X-Plane. Icons replace the stock ones, which show the Laminar teal scheme.
+starting X-Plane. Icons are a flat fallback for a livery when Blender is not available.
 """
 
 from __future__ import annotations
@@ -55,10 +55,14 @@ def main():
     ap.add_argument("aircraft", type=Path)
     ap.add_argument("--out", type=Path, default=Path("."), help="folder for the side views")
     ap.add_argument("--ppm", type=float, default=150, help="pixels per meter")
-    ap.add_argument("--icons", action="store_true", help="also write <acf>_icon11.png and _thumb.png")
+    ap.add_argument("--livery", help="preview liveries/<name> instead of the aircraft's own texture")
+    ap.add_argument("--icons", action="store_true", help="also write flat <acf>_icon11.png and _thumb.png into the livery")
     a = ap.parse_args()
+    if a.icons and not a.livery:
+        ap.error("--icons needs --livery: the stock icons of the aircraft are never replaced")
+    tex_dir = a.aircraft / "liveries" / a.livery if a.livery else a.aircraft
 
-    tex_img = Image.open(a.aircraft / "objects" / "ext.png").convert("RGB")
+    tex_img = Image.open(tex_dir / "objects" / "ext.png").convert("RGB")
     size = 2048
     tex = np.asarray(tex_img.resize((size, size), Image.LANCZOS))
     pos, nrm, uv = obj8.read_obj8(a.aircraft / "objects" / "SR22_exterior.obj")
@@ -72,9 +76,9 @@ def main():
     if a.icons:
         acf = next(a.aircraft.glob("*.acf"))
         big = side_view(P, cov, tex, "left", 100)  # dense enough to leave no gaps
-        icon(big, (800, 450)).save(acf.with_name(acf.stem + "_icon11.png"))
-        icon(big, (174, 107)).save(acf.with_name(acf.stem + "_icon11_thumb.png"))
-        print("wrote icons next to", acf.name)
+        icon(big, (800, 450)).save(tex_dir / (acf.stem + "_icon11.png"))
+        icon(big, (174, 107)).save(tex_dir / (acf.stem + "_icon11_thumb.png"))
+        print("wrote icons in", tex_dir)
 
 
 if __name__ == "__main__":

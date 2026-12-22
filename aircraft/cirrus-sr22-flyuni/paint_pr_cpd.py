@@ -19,7 +19,6 @@ Decals use the same side-view canvas and projection as paint_livery.py.
 from __future__ import annotations
 
 import argparse
-import shutil
 import sys
 from pathlib import Path
 
@@ -118,8 +117,10 @@ def side_canvas(side, logo_path):
     return c
 
 
-def paint(aircraft, logo, base_livery=BASE_LIVERY, cache=None):
+def paint(aircraft, logo, base_livery=BASE_LIVERY, cache=None, livery=None):
     objects = aircraft / "objects"
+    out_dir = aircraft / "liveries" / livery / "objects" if livery else objects
+    out_dir.mkdir(parents=True, exist_ok=True)
     base_dir = aircraft / "liveries" / base_livery / "objects"
     if not base_dir.exists():
         raise SystemExit(f"base livery not found: {base_dir}")
@@ -153,21 +154,22 @@ def paint(aircraft, logo, base_livery=BASE_LIVERY, cache=None):
     out = Image.fromarray(img.astype(np.uint8), "RGBA")
     if np.asarray(tex)[..., 3].min() == 255:
         out = out.convert("RGB")
-    out.save(objects / "ext.png", optimize=False)
+    out.save(out_dir / "ext.png", optimize=False)
     for name in ("ext_NML.png", "int1.png"):
         if (base_dir / name).exists():
-            shutil.copy2(base_dir / name, objects / name)
-    print("wrote", objects / "ext.png")
+            pl.clone_texture(base_dir / name, out_dir / name)
+    print("wrote", out_dir / "ext.png")
 
 
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("aircraft", type=Path, help="the copied aircraft folder (Aircraft/Cirrus SR22 - PR-CPD)")
+    ap.add_argument("aircraft", type=Path, help="the aircraft folder (Aircraft/Laminar Research/Cirrus SR22)")
     ap.add_argument("--logo", type=Path, required=True, help="FlyUni logo PNG with transparency")
     ap.add_argument("--base-livery", default=BASE_LIVERY)
     ap.add_argument("--cache", help="optional .npz cache for the UV maps")
+    ap.add_argument("--livery", help="write into liveries/<name>/objects instead of the aircraft's own objects")
     a = ap.parse_args()
-    paint(a.aircraft, a.logo, a.base_livery, a.cache)
+    paint(a.aircraft, a.logo, a.base_livery, a.cache, a.livery)
 
 
 if __name__ == "__main__":

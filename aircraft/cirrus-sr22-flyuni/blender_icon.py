@@ -1,11 +1,12 @@
 """Render the aircraft-picker icons in the same style as the stock X-Plane icons.
 
 Run headless after painting:
-  blender -b --factory-startup --python blender_icon.py -- "<aircraft folder>"
+  blender -b --factory-startup --python blender_icon.py -- "<aircraft folder>" [--livery "<name>"]
 
 Front-right three-quarter view from slightly above, transparent background and a faded mirror
 reflection under the aircraft, written to <acf>_icon11.png (800 x 450) and <acf>_icon11_thumb.png
-(174 x 107), both RGBA like the stock icons.
+(174 x 107), both RGBA like the stock icons. With --livery, the livery's textures are used and the
+icons go into the livery folder, where X-Plane looks for them.
 """
 
 import math
@@ -23,6 +24,20 @@ import obj8  # noqa: E402
 argv = sys.argv[sys.argv.index("--") + 1:]
 aircraft = Path(argv[0])
 acf = next(aircraft.glob("*.acf"))
+LIVERY = argv[argv.index("--livery") + 1] if "--livery" in argv else None
+
+
+def texture(obj_path, tex_name):
+    """The livery's copy of a texture when --livery is given and has one, else the aircraft's own."""
+    if not tex_name:
+        return None
+    if LIVERY:
+        p = obj_path.parent.parent / "liveries" / LIVERY / "objects" / tex_name
+        if p.exists():
+            return p
+    p = obj_path.parent / tex_name
+    return p if p.exists() else None
+
 
 bpy.ops.wm.read_factory_settings(use_empty=True)
 scene = bpy.context.scene
@@ -49,9 +64,10 @@ def load(obj_path, metallic, roughness):
     mat = bpy.data.materials.new(obj_path.stem)
     mat.use_nodes = True
     bsdf = mat.node_tree.nodes["Principled BSDF"]
-    if tex_name and (obj_path.parent / tex_name).exists():
+    tex_path = texture(obj_path, tex_name)
+    if tex_path:
         tex = mat.node_tree.nodes.new("ShaderNodeTexImage")
-        tex.image = bpy.data.images.load(str(obj_path.parent / tex_name))
+        tex.image = bpy.data.images.load(str(tex_path))
         mat.node_tree.links.new(tex.outputs["Color"], bsdf.inputs["Base Color"])
     bsdf.inputs["Metallic"].default_value = metallic
     bsdf.inputs["Roughness"].default_value = roughness
@@ -158,7 +174,8 @@ def write(size, box_w, top_margin, name):
     canvas[y0: y0 + sh, x0: x0 + sw] = small[: H - y0]
     res = bpy.data.images.new(name, W, H, alpha=True)
     res.pixels = canvas[::-1].ravel().tolist()
-    res.filepath_raw = str(acf.with_name(acf.stem + name))
+    folder = aircraft / "liveries" / LIVERY if LIVERY else aircraft  # stock liveries carry their own icons
+    res.filepath_raw = str(folder / (acf.stem + name))
     res.file_format = "PNG"
     res.save()
     print("wrote", res.filepath_raw)
