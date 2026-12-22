@@ -61,9 +61,68 @@ enough) and builds the tiles offline.
 4. Build the overlays (`yOrtho4XP_Overlays`) from the X-Plane 12 global scenery so roads, buildings and forests stay.
 5. Copy the `zOrtho4XP_...` folders and `yOrtho4XP_Overlays` into `Custom Scenery`.
 
-Order in `scenery_packs.ini`, top to bottom: custom airports, `*GLOBAL_AIRPORTS*`, libraries, `yOrtho4XP_Overlays`,
-then the `zOrtho4XP_...` tiles. With orthophotos, set texture quality to High (see
+Order in `scenery_packs.ini`, top to bottom: custom airports, `*GLOBAL_AIRPORTS*`, X-WORLD America (if installed),
+libraries, `yOrtho4XP_Overlays`, then the `zOrtho4XP_...` tiles. With orthophotos, set texture quality to High (see
 [graphics-settings.md](graphics-settings.md)).
+
+## simHeaven X-WORLD America
+
+Orthophotos only replace the ground image. [X-WORLD America](https://simheaven.com/package/x-world-america/) adds what
+stands on it: buildings, forests, roads, railways, power lines and small details placed from OpenStreetMap and
+Microsoft building footprints. It is free, for private use only (no redistribution), and comes from the simHeaven site,
+not from Steam. There is no separate South America package: the America one covers the continent, including Paraná,
+Santa Catarina and Rio Grande do Sul. Detail follows the OpenStreetMap data, so cities are denser than rural areas.
+
+| Download | Size | Notes |
+|---|---|---|
+| [X-WORLD America 3.0](https://simheaven.com/package/x-world-america/) | 7.7 GiB (15.4 GiB extracted) | Eight layers, `1-vfr` to `8-network` |
+| [X-WORLD Vegetation Library](https://simheaven.com/package/x-world-vegetation-library/) | 10 MiB | Required; no other library is needed |
+
+The paid X-WORLD Pro is a different product and is not needed.
+
+### Install
+
+1. Close X-Plane and delete any older X-WORLD America version.
+2. Extract both `.7z` archives and move the eight `simHeaven_X-World_America-*` folders and
+   `simHeaven_X-World_Vegetation_Library` into `$XPLANE_ROOT/Custom Scenery/`.
+3. Link the library to X-Plane's own vegetation (macOS and Linux; on Windows run `install_WIN.bat` instead). A
+   `1200 forests` link appears in the library folder:
+
+   ```bash
+   sh "$XPLANE_ROOT/Custom Scenery/simHeaven_X-World_Vegetation_Library/install_Linux_Mac.sh"
+   ```
+
+   Run it again if the X-Plane folder moves, because the link is absolute.
+4. Set the order in `scenery_packs.ini`. X-Plane adds new packages at the top, which is wrong for X-WORLD:
+
+   ```
+   SCENERY_PACK *GLOBAL_AIRPORTS*
+   SCENERY_PACK Custom Scenery/simHeaven_X-World_America-1-vfr/
+   SCENERY_PACK Custom Scenery/simHeaven_X-World_America-2-regions/
+   SCENERY_PACK Custom Scenery/simHeaven_X-World_America-3-details/
+   SCENERY_PACK Custom Scenery/simHeaven_X-World_America-4-extras/
+   SCENERY_PACK Custom Scenery/simHeaven_X-World_America-5-footprints/
+   SCENERY_PACK Custom Scenery/simHeaven_X-World_America-6-scenery/
+   SCENERY_PACK Custom Scenery/simHeaven_X-World_America-7-forests/
+   SCENERY_PACK Custom Scenery/simHeaven_X-World_America-8-network/
+   SCENERY_PACK Custom Scenery/simHeaven_X-World_Vegetation_Library/
+   SCENERY_PACK Custom Scenery/yOrtho4XP_Overlays/
+   SCENERY_PACK Custom Scenery/zOrtho4XP_-26-050/
+   ```
+
+   Custom airports stay above `*GLOBAL_AIRPORTS*`, and the other `zOrtho4XP_...` tiles follow at the bottom.
+
+### With Ortho4XP
+
+- Keep `yOrtho4XP_Overlays` enabled. Outside Europe, the forest layer shows the vegetation underneath wherever
+  OpenStreetMap has none, so the overlays are still needed.
+- Optional: to hide the drawn ground areas (golf, beach, sand, grass, pools, soccer, tennis) over the photos, rename
+  `library.txt` to `library - standard.txt` and `library - orthos.txt` to `library.txt` in the `6-scenery` folder.
+
+### Performance
+
+If the frame rate drops, change `SCENERY_PACK` to `SCENERY_PACK_DISABLED` for `3-details` and `4-extras` first, then
+lower the number of world objects. Never disable `6-scenery`, the main layer.
 
 ## Live traffic
 
@@ -77,4 +136,5 @@ within about 3 NM of the airport. Start at SBCT for the busiest traffic.
 - [Flight School in X-Plane 12](https://flyawaysimulation.com/ask/answers/use-flight-school-x-plane-12/)
 - [Create and install Ortho4XP scenery for X-Plane 12](https://flyawaysimulation.com/ask/answers/create-install-ortho4xp-scenery-x-plane-12/)
 - [AutoOrtho in X-Plane 12](https://flyawaysimulation.com/ask/answers/install-use-autoortho-x-plane-12/)
+- [simHeaven X-Plane 12 sceneries](https://simheaven.com/xp12-sceneries/) and the manual inside the X-WORLD archive
 - [LiveTraffic documentation](https://twinfan.gitbook.io/livetraffic/)

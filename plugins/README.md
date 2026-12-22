@@ -22,9 +22,12 @@ download each one from its official source.
 | MisterX Library | 2.0c | Library for gateway airports |
 | OpenSceneryX | 4.4.0 | Library for gateway airports |
 | openSAM_Library | 5.5.2 | openSAM objects |
+| [simHeaven X-WORLD America](https://simheaven.com/package/x-world-america/) | 3.0 | Buildings, forests, roads and details from OpenStreetMap, eight layers; see [southern-brazil-scenery.md](../docs/southern-brazil-scenery.md#simheaven-x-world-america) |
+| [simHeaven X-WORLD Vegetation Library](https://simheaven.com/package/x-world-vegetation-library/) | — | Required by X-WORLD America |
 | yOrtho4XP_Overlays + zOrtho4XP_-26-049/050/051 | — | Curitiba region orthophotos, built from [resources/ortho4xp](../resources/ortho4xp/README.md) |
 
-Order in `scenery_packs.ini`: airports first, then libraries, then Ortho4XP overlays and tiles at the bottom.
+Order in `scenery_packs.ini`: airports first, then X-WORLD America, then libraries, then Ortho4XP overlays and tiles
+at the bottom.
 
 ### SBCT without RescueX
 

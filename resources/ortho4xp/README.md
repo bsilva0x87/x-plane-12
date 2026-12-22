@@ -116,7 +116,8 @@ mkdir -p "$CS/yOrtho4XP_Overlays/Earth nav data"
 cp -R "yOrtho4XP_Overlays/Earth nav data/" "$CS/yOrtho4XP_Overlays/Earth nav data/"
 ```
 
-Order in `scenery_packs.ini`, top to bottom: custom airports, `*GLOBAL_AIRPORTS*`, libraries,
+Order in `scenery_packs.ini`, top to bottom: custom airports, `*GLOBAL_AIRPORTS*`,
+[X-WORLD America](../../docs/southern-brazil-scenery.md#simheaven-x-world-america) if installed, libraries,
 `yOrtho4XP_Overlays`, then the `zOrtho4XP_...` tiles:
 
 ```
