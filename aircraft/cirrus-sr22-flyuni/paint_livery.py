@@ -21,6 +21,7 @@ from __future__ import annotations
 
 import argparse
 import shutil
+import subprocess
 import sys
 from pathlib import Path
 
@@ -79,6 +80,16 @@ BODY_LIGHTEN = 1.50  # 1.25 x 1.20
 
 
 # ---------------------------------------------------------------- helpers -------------------------
+def clone_texture(src, dst):
+    """Copy a texture the livery reuses unchanged. On APFS (macOS) the copy is a clone: it shares the
+    blocks of the stock file and takes no extra disk space; elsewhere it is a plain copy."""
+    dst.unlink(missing_ok=True)
+    if sys.platform == "darwin" and subprocess.run(["cp", "-c", str(src), str(dst)],
+                                                   capture_output=True).returncode == 0:
+        return
+    shutil.copy2(src, dst)
+
+
 def font(path_candidates, style_words, size):
     for path in path_candidates:
         p = Path(path)
@@ -451,7 +462,7 @@ def paint(aircraft, logo, base_livery, cache=None, livery=None):
     out.save(out_dir / "ext.png", optimize=False)
     for name in ("ext_NML.png", "int1.png"):
         if (base_dir / name).exists():
-            shutil.copy2(base_dir / name, out_dir / name)
+            clone_texture(base_dir / name, out_dir / name)
     print("wrote", out_dir / "ext.png")
 
 

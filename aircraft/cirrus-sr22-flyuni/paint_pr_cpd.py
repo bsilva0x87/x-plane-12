@@ -19,7 +19,6 @@ Decals use the same side-view canvas and projection as paint_livery.py.
 from __future__ import annotations
 
 import argparse
-import shutil
 import sys
 from pathlib import Path
 
@@ -158,7 +157,7 @@ def paint(aircraft, logo, base_livery=BASE_LIVERY, cache=None, livery=None):
     out.save(out_dir / "ext.png", optimize=False)
     for name in ("ext_NML.png", "int1.png"):
         if (base_dir / name).exists():
-            shutil.copy2(base_dir / name, out_dir / name)
+            pl.clone_texture(base_dir / name, out_dir / name)
     print("wrote", out_dir / "ext.png")
 
 

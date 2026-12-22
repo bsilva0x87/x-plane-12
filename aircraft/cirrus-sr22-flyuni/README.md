@@ -49,7 +49,9 @@ XPLANE_ROOT="$HOME/Library/Application Support/Steam/steamapps/common/X-Plane 12
 For each livery `install.sh`:
 
 1. creates `liveries/FlyUni <tail>` in the stock SR22 folder;
-2. runs the painter, which writes `objects/ext.png` and copies `ext_NML.png` and `int1.png` from the base livery;
+2. runs the painter, which writes `objects/ext.png` and reuses `ext_NML.png` and `int1.png` from the base livery
+   (X-Plane only looks in the livery and the aircraft folders, so they must be there; on APFS they are clones that
+   take no extra disk space);
 3. writes `tailnum.txt` with the registration;
 4. runs `blender_icon.py` for the picker icons in the stock style (front three-quarter view, transparent background,
    mirror reflection). `BLENDER` overrides the Blender path; without Blender the livery shows the aircraft's own icon.
