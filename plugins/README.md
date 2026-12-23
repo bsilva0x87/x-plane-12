@@ -25,6 +25,7 @@ download each one from its official source.
 | [simHeaven X-WORLD America](https://simheaven.com/package/x-world-america/) | 3.0 | Buildings, forests, roads and details from OpenStreetMap, eight layers; see [southern-brazil-scenery.md](../docs/southern-brazil-scenery.md#simheaven-x-world-america) |
 | [simHeaven X-WORLD Vegetation Library](https://simheaven.com/package/x-world-vegetation-library/) | — | Required by X-WORLD America |
 | yOrtho4XP_Overlays + zOrtho4XP_-26-049/050/051 | — | Curitiba region orthophotos, built from [resources/ortho4xp](../resources/ortho4xp/README.md) |
+| Campo Largo Balloons | — | Hot air balloons only at Campo Largo, in the morning; built from [resources/campo-largo-balloons](../resources/campo-largo-balloons/README.md) |
 
 Order in `scenery_packs.ini`: airports first, then X-WORLD America, then libraries, then Ortho4XP overlays and tiles
 at the bottom.
