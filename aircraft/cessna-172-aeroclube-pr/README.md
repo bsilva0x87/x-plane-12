@@ -23,11 +23,10 @@ they are close matches and not the club's paint codes.
 | Color | Hex | Where |
 |---|---|---|
 | White | `#FAFAFA` | fuselage, wings, stabilizer |
-| Yellow | `#FAB812` | spinner, top of the cowling, dorsal fin, fin and rudder, line on the wheel fairings |
-| Blue | `#14347C` | chin, eagle and feathers, band from the belly to the fin, front of the wheel fairings |
+| Yellow | `#FAB812` | spinner, top of the cowling, dorsal fin, fin and rudder, wing tip panel, line on the wheel fairings |
+| Blue | `#14347C` | chin, eagle and feathers, band from the belly to the fin, front of the wing tips and wheel fairings |
 | Gold | `#DE9A16` | registration, `INSTRUÇÃO` |
-| Black | `#161416` | club eagle on the fin and rudder |
-| Light gray | `#C4C4BC` | `AEROCLUBE DO PARANÁ` on the fin |
+| Black | `#161416` | club eagle, `AEROCLUBE DO PARANÁ` (outlined in white) and `Cessna` on the tail, `cessna` on the wing tips |
 
 ### PR-BBE
 
@@ -56,8 +55,8 @@ XPLANE_ROOT="$HOME/Library/Application Support/Steam/steamapps/common/X-Plane 12
 For each livery `install.sh`:
 
 1. creates `liveries/Aeroclube <tail>` in the stock Cessna 172 SP folder;
-2. runs `paint_livery.py`, which writes `objects/fuselage.png` (4096 px), and `objects/wings.png` for the green wing
-   tips of PR-BBE; textures that do not change are copied from the stock `full_white` livery;
+2. runs `paint_livery.py`, which writes `objects/fuselage.png` (4096 px), and `objects/wings.png` for the wing
+   tips; textures that do not change are copied from the stock `full_white` livery;
 3. runs `blender_render.py --icons` for the picker icons of the three variants, in the stock style. `BLENDER`
    overrides the Blender path; without Blender the liveries show the aircraft's own icon.
 
@@ -83,9 +82,10 @@ and all of that stays visible. Tires, vents, placards and lights keep their stoc
 
 - The photos show Cessna 150/152s. Every shape was fitted to the longer 172 through common landmarks (spinner,
   windshield, door, strut, tail), so proportions differ slightly, and the badge on the door reads `CESSNA 172`.
-- Each photo shows one side only: the left of PR-JSS and the right of PR-BBE. The other side is mirrored.
-- On PR-JSS the wing hides the top of the fin. The eagle there was completed from the club logo.
-- The title under the rear window of PR-JSS is not legible in the photo; `INSTRUÇÃO` was taken from PR-BBE.
+- The photos show one side of each aircraft: the left of PR-JSS and the right of PR-BBE. The other side is mirrored.
+- The eagle on the fin of PR-JSS was traced from a photo of the tail. The gap in its feathers follows the hinge line of
+  the 172 rudder.
+- The `Cessna` title on the rudder of PR-JSS is an approximation in a system font.
 
 ## Review in Blender
 

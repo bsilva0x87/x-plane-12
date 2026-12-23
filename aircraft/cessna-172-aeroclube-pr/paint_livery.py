@@ -125,7 +125,7 @@ def paint(aircraft, schemes, logo):
     spinner = select_parts(obj8.read_obj8(objects / "fuselage_prop.obj"),
                            lambda lo, hi: max(abs(lo[:2]).max(), abs(hi[:2]).max()) < 0.2)
     tips = select_parts(obj8.read_obj8(objects / "wings.obj"),
-                        lambda lo, hi: min(abs(lo[0]), abs(hi[0])) > WING_TIP_X)
+                        lambda lo, hi: min(abs(lo[0]), abs(hi[0])) > WING_TIP_X and hi[2] - lo[2] > 0.4)  # not the lights
     maps = {k: obj8.uv_maps(*mesh, size) for k, mesh, size in (
         ("body", body, fuselage.width), ("pants", pants, fuselage.width), ("spinner", spinner, fuselage.width),
         ("tips", tips, wings.width))}
@@ -147,18 +147,16 @@ def paint(aircraft, schemes, logo):
         touched |= cov
         finish(base, color, touched).save(out / "fuselage.png")
 
-        if s.wing_tip:
-            tip_views = {}
-            for side in ("left", "right"):
-                c = Canvas(side, s.wing_tip)
-                s.wing_tip_title(c)
-                tip_views[side] = smooth(c.img)
-            base = np.asarray(wings, np.float32)
-            color, touched = np.full_like(base, 255), np.zeros(base.shape[:2], bool)
-            project(color, touched, maps["tips"], tip_views)
-            finish(base, color, touched).save(out / "wings.png")
-        else:
-            clone(base_dir / "wings.dds", out / "wings.dds")
+        tip_views = {}
+        for side in ("left", "right"):
+            c = Canvas(side, s.wing_tip)
+            s.wing_tip_art(c)
+            tip_views[side] = smooth(c.img)
+        base = np.asarray(wings, np.float32)
+        color, touched = np.full_like(base, 255), np.zeros(base.shape[:2], bool)
+        project(color, touched, maps["tips"], tip_views)
+        finish(base, color, touched).save(out / "wings.png")
+        (out / "wings.dds").unlink(missing_ok=True)      # left by an earlier version of this script
         clone(base_dir / "broken.dds", out / "broken.dds")
         print("wrote", folder)
 

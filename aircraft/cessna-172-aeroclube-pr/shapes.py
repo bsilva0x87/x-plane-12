@@ -9,7 +9,7 @@ from __future__ import annotations
 from pathlib import Path
 
 import numpy as np
-from PIL import Image, ImageDraw, ImageFont
+from PIL import Image, ImageDraw, ImageFilter, ImageFont
 
 Z0, Z1, Y0, Y1 = -1.6, 6.9, -1.4, 1.7  # canvas limits, meters
 PPM = 1200                              # canvas pixels per meter
@@ -45,6 +45,14 @@ def stroke_quads(path, width, miter_limit=4.0):
         off[i] = m * min(1 / max(m @ n[i], 1e-6), miter_limit)
     a, b = p + off * width / 2, p - off * width / 2
     return [[tuple(a[i]), tuple(a[i + 1]), tuple(b[i + 1]), tuple(b[i])] for i in range(len(p) - 1)]
+
+
+def offset(path, distance):
+    """Move a polyline sideways by `distance` (one value or one per point), to the left of its direction."""
+    p = np.array(path, float)
+    d = np.gradient(p, axis=0)
+    d /= np.linalg.norm(d, axis=1, keepdims=True)
+    return [tuple(q) for q in p + np.c_[-d[:, 1], d[:, 0]] * np.reshape(distance, (-1, 1))]
 
 
 def font(name, size, words=()):
@@ -165,9 +173,11 @@ class Canvas:
         for q in quads:
             self.draw.polygon([((x0 + a) * PPM, (Y1 - y_base - b) * PPM) for a, b in q], fill=color)
 
-    def text(self, text, z_center, y_center, height, color, face, words=(), spacing=0.0, angle=0.0, stretch=1.0):
+    def text(self, text, z_center, y_center, height, color, face, words=(), spacing=0.0, angle=0.0, stretch=1.0,
+             slant=0.0, outline=None):
         """Text in a system font; `height` is the cap height in meters. `angle` turns it clockwise on the left side
-        and counterclockwise on the right one, so it follows the same line of the aircraft."""
+        and counterclockwise on the right one, so it follows the same line of the aircraft. `slant` leans the letters;
+        `outline` is a (width in meters, color) border around them."""
         f = font(face, 400, words)
         top, bottom = f.getbbox("H")[1::2]
         widths = [f.getlength(c) for c in text]
@@ -181,6 +191,13 @@ class Canvas:
         cy = 120 + (top + bottom) / 2  # center on the capitals, not on accents and cedillas
         layer = layer.crop((0, int(cy - 320), layer.width, int(cy + 320)))
         layer = layer.resize((max(1, int(layer.width * k * stretch)), max(1, int(layer.height * k))), Image.LANCZOS)
+        if slant:
+            pad = int(layer.height * slant)
+            layer = layer.transform((layer.width + pad, layer.height), Image.AFFINE,
+                                    (1, slant, -pad, 0, 1, 0), Image.BICUBIC)
+        if outline:
+            border = layer.filter(ImageFilter.MaxFilter(2 * round(outline[0] * PPM) + 1))
+            self.paste(border, z_center, y_center, outline[1], angle)
         self.paste(layer, z_center, y_center, color, angle)
 
     def paste(self, mask, z_center, y_center, color, angle=0.0, mirror=False):

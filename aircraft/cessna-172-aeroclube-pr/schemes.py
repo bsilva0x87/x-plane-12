@@ -6,7 +6,9 @@ windshield, door, wing strut, tail) and then written down in meters: `z` aft, `y
 
 from __future__ import annotations
 
-from shapes import Canvas, curve, unit
+import numpy as np
+
+from shapes import Canvas, curve, offset, unit
 
 FAR = 9.0                                    # beyond the canvas on any side
 NOSE_PANT = (-0.67, 0.10, -1.20, -0.915)     # z0, z1, y0, y1 of the wheel fairings
@@ -38,66 +40,80 @@ def eagle(c, color, dy=0.0, tail=()):
     c.polygon(shift(EAGLE_EYE, dy), color)
 
 
-# The club eagle, redrawn for the fin of PR-JSS, where it is far larger than the logo file allows. Points are in
-# sevenths of a logo pixel, eagle facing left as in the logo; feathers are cut out of the wings by tapered gaps.
-FIN_REAR_WING = [(788, 36), (1400, 20), (1335, 96), (1278, 156), (1206, 212), (1150, 246), (1104, 280), (1012, 238),
-                 *curve([(1012, 246), (962, 282), (900, 312), (840, 332), (780, 340), (716, 334)]), (690, 166),
-                 (716, 134), (770, 108), (786, 82)]
-FIN_REAR_GAPS = [  # from the shoulder to the tip of the feathers
-    [(800, 62), (1345, 97)], [(850, 92), (1290, 159)], [(850, 112), (1218, 214)], [(840, 126), (1162, 250)],
-    [(822, 134), (1016, 244)], [(800, 136), (972, 288)], [(778, 142), (918, 314)], [(752, 148), (858, 336)],
-    [(728, 158), (800, 346)], [(706, 170), (752, 346)]]
-FIN_REAR_ARCS = [curve([(1108, 118), (1082, 176), (1030, 232), (1008, 252)]),
-                 curve([(976, 212), (930, 252), (860, 284), (790, 302), (706, 306)])]
-FIN_FRONT_WING = [(50, 20), (468, 40), (456, 76), (470, 92), (532, 96), (556, 126), (560, 168), (612, 226), (680, 292),
-                  (672, 318), *curve([(660, 320), (580, 322), (520, 300), (470, 262)]), (446, 268), (318, 206), (262, 224)]
-FIN_FRONT_GAPS = [
-    [(450, 62), (112, 84)], [(452, 78), (156, 134)], [(464, 92), (206, 184)], [(480, 104), (300, 208)],
-    [(500, 108), (376, 240)], [(520, 112), (430, 272)], [(540, 130), (476, 290)], [(556, 160), (524, 312)],
-    [(588, 204), (572, 328)], [(622, 240), (628, 328)]]
-FIN_FRONT_ARCS = [curve([(326, 96), (380, 168), (430, 226), (470, 272)])]
+# The club eagle on the fin and rudder of PR-JSS, traced from a photo of the tail. The front wing hangs from the shoulder
+# along the leading edge; the rear one opens over the rudder. Shapes that reach the trailing edge run past it.
+FIN_FRONT_WING = [
+    [(5.640, 1.011), (5.652, 1.010), (5.460, 0.745), (5.393, 0.765)],
+    [(5.668, 1.010), (5.688, 1.011), (5.560, 0.724), (5.492, 0.739)],
+    [(5.708, 1.008), (5.732, 0.996), (5.662, 0.713), (5.602, 0.718)],
+    [(5.750, 0.988), (5.768, 0.970), (5.753, 0.711), (5.693, 0.711)],
+    [(5.785, 0.962), (5.810, 0.935), (5.842, 0.712), (5.788, 0.712)],
+    [(5.368, 0.737), (5.430, 0.718), (5.400, 0.685), (5.335, 0.702)],
+    [(5.473, 0.706), (5.550, 0.693), (5.533, 0.661), (5.448, 0.671)],
+    [(5.585, 0.688), (5.658, 0.680), (5.655, 0.648), (5.575, 0.651)],
+    [(5.685, 0.675), (5.753, 0.676), (5.753, 0.652), (5.685, 0.648)]]
+FIN_REAR_WING = [
+    [(6.235, 1.207), (6.760, 1.326), (6.740, 1.254), (6.250, 1.201)],
+    [(6.250, 1.190), (6.730, 1.221), (6.730, 1.169), (6.300, 1.170), (6.250, 1.183)],
+    [(6.250, 1.160), (6.480, 1.145), (6.460, 1.107), (6.300, 1.142), (6.250, 1.155)],
+    [(6.510, 1.140), (6.720, 1.140), (6.700, 1.073), (6.490, 1.102)],
+    [(6.210, 1.114), (6.280, 1.110), (6.450, 1.081), (6.435, 1.052), (6.270, 1.101)],
+    [(6.480, 1.075), (6.680, 1.035), (6.670, 0.975), (6.465, 1.040)],
+    [(6.125, 1.112), (6.250, 1.079), (6.385, 1.027), (6.368, 0.994), (6.250, 1.057), (6.130, 1.104)],
+    [(6.410, 1.016), (6.525, 0.975), (6.470, 0.940), (6.390, 0.978)],
+    [(6.115, 1.096), (6.235, 1.050), (6.360, 0.978), (6.342, 0.948), (6.220, 1.024), (6.100, 1.085)],
+    [(6.385, 0.965), (6.455, 0.930), (6.415, 0.902), (6.368, 0.932)],
+    [(6.095, 1.065), (6.210, 1.008), (6.340, 0.932), (6.320, 0.898), (6.200, 0.980), (6.095, 1.047)],
+    [(6.355, 0.920), (6.405, 0.892), (6.363, 0.862), (6.338, 0.885)],
+    [(6.115, 1.003), (6.190, 0.957), (6.295, 0.863), (6.270, 0.828), (6.170, 0.932), (6.118, 0.978)],
+    [(6.105, 0.952), (6.160, 0.911), (6.255, 0.815), (6.220, 0.782), (6.142, 0.890), (6.100, 0.928)],
+    [(6.080, 0.905), (6.130, 0.860), (6.195, 0.766), (6.150, 0.746), (6.106, 0.834), (6.065, 0.888)],
+    [(6.035, 0.865), (6.088, 0.805), (6.125, 0.735), (6.065, 0.730), (6.058, 0.760), (6.032, 0.855)],
+    [(6.005, 0.838), (6.040, 0.715), (5.960, 0.713), *curve([(5.945, 0.745), (5.952, 0.775), (5.972, 0.802)])]]
+FIN_HINGE = [(6.335, 1.190), (6.310, 1.160), (6.085, 0.712)]     # the feathers stop short of the rudder hinge
 FIN_LINES = [
-    [*curve([(476, 98), (462, 74), (480, 56), (512, 46), (516, 26), (540, 10), (580, 8), (614, 10)]), (628, 2)],
-    [(612, 8), (650, 42), (744, 100)],
-    [*curve([(744, 100), (700, 122), (686, 158)]), (690, 190), (712, 300)],
-    [(476, 98), (500, 90), (532, 92)]]
-FIN_EYE = [(528, 34), (576, 36), (550, 56)]
-FIN_TAIL = [(1004, 280), (1118, 310), (1050, 324), (1066, 336), (1012, 338), (1036, 354), (972, 350), (996, 380),
-            (948, 366), (956, 394), (880, 336), (950, 306)]
+    # nape, crown and beak
+    curve([(5.665, 1.040), (5.700, 1.068), (5.760, 1.108), (5.800, 1.142), (5.840, 1.175), (5.868, 1.203), (5.882, 1.227)]),
+    [(5.860, 1.232), *curve([(5.882, 1.227), (5.930, 1.234), (5.980, 1.244), (6.020, 1.246), (6.055, 1.236),
+                             (6.080, 1.212), (6.103, 1.191)]),
+     *curve([(6.103, 1.191), (6.150, 1.191), (6.180, 1.188), (6.205, 1.172), (6.220, 1.152), (6.234, 1.138)])],
+    # throat, breast and leg
+    [*curve([(6.222, 1.148), (6.170, 1.145), (6.120, 1.136), (6.075, 1.115), (6.057, 1.085), (6.058, 1.045),
+             (6.070, 1.018), (6.083, 1.003)]),
+     *curve([(6.083, 1.003), (6.070, 0.975), (6.045, 0.935), (6.000, 0.868), (5.950, 0.802), (5.920, 0.772),
+             (5.912, 0.755), (5.917, 0.730), (5.930, 0.706)])],
+    # shoulder, back of the front wing and the other leg
+    [*curve([(5.612, 1.041), (5.680, 1.043), (5.730, 1.036), (5.775, 1.015), (5.815, 0.975), (5.845, 0.915),
+             (5.862, 0.845), (5.870, 0.780), (5.876, 0.743)]), (5.930, 0.703), (5.985, 0.650)],
+    [(5.827, 0.712), (5.868, 0.652)]]
+FIN_DETAILS = [
+    [(5.950, 1.199), (6.040, 1.202), (6.025, 1.188), (6.010, 1.176), (5.995, 1.175), (5.980, 1.184), (5.968, 1.196)],
+    [(5.826, 0.630), (5.845, 0.650), (5.868, 0.658), (5.900, 0.650), (5.935, 0.637), (5.900, 0.641), (5.866, 0.645),
+     (5.842, 0.642)],
+    [(5.960, 0.642), (5.975, 0.658), (6.040, 0.655), (6.070, 0.638), (6.085, 0.600), (6.050, 0.622), (6.010, 0.643),
+     (5.975, 0.646)],
+    # tail feathers
+    [(5.300, 0.668), (5.350, 0.650), (5.420, 0.632), (5.470, 0.622), (5.510, 0.620), (5.460, 0.578), (5.435, 0.550),
+     (5.418, 0.525), (5.412, 0.562), (5.345, 0.538), (5.352, 0.586), (5.260, 0.567), (5.275, 0.597), (5.235, 0.601)]]
 
 
-def fin_eagle(c, z0, y_top, scale, ink, paint):
-    """Draw the club eagle with its tail feathers at (z0, ...) and its head aft, `scale` meters per unit."""
-    def at(points):
-        return [(z0 + (1118 - x) * scale, y_top - y * scale) for x, y in points]
-
-    def gap(a, b, w0, w1):
-        (z1, y1), (z2, y2) = at([a, b])
-        n = ((z2 - z1) ** 2 + (y2 - y1) ** 2) ** 0.5
-        u, v = -(y2 - y1) / n * scale / 2, (z2 - z1) / n * scale / 2
-        c.polygon([(z1 + u * w0, y1 + v * w0), (z2 + u * w1, y2 + v * w1), (z2 - u * w1, y2 - v * w1),
-                   (z1 - u * w0, y1 - v * w0)], paint)
-
-    for wing, gaps, arcs in ((FIN_REAR_WING, FIN_REAR_GAPS, FIN_REAR_ARCS),
-                             (FIN_FRONT_WING, FIN_FRONT_GAPS, FIN_FRONT_ARCS)):
-        c.polygon(at(wing), ink)
-        for a, b in gaps:
-            gap(a, b, 3, 17)
-        for arc in arcs:
-            c.stroke(at(arc), 15 * scale, paint)
+def fin_eagle(c, ink, paint):
+    """The club eagle across the fin and rudder, its tail feathers at the leading edge and its head aft."""
+    for feather in FIN_FRONT_WING + FIN_REAR_WING:
+        c.polygon(feather, ink)
+    c.stroke(FIN_HINGE, 0.030, paint)
     for line in FIN_LINES:
-        c.stroke(at(line), 8 * scale, ink)
-    c.polygon(at(FIN_EYE), ink)
-    c.polygon(at(FIN_TAIL), ink)
+        c.stroke(line, 0.011, ink)
+    for shape in FIN_DETAILS:
+        c.polygon(shape, ink)
 
 
 # ---------------------------------------------------------------- PR-JSS --------------------------
 class JSS:
     livery = "Aeroclube PR-JSS"
     WHITE, YELLOW, BLUE, GOLD, BLACK = (250, 250, 250), (250, 184, 18), (20, 52, 124), (222, 154, 22), (22, 20, 22)
-    GRAY = (196, 196, 188)
     spinner = YELLOW
-    wing_tip = None
+    wing_tip = BLUE
     DY = -0.045                               # the eagle sits a little lower than on PR-BBE
 
     # lower edge of the yellow on the cowling, from the air intake to a point at the windshield
@@ -107,11 +123,11 @@ class JSS:
                   (-0.385, -0.430)])
     BAND_TOP = curve([(0.30, -0.735), (0.70, -0.680), (1.00, -0.615), (1.25, -0.540), (1.50, -0.430), (2.00, -0.195),
                       (2.50, 0.022), (2.80, 0.118), (3.00, 0.170), (3.25, 0.250), (3.50, 0.310), (3.75, 0.350),
-                      (4.00, 0.378), (4.50, 0.432), (4.85, 0.468)])
+                      (4.00, 0.378), (4.50, 0.440), (4.85, 0.478), (5.10, 0.506)])
     BAND_BOTTOM = curve([(0.30, -0.780), (0.80, -0.735), (1.10, -0.680), (1.30, -0.640), (1.50, -0.585), (2.00, -0.350),
                          (2.50, -0.110), (2.80, -0.012), (3.00, 0.045), (3.25, 0.140), (3.50, 0.215), (3.75, 0.275),
-                         (4.00, 0.322), (4.50, 0.408), (4.85, 0.466)])
-    TAIL_BASE = [(3.00, 0.303), (3.50, 0.288), (4.10, 0.264), (5.12, 0.224), (5.50, 0.170), (5.80, 0.105), (5.80, -0.40)]
+                         (4.00, 0.322), (4.50, 0.412), (4.85, 0.466), (5.10, 0.504)])
+    TAIL_BASE = [(3.00, 0.303), (3.50, 0.288), (4.10, 0.274), (5.12, 0.262), (5.50, 0.212), (5.80, 0.140), (5.80, -0.40)]
     # blue feathers: blunt, slanted front ends and a long taper aft
     FEATHERS = [
         [(0.505, -0.008), (1.00, -0.012), (1.93, -0.026), (1.00, -0.052), (0.465, -0.048)],
@@ -138,12 +154,14 @@ class JSS:
         eagle(c, cls.BLUE, dy, tail=curve([(-0.050, -0.590), (-0.052, -0.625), (-0.075, -0.655)])[1:])
         for f in cls.FEATHERS:
             c.polygon(f, cls.BLUE)
-        # club eagle, cropped by the fin: tail feathers at the leading edge, head toward the rudder
-        fin_eagle(c, 5.36, 1.165, 0.00153, cls.BLACK, cls.YELLOW)
-        c.text("AEROCLUBE DO PARANÁ", 5.78, 0.420, 0.048, cls.GRAY, "DIN Alternate Bold.ttf", spacing=0.05)
+        # fin and rudder
+        fin_eagle(c, cls.BLACK, cls.YELLOW)
+        c.text("AEROCLUBE DO PARANÁ", 5.75, 0.408, 0.052, cls.BLACK, "DIN Alternate Bold.ttf", spacing=0.07,
+               stretch=1.08, slant=0.2, outline=(0.007, cls.WHITE))
+        cls.rudder_title(c)
         # lettering
-        c.letters("PR-JSS", 4.05, -0.225, cls.GOLD, height=0.32, width=0.220, weight=0.052, gap=0.058, cut=0.075,
-                  rounded=True, slant=0.22)
+        c.letters("PR-JSS", 4.05, -0.225, cls.GOLD, height=0.32, width=0.220, weight=0.052, gap=0.058, cut=0.052,
+                  slant=0.22)
         c.text("INSTRUÇÃO", 1.95, 0.062, 0.045, cls.GOLD, "Arial Narrow Bold Italic.ttf", spacing=0.05)
         c.polygon([(0.78, -0.013), (1.02, -0.013), (1.02, -0.042), (0.78, -0.042)], cls.BLACK)
         c.text("CESSNA 172", 0.90, -0.0275, 0.016, cls.GOLD, "Arial Narrow Bold.ttf", spacing=0.08)
@@ -157,10 +175,34 @@ class JSS:
         edge = curve([(0.36, 1.10), (0.285, 0.92), (0.25, 0.70), (0.27, 0.50), (0.36, 0.34), (0.52, 0.24), (0.72, 0.18),
                       (0.90, 0.15), (1.10, 0.14)])
         c.polygon(unit([(-0.1, 1.10), *edge, (1.1, -0.1), (-0.1, -0.1)], box), cls.BLUE)
-        c.stroke(unit(edge, box), 0.030, cls.YELLOW)
+        # thin white line, then a yellow one that tapers aft
+        edge = unit(edge, box)
+        taper = np.linspace(0.052, 0.010, len(edge))
+        c.polygon([*offset(edge, 0.008), *offset(edge, 0.008 + taper)[::-1]], cls.YELLOW)
         m = emblem.mask(emblem.eagle, (box[1] - box[0]) * 0.27)
         (z, y), = unit([(0.56, 0.52)], box)
         c.paste(m, z, y, cls.BLUE, mirror=side == "right")
+
+    @classmethod
+    def rudder_title(cls, c):
+        """Old-style `Cessna` title with its swoosh, on the cap of the rudder; it reads left to right on both sides."""
+        def at(dz):
+            return 6.480 + (dz if c.side == "left" else -dz)
+
+        c.text("C", at(-0.092), 1.473, 0.066, cls.BLACK, "Times New Roman.ttf", stretch=0.85)
+        c.text("essna", at(0.024), 1.459, 0.050, cls.BLACK, "Times New Roman.ttf", stretch=1.1)
+        c.stroke([(at(-0.070), 1.484), (at(0.060), 1.483)], 0.004, cls.BLACK)
+        c.polygon([(at(-0.010), 1.527), (at(0.052), 1.488), (at(0.082), 1.483), (at(0.046), 1.481)], cls.BLACK)
+
+    @classmethod
+    def wing_tip_art(cls, c):
+        """Blue nose, then a yellow panel edged in white with a black `cessna`; the canvas is the same side view."""
+        c.polygon([(1.035, 0.60), (1.035, 0.785), *curve([(1.045, 0.812), (1.090, 0.834), (1.200, 0.844),
+                                                         (1.450, 0.856)]), (FAR, 0.90), (FAR, 0.60)], cls.WHITE)
+        c.polygon([(1.075, 0.60), (1.075, 0.780), *curve([(1.083, 0.804), (1.120, 0.822), (1.300, 0.826), (1.550, 0.806),
+                                                         (1.830, 0.765)]), (FAR, 0.765), (FAR, 0.60)], cls.YELLOW)
+        c.letters("cessna", 1.370, 0.775, cls.BLACK, height=0.036, width=0.045, weight=0.0095, gap=0.010, cut=0.010,
+                  rounded=True, slant=0.12)
 
 
 # ---------------------------------------------------------------- PR-BBE --------------------------
@@ -243,7 +285,7 @@ class BBE:
         c.polygon(unit([*top, *low[::-1]], box), cls.WHITE)
 
     @classmethod
-    def wing_tip_title(cls, c):
+    def wing_tip_art(cls, c):
         """`cessna` on the outer edge of the wing tips; the canvas is the same side view."""
         c.letters("cessna", 1.42, 0.780, cls.WHITE, height=0.036, width=0.050, weight=0.0095, gap=0.011, cut=0.011,
                   rounded=True, slant=0.12)
