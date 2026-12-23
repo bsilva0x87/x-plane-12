@@ -26,7 +26,7 @@ the Claude Code skills used to maintain it.
 | `resources/SBBI/` | Flight plans (`.fms`) and situations (`.sit`) for SBBI |
 | `resources/ortho4xp/` | Recipe to rebuild the Curitiba, Ponta Grossa and Paranaguá orthophotos with Ortho4XP |
 | `resources/branding/` | Aeroclube do Paraná logo used by the checklists |
-| `plugins/` | Plugins and scenery of the reference setup, plus base setup |
+| `plugins/` | Plugins and scenery of the reference setup, plus base setup; source of the Reset Flight plugin (`reset-flight/`) |
 | `hardware/` | Controller configs and setup (Logitech/Saitek Pro Flight Yoke) |
 | `aircraft/` | Liveries for stock X-Plane aircraft, painted by script (`cirrus-sr22-flyuni/`: FlyUni PR-LIB and PR-CPD on the SR22) |
 | `docs/` | Setup guides (graphics settings for Apple Silicon at 1080p, add-on aircraft in `docs/add-on-aircraft.md`) |

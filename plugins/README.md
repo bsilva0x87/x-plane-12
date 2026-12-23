@@ -1,7 +1,7 @@
 # Plugins and scenery
 
 Reference setup: X-Plane 12.4 on macOS (Apple Silicon). Binaries are not in this repo;
-download each one from its official source.
+download each one from its official source, or build it from the source here (Reset Flight).
 
 ## Plugins (`X-Plane 12/Resources/plugins/`)
 
@@ -12,6 +12,7 @@ download each one from its official source.
 | xPilot | 3.0.2 | xpilot-project.org | VATSIM client (app in `/Applications/xPilot`, plugin in `plugins/xPilot`) |
 | Little Xpconnect | 1.2.2 (Little Navmap 3.0.18) | albar965.github.io | Live position in Little Navmap |
 | HeadShake | — | forums.x-plane.org | Camera movement |
+| [Reset Flight](reset-flight/README.md) | — | Built from this repo | Restart an approach without reloading the flight (Option + Enter) |
 
 ## Scenery and libraries (`X-Plane 12/Custom Scenery/`)
 
