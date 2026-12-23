@@ -65,10 +65,20 @@ Slots 0–3 hold other controllers from the reference setup; their identifiers a
 | 100 | Yoke left/right | Roll | Catmull-Rom, center gain halved (0.5 → 0.33), full deflection at the stops, 2% null zone |
 | 101 | Yoke push/pull | Pitch | Catmull-Rom, center gain halved (0.5 → 0.26), full deflection at the stops, 2% null zone |
 | 102 | Left lever (black) | Throttle | Linear |
-| 103 | Middle lever (blue) | **Flaps**, discretized to the 0/10/20/30° detents | Linear |
+| 103 | Middle lever (blue) | **Flaps**, discretized to the 0/10/20/30° detents | Catmull-Rom, see the flap lever table below |
 | 104 | Right lever (red) | Mixture | Linear |
 
-Pitch and roll get a 2% null zone to stop center jitter; the levers stay linear with no null zone. Values are for the Cessna 172SP profile. Flap discretization is `_discretize_flap_axis 1`.
+Pitch and roll get a 2% null zone to stop center jitter; the levers have no null zone, and the throttle and mixture stay linear. Values are for the Cessna 172SP profile. Flap discretization is `_discretize_flap_axis 1`.
+
+The flap curve puts each C172SP detent at a fixed lever position (100% = fully forward). The change happens about
+halfway between two positions, so the lever does not jitter at 75% or 50%:
+
+| Lever position | Flaps |
+|---|---|
+| Above about 87% | 0° |
+| 75% | 10° (first notch) |
+| 50% | 20° (second notch) |
+| Below about 37% | 30° (full) |
 
 The real C172SP controls are cable-driven and linear: the elevator moves 28° up / 23° down and the ailerons 20° up /
 15° down (TCDS 3A12), over about 6.5 in of fore/aft yoke travel and about 90° of rotation each way. This yoke has
@@ -219,8 +229,8 @@ and the airplane's own response is in its `.acf`.
 
 ## Cirrus SR22 profile
 
-`Cirrus SR22 - Joysticks.prf` keeps the same axes and yoke buttons as the C172 profile, with the previous yoke curves (the middle lever is
-the flap lever, discretized to the SR22's 0/50/100 % detents) and changes
+`Cirrus SR22 - Joysticks.prf` keeps the same axes and yoke buttons as the C172 profile, with the previous yoke curves and no function on
+the middle lever (the flaps are on T5/T6), and changes
 what follows to match the SR22 POH and the Laminar model (two batteries, two alternators, one avionics switch, no
 beacon or taxi light, a parking brake valve and a fuel-injected engine with a boost pump).
 
@@ -237,7 +247,8 @@ beacon or taxi light, a parking brake valve and a fuel-injected engine with a bo
 | 662 | T1 | `custom/sr22/master_on`: BAT 1, BAT 2, ALT 1 and ALT 2 on in one press |
 | 663 | T2 | `custom/sr22/master_off`: ALT 2, ALT 1, BAT 2 and BAT 1 off in one press |
 | 664 / 665 | T3 / T4 | `custom/sr22/avionics_on` / `custom/sr22/avionics_off`: AVIONICS switch, which powers the MFD and the radios |
-| 666 / 667 | T5 / T6 | Crew oxygen valve on / off (`sim/oxy/crew_valve_on` / `crew_valve_off`), the same commands as the cockpit OXYGEN switch |
+| Axis 103 | Middle lever (blue) | None |
+| 666 / 667 | T5 / T6 | Flaps up / down one notch (`sim/flight_controls/flaps_up` / `flaps_down`): 0, 50 and 100 %, stopping at each end |
 | 668 | Throttle lever detent | Parking brake valve toggle (`sim/flight_controls/park_brake_valve_toggle`) |
 | 669 | Middle lever detent | None (no carb heat on the fuel-injected engine) |
 | 670 | Mixture lever detent | None: the boost pump is switched with the mouse in the cockpit |
@@ -245,8 +256,8 @@ beacon or taxi light, a parking brake valve and a fuel-injected engine with a bo
 T1 and T2 switch the whole master (both batteries and both alternators) in one press. The POH leaves the
 alternators off during engine start; the step commands `custom/sr22/master_step_on` / `master_step_off` (one switch
 per press) are still in the script for anyone who wants that flow on a button. The real SR22 has no PFD or
-MFD switch: the PFD comes on with the battery (essential bus) and the MFD with the AVIONICS switch on T3/T4. T5/T6
-open and close the built-in oxygen, so the cockpit OXYGEN switch moves and the O2 annunciators follow. The lights
+MFD switch: the PFD comes on with the battery (essential bus) and the MFD with the AVIONICS switch on T3/T4. The
+built-in oxygen is switched with the mouse on the cockpit OXYGEN switch. The lights
 are switched with the mouse on the cockpit panel; the `lights_step_on` / `lights_step_off` commands stay in the script. The strobes are the SR22's anti-collision lights and the landing light is used for taxi. The
 space bar toggles the parking brake valve in the **Cirrus SR22** keys profile. `sr22_switch_steps.lua` looks up the
 boost pump switch of the Laminar `SR22.systems.lua` on first use, so script load order does not matter.
