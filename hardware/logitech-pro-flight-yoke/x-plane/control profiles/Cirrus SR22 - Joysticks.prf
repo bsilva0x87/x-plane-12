@@ -4819,7 +4819,7 @@ _joy_AXIS_use99 0
 _joy_AXIS_use100 2
 _joy_AXIS_use101 1
 _joy_AXIS_use102 4
-_joy_AXIS_use103 11
+_joy_AXIS_use103 0
 _joy_AXIS_use104 9
 _joy_AXIS_use105 0
 _joy_AXIS_use106 0
@@ -5883,8 +5883,8 @@ _joy_BUTN_use662 custom/sr22/master_on
 _joy_BUTN_use663 custom/sr22/master_off
 _joy_BUTN_use664 custom/sr22/avionics_on
 _joy_BUTN_use665 custom/sr22/avionics_off
-_joy_BUTN_use666 sim/oxy/crew_valve_on
-_joy_BUTN_use667 sim/oxy/crew_valve_off
+_joy_BUTN_use666 sim/flight_controls/flaps_up
+_joy_BUTN_use667 sim/flight_controls/flaps_down
 _joy_BUTN_use668 sim/flight_controls/park_brake_valve_toggle
 _joy_BUTN_use669 sim/none/none
 _joy_BUTN_use670 sim/none/none
