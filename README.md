@@ -25,6 +25,7 @@ the Claude Code skills used to maintain it.
 | `outputs/checklists/` | Generated checklist PDFs (A5, black & white) |
 | `resources/SBBI/` | Flight plans (`.fms`) and situations (`.sit`) for SBBI |
 | `resources/ortho4xp/` | Recipe to rebuild the Curitiba, Ponta Grossa and Paranaguá orthophotos with Ortho4XP |
+| `resources/campo-largo-balloons/` | Script that limits hot air balloons to Campo Largo in the morning |
 | `resources/branding/` | Aeroclube do Paraná logo used by the checklists |
 | `plugins/` | Plugins and scenery of the reference setup, plus base setup |
 | `hardware/` | Controller configs and setup (Logitech/Saitek Pro Flight Yoke) |
