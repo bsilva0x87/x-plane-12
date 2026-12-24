@@ -59,8 +59,10 @@ autopilot are gone, screens and click areas included. Every livery in the folder
   matched and stay in place, and so do the digital clock and the engine and fuel gauges at the left.
 - **Breakers:** the avionics breaker panel of the lower left is repeated at the lower right. Like the stock one, it is
   only decoration. The seat lock warning is repeated above it, for the right seat.
-- **Panel sheet:** `panel_sheet.py` moves the piece of the sheet that holds the two gauges, copies the breaker panel and the warning, and
-  covers the places left behind, all in the stock texture. The result is `objects/cockpit_panel_analog.obj`.
+- **Panel sheet:** `panel_sheet.py` moves the piece of the sheet that holds the two gauges, copies the breaker panel and
+  the warning, and covers the places left behind. The pieces are flush with the sheet, and copies of the three panel
+  textures, made on your disk, blend their paint with the shade around them. The results are
+  `objects/cockpit_panel_analog*`.
 - **Blanking plates:** two black plates with screws close the free space between the ADF receiver and the transponder.
 - **Autopilot:** the variant is set up as an aircraft without one, so joystick buttons should not engage it either. The
   heading bug stays, as a reminder on the directional gyro. The disconnect button on the yoke is still there but does
@@ -93,7 +95,7 @@ For each livery `install.sh`:
 
 Running it again repaints from the stock livery; it never paints on top of its own output. Outside the
 two livery folders it only adds the files of the analog variant (`Cessna_172SP_analog*`, `fmod/Cessna_172SP_analog.snd`,
-`objects/cockpit_panel_analog.obj` and `objects/instruments/analog_panel/`) and changes no stock file. Run it again after an X-Plane update, so the
+`objects/cockpit_panel_analog*` and `objects/instruments/analog_panel/`) and changes no stock file. Run it again after an X-Plane update, so the
 analog variant follows the stock aircraft.
 
 A livery only changes the paint: ATC keeps using the call sign set for the aircraft in X-Plane (**Customize** in the

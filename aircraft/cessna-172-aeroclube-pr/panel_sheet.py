@@ -1,8 +1,9 @@
 """Rework the metal sheet of the stock Cessna 172 SP panel, for `analog_panel.py`.
 
-The sheet has real holes for the round gauges and painted black areas behind the other units. To move gauges, a
-piece of the sheet with its holes and screws is copied to the new place, the sheet behind it is cut away, and flat
-covers in the paint of the sheet close what was left open. Everything uses the stock texture, so it matches.
+The sheet has real holes for the round gauges and painted black areas behind the other units. To move or repeat
+something, a piece of the sheet with its holes and screws is copied to the new place, flush, and the sheet there is
+cut away. The textures get a copy of the same piece, with the shade of the paint around the new place, so no edge
+shows. Flat covers in the paint of the sheet close what was left open.
 """
 
 import sys
@@ -11,8 +12,9 @@ import numpy as np
 
 FLUSH = 0.0010          # how far a corner may be from the plane of the sheet
 RELIEF = -0.0060, 0.0080        # how far the edges of the holes reach behind it, screws and breakers in front
-RAISED = 0.0020         # thickness of the added pieces
-OVERLAP = 0.0040        # how much the moved piece covers the edge of the cut
+RAISED = 0.0020         # thickness of the covers
+TEXTURE = 4096          # pixels, the size of the stock panel textures
+EDGE = 9                # pixels averaged along the edges of a piece, against the grain of the paint
 
 
 def clip(polygon, axis, limit, keep_above):
@@ -67,6 +69,7 @@ class Sheet:
         self.on_sheet = flat & (np.abs(above) < FLUSH).all(1)
         self.relief = ~self.on_sheet & ((above > RELIEF[0]) & (above < RELIEF[1])).all(1)      # screws, breakers, edges of the holes
         self.triangles, self.holes, self.added = triangles, [], []
+        self.copies, self.covers = [], []
 
     def z(self, x, y):
         return self.depth[0] * x + self.depth[1] * y + self.depth[2]
@@ -88,19 +91,44 @@ class Sheet:
             self.polygon(np.array([[bx, by, self.z(bx, by) + back, *n, *uv[1]], [bx, by, self.z(bx, by) + front, *n, *uv[1]],
                                    [ax, ay, self.z(ax, ay) + front, *n, *uv[0]], [ax, ay, self.z(ax, ay) + back, *n, *uv[0]]]))
 
-    def move(self, piece, dx, dy):
-        """Copy a rectangle of the sheet, holes included, and cut the sheet behind the copy."""
+    def move(self, piece, dx, dy, blend=True):
+        """Copy a rectangle of the sheet, holes included, in place of the sheet at the new position."""
         x0, y0, x1, y1 = piece
-        parts = [inside(self.triangles[k], *piece) for k in self.overlapping(*piece)]
         x, y = self.triangles[:, :, 0], self.triangles[:, :, 1]
+        parts = [inside(self.triangles[k], *piece) for k in self.overlapping(*piece)]
         parts += list(self.triangles[self.relief & ((x > x0) & (x < x1) & (y > y0) & (y < y1)).all(1)])
+        shift = np.round((np.array([dx, dy]) @ self.uv[:2]) * TEXTURE) / TEXTURE        # whole pixels stay sharp
         for part in parts:
             if len(part) > 2:
-                rise = self.z(dx, dy) - self.z(0, 0) + RAISED
-                self.polygon(part + np.array([dx, dy, rise, 0, 0, 0, 0, 0]))
-        x0, y0, x1, y1 = x0 + dx, y0 + dy, x1 + dx, y1 + dy
-        self.rim(np.array([(x0, y0), (x0, y1), (x1, y1), (x1, y0)]), (-dx, -dy))
-        self.holes.append((x0 + OVERLAP, y0 + OVERLAP, x1 - OVERLAP, y1 - OVERLAP))
+                part = part + np.array([dx, dy, self.z(dx, dy) - self.z(0, 0), 0, 0, 0, 0, 0])
+                planar = np.c_[part[:, 0] - dx, part[:, 1] - dy, np.ones(len(part))] @ self.uv
+                if np.abs(planar - part[:, 6:8]).max() < 0.002:         # not the parts with a texture of their own
+                    part[:, 6:8] += shift
+                self.polygon(part)
+        self.holes.append((x0 + dx, y0 + dy, x1 + dx, y1 + dy))
+        self.copies.append((piece, shift, blend))
+
+    def paint(self, image, blend):
+        """Copy the moved pieces in one of the textures; `blend` gives them the shade of the paint around them."""
+        source, out = image.astype(float), image.copy()
+        for (x0, y0, x1, y1), shift, blend_piece in self.copies:
+            (u0, v0), (u1, v1) = (np.array([x, y, 1]) @ self.uv for x, y in ((x0, y0), (x1, y1)))
+            left, right = (round(u * TEXTURE) for u in (u0, u1))
+            top, bottom = (round((1 - v) * TEXTURE) for v in (v1, v0))
+            across, down = (np.round(shift * (TEXTURE, -TEXTURE))).astype(int)
+            old = source[top:bottom, left:right]
+            new = source[top + down:bottom + down, left + across:right + across]
+            if blend and blend_piece:
+                old = np.dstack([old[..., :3] / np.maximum(shade(old), 1) * shade(new), old[..., 3:]])
+            out[top + down:bottom + down, left + across:right + across] = np.clip(np.round(old), 0, 255)
+        rows, columns = np.mgrid[:TEXTURE, :TEXTURE]
+        for (x, y, radius), shift in self.covers:
+            u, v = np.array([x, y, 1]) @ self.uv
+            reach = radius * self.uv[0, 0] * TEXTURE + 3
+            disc = np.hypot(columns - u * TEXTURE, rows - (1 - v) * TEXTURE) < reach
+            across, down = (np.round(shift * (TEXTURE, -TEXTURE))).astype(int)
+            out[disc] = image[rows[disc] + down, columns[disc] + across]
+        return out
 
     def cut(self):
         """Cut every hole out of the sheet; returns the triangles replaced by what is left of them."""
@@ -111,15 +139,18 @@ class Sheet:
                 parts = [left for part in parts for left in outside(part, *hole)]
             for part in parts:
                 self.polygon(part)
+        x, y = self.triangles[:, :, 0], self.triangles[:, :, 1]
+        for x0, y0, x1, y1 in self.holes:           # screws of what was there before
+            gone += np.where(self.relief & ((x > x0) & (x < x1) & (y > y0) & (y < y1)).all(1))[0].tolist()
         return gone
 
-    def cover(self, outline, paint):
-        """A flat piece over the sheet, painted like the sheet at an offset from it."""
-        outline = np.asarray(outline, float)
-        x, y = outline.T
-        uv = np.c_[x + paint[0], y + paint[1], np.ones(len(x))] @ self.uv
-        self.polygon(np.c_[x, y, self.z(x, y) + RAISED, np.tile(self.normal, (len(x), 1)), uv])
-        self.rim(outline, paint)
+    def cover(self, x, y, radius, paint):
+        """A flat disc over a hole of the sheet, painted like the sheet at an offset from it."""
+        outline = circle(x, y, radius)
+        uv = np.c_[outline, np.ones(len(outline))] @ self.uv
+        self.polygon(np.c_[outline, self.z(*outline.T) + RAISED, np.tile(self.normal, (len(outline), 1)), uv])
+        self.rim(outline, (0, 0))
+        self.covers.append(((x, y, radius), np.array(paint) @ self.uv[:2]))
 
     def text(self):
         """The object with the cut triangles collapsed and the new ones drawn right after the batch they came from."""
@@ -149,10 +180,22 @@ class Sheet:
                           *self.lines[batch + 1:], ""])
 
 
+def shade(area):
+    """The paint of a rectangle without what is on it, interpolated from its four edges (a Coons patch)."""
+    def smooth(line):
+        padded = np.pad(line, ((EDGE, EDGE), (0, 0)), mode="edge")
+        return np.stack([np.convolve(c, np.ones(2 * EDGE + 1) / (2 * EDGE + 1), "valid") for c in padded.T], -1)
+
+    area = area[..., :3]
+    top, bottom, left, right = (smooth(np.median(x, axis=axis)) for x, axis in (
+        (area[:3], 0), (area[-3:], 0), (area[:, :3], 1), (area[:, -3:], 1)))
+    s, t = np.linspace(0, 1, len(top))[None, :, None], np.linspace(0, 1, len(left))[:, None, None]
+    corners = [(a + b) / 2 for a, b in ((top[0], left[0]), (top[-1], right[0]), (bottom[0], left[-1]),
+                                        (bottom[-1], right[-1]))]
+    return ((1 - t) * top[None] + t * bottom[None] + (1 - s) * left[:, None] + s * right[:, None]
+            - (1 - t) * ((1 - s) * corners[0] + s * corners[1]) - t * ((1 - s) * corners[2] + s * corners[3]))
+
+
 def circle(x, y, radius, sides=32):
     a = -np.arange(sides) * 2 * np.pi / sides           # clockwise, seen by the pilot
     return np.c_[x + radius * np.cos(a), y + radius * np.sin(a)]
-
-
-def rectangle(x0, y0, x1, y1):
-    return [(x0, y0), (x0, y1), (x1, y1), (x1, y0)]

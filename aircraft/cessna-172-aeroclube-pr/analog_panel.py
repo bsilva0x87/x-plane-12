@@ -12,7 +12,7 @@ hour meter go to the right side, and the ADF receiver joins the radio stack. Fil
   Cessna_172SP_analog.acf            the stock aircraft without autopilot, with the radios and plates on the panel
   Cessna_172SP_analog_cockpit.obj    the stock click areas, with those of the new units instead of the removed ones
   Cessna_172SP_analog*, fmod/...     copies of the other files X-Plane looks up by the .acf name
-  objects/cockpit_panel_analog.obj   the stock panel with its sheet reworked by `panel_sheet.py`
+  objects/cockpit_panel_analog*      the stock panel with its sheet reworked by `panel_sheet.py`, and its textures
   objects/instruments/analog_panel/  the new and the moved units, the plates and the textures these need
 """
 
@@ -24,7 +24,7 @@ from pathlib import Path
 import numpy as np
 from PIL import Image
 
-from panel_sheet import Sheet, circle, rectangle
+from panel_sheet import TEXTURE, Sheet
 
 STOCK, ANALOG = "Cessna_172SP", "Cessna_172SP_analog"
 NAME, DESCRIPTION = "Cessna Skyhawk (Analog)", "Cessna 172 SP Skyhawk - 180HP - analog panel, no GPS, no autopilot"
@@ -39,15 +39,16 @@ TRANSPONDER = (0.0873, 0.0368, 0.6030)
 PLATES = {"blanking_plate_upper": (0.0010, 0.1255, 0.1732, 0.1758),       # x0, y0, x1, y1; between the ADF
           "blanking_plate_lower": (0.0010, 0.0742, 0.1732, 0.1245)}       # receiver and the transponder
 # The tachometer and the ADF indicator move together with the piece of the sheet they are mounted on.
-GAUGES, GAUGE_PIECE = (0.4000, 0.1950, 0.0044), (-0.2095, 0.0595, -0.0165, 0.1505)
+GAUGES, GAUGE_PIECE = (0.4000, 0.1950, 0.0024), (-0.2095, 0.0595, -0.0165, 0.1505)
 # The breaker panel at the lower left is repeated at the lower right, mirrored in place but not in content.
-BREAKERS, BREAKER_PIECE = (0.8015, 0.0), (-0.5095, 0.0570, -0.2920, 0.1000)
-# The seat lock warning, repeated for the right seat; the short last line apart, to leave out the shadow of the yoke.
-WARNING, WARNING_PIECES = (0.6649, 0.0), ((-0.3785, 0.1194, -0.2877, 0.1446), (-0.3785, 0.1146, -0.3390, 0.1194))
+BREAKERS, BREAKER_PIECE = (0.8015, 0.0), (-0.5082, 0.0588, -0.2928, 0.0990)
+# The seat lock warning, repeated for the right seat.
+WARNING, WARNING_PIECE = (0.6649, 0.0), (-0.3792, 0.1136, -0.2857, 0.1454)
 # Covers for the places left behind, each with the offset to a part of the sheet whose shade matches.
 OLD_GAUGES, GAUGE_HOLE = {(-0.1615, 0.1085): (0.4850, -0.0200), (-0.0675, 0.1085): (0.4150, -0.0150)}, 0.0425
 ADF_RECEIVER, HOBBS = (-0.1934, -0.1203, 0.0060), (-0.1905, -0.0345, -0.0004)
-OLD_HOBBS, HOBBS_PAINT = (0.4080, 0.2240, 0.4545, 0.2560), (0.0250, -0.0350)
+# A plain piece of the sheet, and the way from it to the old place of the hour meter.
+PLAIN_PIECE, OLD_HOBBS = (0.3300, 0.1751, 0.3939, 0.2134), (0.0692, 0.0450)
 MOVED = {"engine_RPM/engine_RPM_ag": GAUGES, "vor_glideslope_adf/adf1_ag": GAUGES,
          "adf_receiver_bking/adf_receiver_bking": ADF_RECEIVER, "hobbs_meter/hobbs_meter": HOBBS}
 MOVED_CLICKS = {r"radios/adf1_card_": (GAUGES, 1), r"stby_adf1_|adf1_power|adf1_standy": (ADF_RECEIVER, 6)}
@@ -144,17 +145,28 @@ def move_clicks(text):
     return "\n".join(lines)
 
 
-def panel(text):
-    """The stock panel with the gauges' piece of the sheet moved and the places left behind covered."""
+def panel(objects):
+    """The stock panel with pieces of the sheet moved or repeated and the places left behind covered."""
+    text = (objects / "cockpit_panel.obj").read_text(encoding="utf-8")
     sheet = Sheet(text)
     sheet.move(GAUGE_PIECE, *GAUGES[:2])
-    sheet.move(BREAKER_PIECE, *BREAKERS)
-    for piece in WARNING_PIECES:
-        sheet.move(piece, *WARNING)
+    sheet.move(BREAKER_PIECE, *BREAKERS, blend=False)
+    sheet.move(WARNING_PIECE, *WARNING)
     for (x, y), paint in OLD_GAUGES.items():
-        sheet.cover(circle(x, y, GAUGE_HOLE), paint)
-    sheet.cover(rectangle(*OLD_HOBBS), HOBBS_PAINT)
-    return sheet.text()
+        sheet.cover(x, y, GAUGE_HOLE, paint)
+    sheet.move(PLAIN_PIECE, *OLD_HOBBS)
+    for stock, blend in (("cockpit.dds", True), ("cockpit_LIT.dds", False), ("cockpit_NRM.png", False)):
+        image = np.asarray(Image.open(objects / stock).convert("RGBA"))
+        if image.shape[:2] != (TEXTURE, TEXTURE):
+            sys.exit(f"unexpected stock file: {stock} is not {TEXTURE} pixels wide")
+        name = f"cockpit_panel_analog{Path(stock).stem.removeprefix('cockpit')}.png"
+        Image.fromarray(sheet.paint(image, blend)).save(objects / name, compress_level=3)
+        text = f"{Path(stock).stem}.png"
+        at = [i for i, x in enumerate(sheet.lines) if x.startswith("TEXTURE") and x.split()[1] == text]
+        if len(at) != 1:
+            sys.exit(f"unexpected stock file: the panel does not use {text}")
+        sheet.lines[at[0]] = f"{sheet.lines[at[0]].split()[0]} {name}"
+    (objects / "cockpit_panel_analog.obj").write_text(sheet.text(), encoding="utf-8")
 
 
 def add_clicks(text, piper, wanted, expected, places):
@@ -275,8 +287,7 @@ def main(folder):
     for path in MOVED:
         text = (folder / "objects" / "instruments" / f"{path}.obj").read_text(encoding="utf-8")
         (parts / f"{path.split('/')[1]}.obj").write_text(moved_unit(text, path), encoding="utf-8")
-    text = (folder / "objects" / "cockpit_panel.obj").read_text(encoding="utf-8")
-    (folder / "objects" / "cockpit_panel_analog.obj").write_text(panel(text), encoding="utf-8")
+    panel(folder / "objects")
     for source, part, expected, places in (
             ("com_nav_bking", "com_nav_radios", "com1_frequency", radio_places),
             ("transponder_bking", "transponder_knobs", "transponder_code", [(TRANSPONDER,)])):
