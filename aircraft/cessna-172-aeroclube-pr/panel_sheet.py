@@ -12,7 +12,7 @@ import numpy as np
 
 FLUSH = 0.0010          # how far a corner may be from the plane of the sheet
 RELIEF = -0.0060, 0.0080        # how far the edges of the holes reach behind it, screws and breakers in front
-RAISED = 0.0020         # thickness of the covers
+RAISED = 0.0002         # how far the covers lie above the sheet, too little for an edge that catches the light
 TEXTURE = 4096          # pixels, the size of the stock panel textures
 EDGE = 9                # pixels averaged along the edges of a piece, against the grain of the paint
 
@@ -92,15 +92,6 @@ class Sheet:
     def polygon(self, corners):
         self.added += [corners[[0, i, i + 1]] for i in range(1, len(corners) - 1)]
 
-    def rim(self, corners, paint):
-        """Side walls from a raised outline (clockwise, seen by the pilot) back to the sheet."""
-        for (ax, ay), (bx, by) in zip(corners, np.roll(corners, -1, axis=0)):
-            n = np.array([ay - by, bx - ax, 0]) / np.hypot(bx - ax, by - ay)
-            uv = [np.array([x + paint[0], y + paint[1], 1]) @ self.uv for x, y in ((ax, ay), (bx, by))]
-            front, back = RAISED, -0.0005
-            self.polygon(np.array([[bx, by, self.z(bx, by) + back, *n, *uv[1]], [bx, by, self.z(bx, by) + front, *n, *uv[1]],
-                                   [ax, ay, self.z(ax, ay) + front, *n, *uv[0]], [ax, ay, self.z(ax, ay) + back, *n, *uv[0]]]))
-
     def move(self, piece, dx, dy, blend=True):
         """Copy a rectangle of the sheet, holes included, in place of the sheet at the new position."""
         x0, y0, x1, y1 = piece
@@ -159,7 +150,6 @@ class Sheet:
         outline = circle(x, y, radius)
         uv = np.c_[outline, np.ones(len(outline))] @ self.uv
         self.polygon(np.c_[outline, self.z(*outline.T) + RAISED, np.tile(self.normal, (len(outline), 1)), uv])
-        self.rim(outline, (0, 0))
         self.covers.append(((x, y, radius), np.array(paint) @ self.uv[:2]))
 
     def text(self):
