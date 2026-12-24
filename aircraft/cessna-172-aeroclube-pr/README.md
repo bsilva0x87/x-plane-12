@@ -58,8 +58,8 @@ autopilot are gone, screens and click areas included. Every livery in the folder
   at the bottom of it. Knobs and buttons moved along. The six flight instruments and the two VOR indicators already
   matched and stay in place, and so do the digital clock and the engine and fuel gauges at the left.
 - **Breakers:** the avionics breaker panel of the lower left is repeated at the lower right. Like the stock one, it is
-  only decoration.
-- **Panel sheet:** `panel_sheet.py` moves the piece of the sheet that holds the two gauges, copies the breaker panel and
+  only decoration. The seat lock warning is repeated above it, for the right seat.
+- **Panel sheet:** `panel_sheet.py` moves the piece of the sheet that holds the two gauges, copies the breaker panel and the warning, and
   covers the places left behind, all in the stock texture. The result is `objects/cockpit_panel_analog.obj`.
 - **Blanking plates:** two black plates with screws close the free space between the ADF receiver and the transponder.
 - **Autopilot:** the variant is set up as an aircraft without one, so joystick buttons should not engage it either. The
