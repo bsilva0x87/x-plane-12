@@ -42,6 +42,60 @@ def texture(name):
     return None
 
 
+def image(nodes, path, data=False):
+    tex = nodes.new("ShaderNodeTexImage")
+    tex.image = bpy.data.images.load(str(path), check_existing=True)
+    tex.image.alpha_mode = "CHANNEL_PACKED"
+    if data:
+        tex.image.colorspace_settings.name = "Non-Color"
+    return tex
+
+
+def roughness(mat, tex_name):
+    """Roughness from the gloss in the alpha of the normal map."""
+    nodes, links = mat.node_tree.nodes, mat.node_tree.links
+    gloss = image(nodes, texture(Path(tex_name).stem + "_NRM"), data=True)
+    ramp = nodes.new("ShaderNodeMapRange")
+    ramp.inputs["To Min"].default_value, ramp.inputs["To Max"].default_value = 0.75, 0.03
+    links.new(gloss.outputs["Alpha"], ramp.inputs["Value"])
+    return ramp.outputs["Result"]
+
+
+def window_glass(mat, tex_name):
+    """X-Plane's BLEND_GLASS: alpha fades only the diffuse color; the reflection on top keeps its full strength."""
+    nodes, links = mat.node_tree.nodes, mat.node_tree.links
+    mat.surface_render_method = "BLENDED"
+    color = image(nodes, texture(tex_name))
+    clear, tint, shine = (nodes.new(f"ShaderNodeBsdf{k}") for k in ("Transparent", "Diffuse", "Glossy"))
+    links.new(color.outputs["Color"], tint.inputs["Color"])
+    links.new(roughness(mat, tex_name), shine.inputs["Roughness"])
+    pane, both, fresnel = nodes.new("ShaderNodeMixShader"), nodes.new("ShaderNodeMixShader"), nodes.new("ShaderNodeFresnel")
+    fresnel.inputs["IOR"].default_value = 1.9     # about 0.10 head-on, as the texture asks for
+    links.new(color.outputs["Alpha"], pane.inputs[0])
+    links.new(clear.outputs[0], pane.inputs[1])
+    links.new(tint.outputs[0], pane.inputs[2])
+    links.new(fresnel.outputs[0], both.inputs[0])
+    links.new(pane.outputs[0], both.inputs[1])
+    links.new(shine.outputs[0], both.inputs[2])
+    links.new(both.outputs[0], nodes["Material Output"].inputs["Surface"])
+
+
+def sky(ground, horizon, zenith):
+    """A plain ground and sky for the glass to reflect."""
+    nodes, links = world.node_tree.nodes, world.node_tree.links
+    where, split, ramp = (nodes.new(f"ShaderNode{k}") for k in ("TexCoord", "SeparateXYZ", "ValToRGB"))
+    half = nodes.new("ShaderNodeMapRange")
+    half.inputs["From Min"].default_value = -1
+    links.new(where.outputs["Generated"], split.inputs[0])
+    links.new(split.outputs["Z"], half.inputs["Value"])
+    links.new(half.outputs["Result"], ramp.inputs[0])
+    stops = ramp.color_ramp.elements
+    stops[0].position, stops[0].color = 0.49, (*ground, 1)
+    stops[1].position, stops[1].color = 0.51, (*horizon, 1)
+    stops.new(0.80).color = (*zenith, 1)
+    links.new(ramp.outputs[0], background.inputs["Color"])
+
+
 def load(name):
     path = aircraft / "objects" / f"{name}.obj"
     tex_name = None
@@ -69,16 +123,16 @@ def load(name):
     nodes, links = mat.node_tree.nodes, mat.node_tree.links
     bsdf = nodes["Principled BSDF"]
     if name == "glass_out":
-        bsdf.inputs["Base Color"].default_value = (0.25, 0.40, 0.42, 1)
-        bsdf.inputs["Alpha"].default_value = 0.35
-        bsdf.inputs["Roughness"].default_value = 0.05
+        window_glass(mat, tex_name)
     else:
         found = texture(tex_name) if tex_name else None
         if found:
             tex = nodes.new("ShaderNodeTexImage")
             tex.image = bpy.data.images.load(str(found))
             links.new(tex.outputs["Color"], bsdf.inputs["Base Color"])
-        bsdf.inputs["Roughness"].default_value = 0.32 if not name.startswith("cockpit") else 0.7
+        bsdf.inputs["Roughness"].default_value = 0.7
+        if not name.startswith("cockpit"):
+            links.new(roughness(mat, tex_name), bsdf.inputs["Roughness"])
     ob.data.materials.append(mat)
     return ob
 
@@ -130,7 +184,7 @@ def render(path):
 def review(out):
     out.mkdir(parents=True, exist_ok=True)
     load("fuselage_gear")
-    background.inputs["Color"].default_value = (0.55, 0.66, 0.82, 1)
+    sky((0.30, 0.30, 0.29), (0.80, 0.86, 0.95), (0.28, 0.46, 0.80))
     background.inputs["Strength"].default_value = 0.75
     sun.data.energy = 2.6
     engines = {e.identifier for e in bpy.types.RenderSettings.bl_rna.properties["engine"].enum_items}
@@ -149,6 +203,13 @@ def review(out):
         "cowl_right": ((6, 0.0, 0.1), (0, 0.0, -0.05), 50, 2.9, 60),
         "tail_left": ((-6, -5.2, 0.6), (0, -5.2, 0.6), 50, 3.8, -60),
         "tail_right": ((6, -5.2, 0.6), (0, -5.2, 0.6), 50, 3.8, 60),
+        "windows": ((-4.6, 1.9, 1.0), (0, -1.0, 0.35), 50, None, -40),
+        "lamp_left": ((-6.9, 0.1, 0.95), (-5.4, -0.95, 0.78), 60, None, -60),
+        "lamp_right": ((6.9, 0.1, 0.95), (5.4, -0.95, 0.78), 60, None, 60),
+        "landing_light": ((-2.9, 1.0, 0.75), (-2.7, -0.6, 0.70), 70, None, -20),
+        "beacon": ((-1.1, -5.4, 1.75), (0, -6.2, 1.53), 90, None, -60),
+        "tip_left": ((-9, -1.28, 0.79), (-5.4, -1.28, 0.79), 50, 1.3, -60),
+        "tip_right": ((9, -1.28, 0.79), (5.4, -1.28, 0.79), 50, 1.3, 60),
         "wing_tip": ((7.6, -0.6, 1.0), (5.4, -1.3, 0.78), 50, None, 80),
     }
     only = argv[argv.index("--only") + 1].split(",") if "--only" in argv else views
@@ -186,7 +247,7 @@ def write_icon(picture, size, box_width, top, path):
 
 
 def icons():
-    background.inputs["Color"].default_value = (0.5, 0.55, 0.62, 1)
+    sky((0.36, 0.36, 0.36), (0.72, 0.78, 0.86), (0.36, 0.46, 0.64))
     background.inputs["Strength"].default_value = 0.45
     sun.data.energy = 3.6
     sun.rotation_euler = (math.radians(45), 0, math.radians(150))

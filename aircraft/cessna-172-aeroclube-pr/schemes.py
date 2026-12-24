@@ -197,11 +197,11 @@ class JSS:
     @classmethod
     def wing_tip_art(cls, c):
         """Blue nose, then a yellow panel edged in white with a black `cessna`; the canvas is the same side view."""
-        c.polygon([(1.035, 0.60), (1.035, 0.785), *curve([(1.045, 0.812), (1.090, 0.834), (1.200, 0.844),
+        c.polygon([(1.035, 0.60), (1.035, 0.785), *curve([(1.045, 0.812), (1.090, 0.834), (1.200, 0.850),
                                                          (1.450, 0.856)]), (FAR, 0.90), (FAR, 0.60)], cls.WHITE)
-        c.polygon([(1.075, 0.60), (1.075, 0.780), *curve([(1.083, 0.804), (1.120, 0.822), (1.300, 0.826), (1.550, 0.806),
+        c.polygon([(1.075, 0.60), (1.075, 0.780), *curve([(1.083, 0.804), (1.120, 0.827), (1.300, 0.835), (1.550, 0.818),
                                                          (1.830, 0.765)]), (FAR, 0.765), (FAR, 0.60)], cls.YELLOW)
-        c.letters("cessna", 1.370, 0.775, cls.BLACK, height=0.036, width=0.045, weight=0.0095, gap=0.010, cut=0.010,
+        c.letters("cessna", 1.400, 0.786, cls.BLACK, height=0.036, width=0.045, weight=0.0095, gap=0.010, cut=0.010,
                   rounded=True, slant=0.12)
 
 
@@ -287,7 +287,7 @@ class BBE:
     @classmethod
     def wing_tip_art(cls, c):
         """`cessna` on the outer edge of the wing tips; the canvas is the same side view."""
-        c.letters("cessna", 1.42, 0.780, cls.WHITE, height=0.036, width=0.050, weight=0.0095, gap=0.011, cut=0.011,
+        c.letters("cessna", 1.440, 0.786, cls.WHITE, height=0.036, width=0.050, weight=0.0095, gap=0.011, cut=0.011,
                   rounded=True, slant=0.12)
 
 

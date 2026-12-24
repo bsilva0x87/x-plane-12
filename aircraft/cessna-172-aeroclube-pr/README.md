@@ -56,7 +56,8 @@ For each livery `install.sh`:
 
 1. creates `liveries/Aeroclube <tail>` in the stock Cessna 172 SP folder;
 2. runs `paint_livery.py`, which writes `objects/fuselage.png` (4096 px), and `objects/wings.png` for the wing
-   tips; textures that do not change are copied from the stock `full_white` livery;
+   tips and lamps, and `objects/glass_out.png` with its normal map for the windows; `broken.dds` is copied from the stock
+   `full_white` livery;
 3. runs `blender_render.py --icons` for the picker icons of the three variants, in the stock style. `BLENDER`
    overrides the Blender path; without Blender the liveries show the aircraft's own icon.
 
@@ -69,12 +70,15 @@ aircraft picker). Set it to `PR-JSS` or `PR-BBE` there if you want them to match
 ## How the painting works
 
 The stock `full_white` livery holds only shading, rivets, panel lines and grime, so the new paint is multiplied into it
-and all of that stays visible. Tires, vents, placards and lights keep their stock look.
+and all of that stays visible. Tires, vents and placards keep their stock look.
 
 - `shapes.py`: drawing helpers. A canvas is a side view of one side of the aircraft, in meters (`z` aft and `y` up, as
   in the OBJ files); the right side is mirrored but its text still reads left to right.
 - `schemes.py`: the two schemes. Colors, curves, positions and lettering are the constants of the `JSS` and `BBE`
   classes: edit them and run the script again to nudge anything.
+- `glass.py`: windows and lamps, the same on both liveries. The panes lose most of the stock gray haze and scratches and
+  reflect a little more; the beacon, navigation, landing, taxi and strobe lenses get deeper color and contrast. `CLEAR`,
+  `REFLECTANCE` and `SCRATCHES` tune the panes. Light output and night textures stay as in the stock aircraft.
 - `paint_livery.py`: finds the 3D point of every texel with `obj8.py` (shared with
   [`../cirrus-sr22-flyuni`](../cirrus-sr22-flyuni/README.md)) and takes its color from the side view.
 
@@ -94,7 +98,7 @@ blender -b --factory-startup --python blender_render.py -- \
   "$XPLANE_ROOT/Aircraft/Laminar Research/Cessna 172 SP" "Aeroclube PR-JSS" --review /tmp/c172-review
 ```
 
-It renders both sides, the three-quarter views, top, belly and close-ups of the cowling, the tail and a wing tip. Add
+It renders both sides, the three-quarter views, top, belly and close-ups of the cowling, tail, wing tips, windows and lamps. Add
 `--only left,tail_left` to render some of them. On macOS, `blender` is
 `/Applications/Blender.app/Contents/MacOS/Blender`.
 

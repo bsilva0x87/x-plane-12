@@ -7,7 +7,8 @@ user's own disk, whose texture holds only shading, rivets and panel lines, and m
   * `schemes.py` draws each side of the aircraft in a side view, in meters
   * every texel of the fuselage, wheel fairing, spinner and wing tip textures knows the 3D point it lands on
     (`obj8.py`, shared with the SR22 liveries), so the side views are projected back through those points
-  * dark and colored parts of the stock texture (tires, vents, placards, beacon) are kept as they are
+  * dark and colored parts of the stock texture (tires, vents, placards) are kept as they are
+  * `glass.py` makes the windows clearer and more reflective and repaints the lenses of the lamps
 
 See README.md for the full procedure.
 """
@@ -28,6 +29,7 @@ from scipy.sparse.csgraph import connected_components
 
 HERE = Path(__file__).resolve().parent
 sys.path[:0] = [str(HERE), str(HERE.parent / "cirrus-sr22-flyuni")]
+import glass  # noqa: E402
 import obj8  # noqa: E402
 from schemes import SCHEMES  # noqa: E402
 from shapes import PPM, Y1, Z0, Canvas, Emblem  # noqa: E402
@@ -73,6 +75,22 @@ def select_parts(mesh, test):
     return tuple(a[keep] for a in mesh)
 
 
+def finder(mesh):
+    """Function that returns the parts lying whole between two corners, given in meters."""
+    labels = parts(mesh[0])
+    n = labels.max() + 1
+    lo, hi = np.full((n, 3), np.inf), np.full((n, 3), -np.inf)
+    np.minimum.at(lo, labels, mesh[0].min(1))
+    np.maximum.at(hi, labels, mesh[0].max(1))
+
+    def find(a, b):
+        k = ((lo >= a) & (hi <= b)).all(1)[labels]
+        if not k.any():
+            raise SystemExit("a lamp was not found: this X-Plane version needs new positions")
+        return tuple(m[k] for m in mesh)
+    return find
+
+
 def sample(img, side, z, y):
     """Bilinear lookup of a side view at points in meters."""
     a = np.asarray(img, np.float32)
@@ -105,6 +123,14 @@ def finish(base, paint, touched):
     return Image.fromarray(np.clip(out + 0.5, 0, 255).astype(np.uint8))
 
 
+def with_lamps(painted, base, lamps):
+    """Put the repainted lamps over the finished texture."""
+    changed = (lamps != base).any(-1)
+    out = np.array(painted)
+    out[changed] = lamps[changed] + 0.5
+    return Image.fromarray(out)
+
+
 def smooth(img):
     """Soften the hard polygon edges of a view by about one texel."""
     return Image.fromarray(ndimage.gaussian_filter(np.asarray(img), (1.1, 1.1, 0)))
@@ -119,17 +145,24 @@ def paint(aircraft, schemes, logo):
     wings = wings.resize((wings.width * WING_SCALE, wings.height * WING_SCALE), Image.BICUBIC)
 
     # fuselage, fin and rudder; the antennas and other small parts keep the stock white
-    body = select_parts(obj8.read_obj8(objects / "fuselage.obj"), lambda lo, hi: (hi - lo).max() > 1.0)
+    fuselage_mesh, wings_mesh = obj8.read_obj8(objects / "fuselage.obj"), obj8.read_obj8(objects / "wings.obj")
+    body = select_parts(fuselage_mesh, lambda lo, hi: (hi - lo).max() > 1.0)
     pants = select_parts(obj8.read_obj8(objects / "fuselage_gear.obj"),
                          lambda lo, hi: hi[2] - lo[2] > 0.5 and hi[1] < -0.7)
     spinner = select_parts(obj8.read_obj8(objects / "fuselage_prop.obj"),
                            lambda lo, hi: max(abs(lo[:2]).max(), abs(hi[:2]).max()) < 0.2)
-    tips = select_parts(obj8.read_obj8(objects / "wings.obj"),
+    tips = select_parts(wings_mesh,
                         lambda lo, hi: min(abs(lo[0]), abs(hi[0])) > WING_TIP_X and hi[2] - lo[2] > 0.4)  # not the lights
     maps = {k: obj8.uv_maps(*mesh, size) for k, mesh, size in (
         ("body", body, fuselage.width), ("pants", pants, fuselage.width), ("spinner", spinner, fuselage.width),
         ("tips", tips, wings.width))}
     emblem = Emblem(logo)
+    panes, panes_normal = glass.windows(Image.open(objects / "glass_out.dds").convert("RGBA"),
+                                        Image.open(objects / "glass_out_NRM.png").convert("RGBA"))
+    fuselage_base, wings_base = np.array(fuselage, np.float32), np.array(wings, np.float32)
+    lamps = {"fuselage": fuselage_base.copy(), "wings": wings_base.copy()}
+    glass.tail_lamps(lamps["fuselage"], finder(fuselage_mesh))
+    glass.wing_lamps(lamps["wings"], finder(wings_mesh))
 
     for key in schemes:
         s = SCHEMES[key]
@@ -138,24 +171,26 @@ def paint(aircraft, schemes, logo):
         out.mkdir(parents=True, exist_ok=True)
 
         views = {side: smooth(s.paint(side, emblem)) for side in ("left", "right")}
-        base = np.asarray(fuselage, np.float32)
+        base = fuselage_base
         color, touched = np.full_like(base, 255), np.zeros(base.shape[:2], bool)
         project(color, touched, maps["body"], views)
         project(color, touched, maps["pants"], views)
         cov = maps["spinner"][2]
         color[cov] = s.spinner
         touched |= cov
-        finish(base, color, touched).save(out / "fuselage.png")
+        with_lamps(finish(base, color, touched), base, lamps["fuselage"]).save(out / "fuselage.png")
 
         tip_views = {}
         for side in ("left", "right"):
             c = Canvas(side, s.wing_tip)
             s.wing_tip_art(c)
             tip_views[side] = smooth(c.img)
-        base = np.asarray(wings, np.float32)
+        base = wings_base
         color, touched = np.full_like(base, 255), np.zeros(base.shape[:2], bool)
         project(color, touched, maps["tips"], tip_views)
-        finish(base, color, touched).save(out / "wings.png")
+        with_lamps(finish(base, color, touched), base, lamps["wings"]).save(out / "wings.png")
+        panes.save(out / "glass_out.png")
+        panes_normal.save(out / "glass_out_NRM.png")
         (out / "wings.dds").unlink(missing_ok=True)      # left by an earlier version of this script
         clone(base_dir / "broken.dds", out / "broken.dds")
         print("wrote", folder)
