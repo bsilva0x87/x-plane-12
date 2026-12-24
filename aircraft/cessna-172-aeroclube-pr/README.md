@@ -53,11 +53,18 @@ autopilot are gone, screens and click areas included. Every livery in the folder
   the PA-18 on your disk, so that aircraft must be installed.
 - **Transponder:** the older unit of the PA-18, with a knob for each digit of the code, replaces the digital one. Its
   mode knob goes through off, standby, on, altitude and test.
-- **Blanking plates:** black plates with screws close the slots of the 430 and of the autopilot.
+- **Layout:** the instruments follow a Cessna 152. The tachometer and the ADF indicator sit at the top of the right side,
+  with the hour meter and the ADF receiver below them, and the transponder is at the bottom of the radio stack. Knobs and
+  buttons moved along. The six flight instruments and the two VOR indicators already matched and stay in place, and so
+  do the digital clock and the engine and fuel gauges at the left.
+- **Panel sheet:** `panel_sheet.py` moves the piece of the sheet that holds the two gauges and covers the places left
+  behind, all in the stock texture. The result is `objects/cockpit_panel_analog.obj`.
+- **Blanking plates:** two black plates with screws close the free space between radios and transponder.
 - **Autopilot:** the variant is set up as an aircraft without one, so joystick buttons should not engage it either. The
   heading bug stays, as a reminder on the directional gyro. The disconnect button on the yoke is still there but does
   nothing.
-- **Moving things:** `RADIOS`, `TRANSPONDER` and `PLATES` in `analog_panel.py` hold the positions, in meters.
+- **Moving things:** `RADIOS`, `TRANSPONDER`, `PLATES`, `GAUGES`, `ADF_RECEIVER` and `HOBBS` in `analog_panel.py` hold the
+  positions and offsets, in meters.
 - **Joystick profile:** X-Plane ties profiles to the aircraft name. Pick the profile of the Cessna 172SP once for this
   variant in **Settings > Joystick**.
 
@@ -83,8 +90,8 @@ For each livery `install.sh`:
    overrides the Blender path; without Blender the liveries show the aircraft's own icon.
 
 Running it again repaints from the stock livery; it never paints on top of its own output. Outside the
-two livery folders it only adds the files of the analog variant (`Cessna_172SP_analog*`, `fmod/Cessna_172SP_analog.snd`
-and `objects/instruments/analog_panel/`) and changes no stock file. Run it again after an X-Plane update, so the
+two livery folders it only adds the files of the analog variant (`Cessna_172SP_analog*`, `fmod/Cessna_172SP_analog.snd`,
+`objects/cockpit_panel_analog.obj` and `objects/instruments/analog_panel/`) and changes no stock file. Run it again after an X-Plane update, so the
 analog variant follows the stock aircraft.
 
 A livery only changes the paint: ATC keeps using the call sign set for the aircraft in X-Plane (**Customize** in the

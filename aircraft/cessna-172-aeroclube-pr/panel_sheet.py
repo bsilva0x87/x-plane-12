@@ -1,0 +1,150 @@
+"""Rework the metal sheet of the stock Cessna 172 SP panel, for `analog_panel.py`.
+
+The sheet has real holes for the round gauges and painted black areas behind the other units. To move gauges, a
+piece of the sheet with its holes and screws is copied to the new place, the sheet behind it is cut away, and flat
+covers in the paint of the sheet close what was left open. Everything uses the stock texture, so it matches.
+"""
+
+import sys
+
+import numpy as np
+
+FLUSH = 0.0010          # how far a corner may be from the plane of the sheet
+RELIEF = 0.0060         # how far the screws and the edges of the holes reach from it
+RAISED = 0.0020         # thickness of the added pieces
+OVERLAP = 0.0040        # how much the moved piece covers the edge of the cut
+
+
+def clip(polygon, axis, limit, keep_above):
+    """The part of a convex polygon on one side of x or y = limit; every vertex value is interpolated."""
+    out = []
+    for a, b in zip(polygon, np.roll(polygon, -1, axis=0)):
+        inside_a, inside_b = ((p[axis] >= limit) == keep_above for p in (a, b))
+        if inside_a:
+            out.append(a)
+        if inside_a != inside_b:
+            cut = a + (b - a) * (limit - a[axis]) / (b[axis] - a[axis])
+            cut[axis] = limit
+            out.append(cut)
+    return np.array(out).reshape(-1, len(polygon[0]))
+
+
+def inside(polygon, x0, y0, x1, y1):
+    for axis, limit, above in ((0, x0, True), (0, x1, False), (1, y0, True), (1, y1, False)):
+        if len(polygon):
+            polygon = clip(polygon, axis, limit, above)
+    return polygon
+
+
+def outside(polygon, x0, y0, x1, y1):
+    """The parts of a polygon left, right, below and above a rectangle."""
+    middle = inside(polygon, x0, -9, x1, 9)
+    parts = [clip(polygon, 0, x0, False), clip(polygon, 0, x1, True)]
+    if len(middle):
+        parts += [clip(middle, 1, y0, False), clip(middle, 1, y1, True)]
+    return [p for p in parts if len(p) > 2]
+
+
+class Sheet:
+    def __init__(self, text):
+        self.lines = text.rstrip().split("\n")
+        self.vertices = np.array([x.split()[1:9] for x in self.lines if x.startswith("VT")], float)
+        self.index = np.array([int(i) for x in self.lines if x.startswith("IDX") for i in x.split()[1:]])
+        triangles = self.vertices[self.index.reshape(-1, 3)]
+        # The plane of the sheet and its texture mapping, from the large corner triangles right of the radios.
+        flat = (triangles[:, :, 5] > 0.99).all(1) & (np.abs(triangles[:, :, 2] - 0.358) < 0.0035).all(1)
+        u, v = triangles[:, 1, :2] - triangles[:, 0, :2], triangles[:, 2, :2] - triangles[:, 0, :2]
+        area = np.abs(u[:, 0] * v[:, 1] - u[:, 1] * v[:, 0]) / 2
+        right = triangles[flat & (area > 4e-4) & (triangles[:, :, 0] > 0.17).all(1)
+                          & (triangles[:, :, 1] > 0.0395).all(1)].reshape(-1, 8)
+        fit = np.c_[right[:, :2], np.ones(len(right))]
+        self.depth = np.linalg.lstsq(fit, right[:, 2], rcond=None)[0]
+        self.uv = np.linalg.lstsq(fit, right[:, 6:8], rcond=None)[0]
+        self.normal = right[0, 3:6]
+        if len(right) < 9 or np.abs(fit @ self.depth - right[:, 2]).max() > FLUSH or np.abs(fit @ self.uv - right[:, 6:8]).max() > 0.002:
+            sys.exit("unexpected stock file: the panel sheet is not where it was")
+        above = np.abs(triangles[:, :, 2] - self.z(triangles[:, :, 0], triangles[:, :, 1]))
+        self.on_sheet = flat & (above < FLUSH).all(1)
+        self.relief = ~self.on_sheet & (above < RELIEF).all(1)      # screws and the edges of the holes
+        self.triangles, self.gone, self.added = triangles, set(), []
+
+    def z(self, x, y):
+        return self.depth[0] * x + self.depth[1] * y + self.depth[2]
+
+    def overlapping(self, x0, y0, x1, y1):
+        low, high = self.triangles[:, :, :2].min(1), self.triangles[:, :, :2].max(1)
+        hit = (low[:, 0] < x1) & (high[:, 0] > x0) & (low[:, 1] < y1) & (high[:, 1] > y0)
+        return np.where(hit & self.on_sheet)[0]
+
+    def polygon(self, corners):
+        self.added += [corners[[0, i, i + 1]] for i in range(1, len(corners) - 1)]
+
+    def rim(self, corners, paint):
+        """Side walls from a raised outline (clockwise, seen by the pilot) back to the sheet."""
+        for (ax, ay), (bx, by) in zip(corners, np.roll(corners, -1, axis=0)):
+            n = np.array([ay - by, bx - ax, 0]) / np.hypot(bx - ax, by - ay)
+            uv = [np.array([x + paint[0], y + paint[1], 1]) @ self.uv for x, y in ((ax, ay), (bx, by))]
+            front, back = RAISED, -0.0005
+            self.polygon(np.array([[bx, by, self.z(bx, by) + back, *n, *uv[1]], [bx, by, self.z(bx, by) + front, *n, *uv[1]],
+                                   [ax, ay, self.z(ax, ay) + front, *n, *uv[0]], [ax, ay, self.z(ax, ay) + back, *n, *uv[0]]]))
+
+    def move(self, piece, dx, dy):
+        """Copy a rectangle of the sheet, holes included, and cut the sheet behind the copy."""
+        x0, y0, x1, y1 = piece
+        parts = [inside(self.triangles[k], *piece) for k in self.overlapping(*piece)]
+        x, y = self.triangles[:, :, 0], self.triangles[:, :, 1]
+        parts += list(self.triangles[self.relief & ((x > x0) & (x < x1) & (y > y0) & (y < y1)).all(1)])
+        for part in parts:
+            if len(part) > 2:
+                rise = self.z(dx, dy) - self.z(0, 0) + RAISED
+                self.polygon(part + np.array([dx, dy, rise, 0, 0, 0, 0, 0]))
+        x0, y0, x1, y1 = x0 + dx, y0 + dy, x1 + dx, y1 + dy
+        self.rim(np.array([(x0, y0), (x0, y1), (x1, y1), (x1, y0)]), (-dx, -dy))
+        hole = x0 + OVERLAP, y0 + OVERLAP, x1 - OVERLAP, y1 - OVERLAP
+        for k in self.overlapping(*hole):
+            self.gone.add(int(k))
+            for part in outside(self.triangles[k], *hole):
+                self.polygon(part)
+
+    def cover(self, outline, paint):
+        """A flat piece over the sheet, painted like the sheet at an offset from it."""
+        outline = np.asarray(outline, float)
+        x, y = outline.T
+        uv = np.c_[x + paint[0], y + paint[1], np.ones(len(x))] @ self.uv
+        self.polygon(np.c_[x, y, self.z(x, y) + RAISED, np.tile(self.normal, (len(x), 1)), uv])
+        self.rim(outline, paint)
+
+    def text(self):
+        """The object with the cut triangles collapsed and the new ones drawn right after the batch they came from."""
+        index = self.index.reshape(-1, 3).copy()
+        index[sorted(self.gone)] = index[sorted(self.gone)][:, :1]
+        new = np.concatenate(self.added)
+        batch = None
+        for i, line in enumerate(self.lines):
+            if line.startswith("TRIS"):
+                start, count = map(int, line.split()[1:3])
+                if all(start <= 3 * k < start + count for k in self.gone):
+                    batch = i
+        if batch is None:
+            sys.exit("unexpected stock file: the panel sheet is drawn in several parts")
+        flat, extra = index.ravel(), np.arange(len(new)) + len(self.vertices)
+        order = np.concatenate([flat, extra])
+        head = [x for x in self.lines[:batch + 1] if not x.startswith(("VT", "IDX"))]
+        at = next(i for i, x in enumerate(head) if x.startswith("POINT_COUNTS"))
+        head[at] = f"POINT_COUNTS {len(self.vertices) + len(new)} 0 0 {len(order)}"
+        vertices = [x for x in self.lines if x.startswith("VT")]
+        vertices += ["VT " + " ".join(f"{v:.6f}" for v in p) for p in new]
+        tens = len(order) // 10 * 10
+        indices = ["IDX10 " + " ".join(map(str, order[i:i + 10])) for i in range(0, tens, 10)]
+        indices += [f"IDX {i}" for i in order[tens:]]
+        return "\n".join([*head[:at + 1], *vertices, *indices, *head[at + 1:], f"TRIS {len(flat)} {len(extra)}",
+                          *self.lines[batch + 1:], ""])
+
+
+def circle(x, y, radius, sides=32):
+    a = -np.arange(sides) * 2 * np.pi / sides           # clockwise, seen by the pilot
+    return np.c_[x + radius * np.cos(a), y + radius * np.sin(a)]
+
+
+def rectangle(x0, y0, x1, y1):
+    return [(x0, y0), (x0, y1), (x1, y1), (x1, y0)]

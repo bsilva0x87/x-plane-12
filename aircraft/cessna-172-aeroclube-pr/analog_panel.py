@@ -6,12 +6,14 @@ Usage: python3 analog_panel.py "<aircraft folder>"
 A livery can only replace textures, so the panel needs its own .acf. The new variant is derived from the steam-gauge
 one on your disk and shares its folder, objects, sounds, plugins and liveries; no stock file is changed. The slot of the
 530 gets two COM/NAV radios and the transponder is replaced, all with units of the stock Piper PA-18, and black blanking
-plates close the slots of the 430 and of the autopilot. Files written:
+plates close what is left free. The other instruments follow the layout of a Cessna 152: tachometer, ADF indicator, hour
+meter and ADF receiver go to the right side. Files written:
 
   Cessna_172SP_analog.acf            the stock aircraft without autopilot, with the radios and plates on the panel
   Cessna_172SP_analog_cockpit.obj    the stock click areas, with those of the new units instead of the removed ones
   Cessna_172SP_analog*, fmod/...     copies of the other files X-Plane looks up by the .acf name
-  objects/instruments/analog_panel/  the new units, the plates and their textures
+  objects/cockpit_panel_analog.obj   the stock panel with its sheet reworked by `panel_sheet.py`
+  objects/instruments/analog_panel/  the new and the moved units, the plates and the textures these need
 """
 
 import re
@@ -22,18 +24,29 @@ from pathlib import Path
 import numpy as np
 from PIL import Image
 
+from panel_sheet import Sheet, circle, rectangle
+
 STOCK, ANALOG = "Cessna_172SP", "Cessna_172SP_analog"
 NAME, DESCRIPTION = "Cessna Skyhawk (Analog)", "Cessna 172 SP Skyhawk - 180HP - analog panel, no GPS, no autopilot"
 PIPER = "Piper PA-18 Super Cub"
 PARTS = "instruments/analog_panel"
-REPLACED = {"garmin530/garmin530_n1": "com_nav_radios", "garmin430/garmin430_n2": "blanking_plate_430",
-            "garmin_xpndr/transponder": "transponder_knobs", "autopilot_s-tec/autopilot_s-tec": "blanking_plate_autopilot"}
+REPLACED = {"garmin530/garmin530_n1": "com_nav_radios", "garmin430/garmin430_n2": "blanking_plate_upper",
+            "garmin_xpndr/transponder": "transponder_knobs", "autopilot_s-tec/autopilot_s-tec": "blanking_plate_lower"}
 SCREENS = ("garmin530/garmin530_screen", "garmin430/garmin430_screen")
 # In meters, x right, y up and z aft as in the OBJ files. The offsets take the units of the Piper to this panel.
 RADIOS = {1: (0.0870, 0.1850, 0.5999), 2: (0.0870, 0.1310, 0.5999)}
-TRANSPONDER = (0.0873, 0.0833, 0.6030)
-PLATES = {"blanking_plate_430": (0.0010, 0.1207, 0.1732, 0.2130),         # x0, y0, x1, y1; transponder to radio
-          "blanking_plate_autopilot": (0.0010, 0.0326, 0.1732, 0.0790)}   # below the transponder
+TRANSPONDER = (0.0873, 0.0368, 0.6030)
+PLATES = {"blanking_plate_upper": (0.0010, 0.1442, 0.1732, 0.2130),       # x0, y0, x1, y1; between radios
+          "blanking_plate_lower": (0.0010, 0.0742, 0.1732, 0.1432)}       # and transponder
+# The tachometer and the ADF indicator move together with the piece of the sheet they are mounted on.
+GAUGES, GAUGE_PIECE = (0.4000, 0.1950, 0.0044), (-0.2095, 0.0595, -0.0165, 0.1505)
+# Covers for the places left behind, each with the offset to a part of the sheet whose shade matches.
+OLD_GAUGES, GAUGE_HOLE = {(-0.1615, 0.1085): (0.4850, -0.0200), (-0.0675, 0.1085): (0.4150, -0.0150)}, 0.0425
+ADF_RECEIVER, HOBBS = (0.1250, -0.1600, -0.0020), (-0.1905, -0.0345, -0.0004)
+OLD_HOBBS, HOBBS_PAINT = (0.4080, 0.2240, 0.4545, 0.2560), (0.0250, -0.0350)
+MOVED = {"engine_RPM/engine_RPM_ag": GAUGES, "vor_glideslope_adf/adf1_ag": GAUGES,
+         "adf_receiver_bking/adf_receiver_bking": ADF_RECEIVER, "hobbs_meter/hobbs_meter": HOBBS}
+MOVED_CLICKS = {r"radios/adf1_card_": (GAUGES, 1), r"stby_adf1_|adf1_power|adf1_standy": (ADF_RECEIVER, 6)}
 BACK, FRONT, BEVEL = 0.3560, 0.3695, 0.0012     # depth: just behind the panel sheet, the face, its rounded edge
 SCREW, INSET = 0.0032, 0.0085                   # radius of the screw heads and distance from the plate edges
 CLICK = re.compile(r"sim/GPS/g430n[12]_|audio_volume_(?:nav|com)[12]\b"
@@ -59,6 +72,13 @@ def aircraft(text):
         n = files[f"instruments/{old}.obj"]
         text = swap(text, f"P _obja/{n}/_v10_att_file_stl instruments/{old}.obj",
                     f"P _obja/{n}/_v10_att_file_stl {PARTS}/{part}.obj")
+    for path in MOVED:
+        n = files[f"instruments/{path}.obj"]
+        text = swap(text, f"P _obja/{n}/_v10_att_file_stl instruments/{path}.obj",
+                    f"P _obja/{n}/_v10_att_file_stl {PARTS}/{path.split('/')[1]}.obj")
+    n = files["cockpit_panel.obj"]
+    text = swap(text, f"P _obja/{n}/_v10_att_file_stl cockpit_panel.obj",
+                f"P _obja/{n}/_v10_att_file_stl cockpit_panel_analog.obj")
     screens = {files[f"instruments/{s}.obj"] for s in SCREENS}
     if screens != {count - 1, count - 2}:       # dropping them from the end keeps every other index
         sys.exit("unexpected stock file: the two screens are not the last objects")
@@ -98,6 +118,36 @@ def unit(text, expected, places):
     if not any(expected in x for x in commands):
         sys.exit(f"unexpected stock file: a Piper unit does not use {expected}")
     return "\n".join([*lines[:first], *(c for place in places for c in moved(commands, *place)), ""])
+
+
+def moved_unit(text, folder):
+    """An instrument of this aircraft in its new place, with the textures it already has."""
+    lines = text.rstrip().split("\n")
+    first = 1 + max(i for i, x in enumerate(lines) if x.startswith("IDX"))
+    head = [re.sub(r"^(TEXTURE\w*\s+)", rf"\g<1>../{folder.split('/')[0]}/", x) for x in lines[:first]]
+    return "\n".join([*head, *moved(lines[first:], MOVED[folder]), ""])
+
+
+def move_clicks(text):
+    """Take the click areas of the moved instruments to their new places."""
+    lines = text.split("\n")
+    for pattern, (offset, expected) in MOVED_CLICKS.items():
+        found = [i for i, x in enumerate(lines) if x.startswith("ATTR_manip") and re.search(pattern, x)]
+        if len(found) != expected or not all(lines[i + 1].startswith("TRIS") for i in found):
+            sys.exit(f"unexpected stock file: {len(found)} click areas for {pattern} instead of {expected}")
+        for i in reversed(found):
+            lines[i: i + 2] = moved(lines[i: i + 2], offset)
+    return "\n".join(lines)
+
+
+def panel(text):
+    """The stock panel with the gauges' piece of the sheet moved and the places left behind covered."""
+    sheet = Sheet(text)
+    sheet.move(GAUGE_PIECE, *GAUGES[:2])
+    for (x, y), paint in OLD_GAUGES.items():
+        sheet.cover(circle(x, y, GAUGE_HOLE), paint)
+    sheet.cover(rectangle(*OLD_HOBBS), HOBBS_PAINT)
+    return sheet.text()
 
 
 def add_clicks(text, piper, wanted, expected, places):
@@ -202,6 +252,7 @@ def main(folder):
             sys.exit(f"not found, install the stock aircraft: {needed}")
     acf = aircraft((folder / f"{STOCK}.acf").read_text(encoding="utf-8"))
     clicks, dropped = cockpit((folder / f"{STOCK}_cockpit.obj").read_text(encoding="utf-8"))
+    clicks = move_clicks(clicks)
     piper_cockpit = (piper / "PA-18-150_cockpit.obj").read_text(encoding="utf-8")
     radio_places = [(offset, number) for number, offset in RADIOS.items()]
     clicks = add_clicks(clicks, piper_cockpit, r"(?:com|nav)1(?!\d)", 9, radio_places)
@@ -214,6 +265,11 @@ def main(folder):
     Image.fromarray(texture).save(parts / "blanking_plate.png")
     for name, outline in PLATES.items():
         (parts / f"{name}.obj").write_text(plate(*outline), encoding="utf-8")
+    for path in MOVED:
+        text = (folder / "objects" / "instruments" / f"{path}.obj").read_text(encoding="utf-8")
+        (parts / f"{path.split('/')[1]}.obj").write_text(moved_unit(text, path), encoding="utf-8")
+    text = (folder / "objects" / "cockpit_panel.obj").read_text(encoding="utf-8")
+    (folder / "objects" / "cockpit_panel_analog.obj").write_text(panel(text), encoding="utf-8")
     for source, part, expected, places in (
             ("com_nav_bking", "com_nav_radios", "com1_frequency", radio_places),
             ("transponder_bking", "transponder_knobs", "transponder_code", [(TRANSPONDER,)])):
