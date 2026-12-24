@@ -48,11 +48,21 @@ def outside(polygon, x0, y0, x1, y1):
 
 
 class Sheet:
+    @staticmethod
+    def tables(lines):
+        return (np.array([x.split()[1:9] for x in lines if x.startswith("VT")], float),
+                np.array([int(i) for x in lines if x.startswith("IDX") for i in x.split()[1:]]))
+
+    @classmethod
+    def read(cls, text):
+        """All triangles of an object: 3 vertices of x, y, z, normal, u, v."""
+        vertices, index = cls.tables(text.split("\n"))
+        return vertices[index.reshape(-1, 3)]
+
     def __init__(self, text):
         self.lines = text.rstrip().split("\n")
-        self.vertices = np.array([x.split()[1:9] for x in self.lines if x.startswith("VT")], float)
-        self.index = np.array([int(i) for x in self.lines if x.startswith("IDX") for i in x.split()[1:]])
-        triangles = self.vertices[self.index.reshape(-1, 3)]
+        self.vertices, self.index = self.tables(self.lines)
+        triangles = self.read(text)
         # The plane of the sheet and its texture mapping, from the large corner triangles right of the radios.
         flat = (triangles[:, :, 5] > 0.99).all(1) & (np.abs(triangles[:, :, 2] - 0.358) < 0.0035).all(1)
         u, v = triangles[:, 1, :2] - triangles[:, 0, :2], triangles[:, 2, :2] - triangles[:, 0, :2]

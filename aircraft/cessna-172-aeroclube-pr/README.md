@@ -63,6 +63,9 @@ autopilot are gone, screens and click areas included. Every livery in the folder
   the warning, and covers the places left behind. The pieces are flush with the sheet, and copies of the three panel
   textures, made on your disk, blend their paint with the shade around them. The results are
   `objects/cockpit_panel_analog*`.
+- **Raised center:** `glareshield.py` models the bulge of the Cessna 152 on top of the glareshield, with a CESSNA plate.
+  It is only decoration. The compass goes up with it, and the bobblehead, when shown, stands to the right of it.
+- **Glass:** the panes of the moved instruments follow them, and those of the removed units are gone.
 - **Blanking plates:** two black plates with screws close the free space between the ADF receiver and the transponder.
 - **Autopilot:** the variant is set up as an aircraft without one, so joystick buttons should not engage it either. The
   heading bug stays, as a reminder on the directional gyro. The disconnect button on the yoke is still there but does
@@ -95,7 +98,7 @@ For each livery `install.sh`:
 
 Running it again repaints from the stock livery; it never paints on top of its own output. Outside the
 two livery folders it only adds the files of the analog variant (`Cessna_172SP_analog*`, `fmod/Cessna_172SP_analog.snd`,
-`objects/cockpit_panel_analog*` and `objects/instruments/analog_panel/`) and changes no stock file. Run it again after an X-Plane update, so the
+`objects/cockpit_panel_analog*`, `objects/glass_inn_analog.obj` and `objects/instruments/analog_panel/`) and changes no stock file. Run it again after an X-Plane update, so the
 analog variant follows the stock aircraft.
 
 A livery only changes the paint: ATC keeps using the call sign set for the aircraft in X-Plane (**Customize** in the

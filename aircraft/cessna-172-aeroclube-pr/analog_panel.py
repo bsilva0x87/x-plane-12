@@ -7,12 +7,14 @@ A livery can only replace textures, so the panel needs its own .acf. The new var
 one on your disk and shares its folder, objects, sounds, plugins and liveries; no stock file is changed. The slot of the
 530 gets two COM/NAV radios and the transponder is replaced, all with units of the stock Piper PA-18, and black blanking
 plates close what is left free. The other instruments follow the layout of a Cessna 152: tachometer, ADF indicator and
-hour meter go to the right side, and the ADF receiver joins the radio stack. Files written:
+hour meter go to the right side, and the ADF receiver joins the radio stack. A raised
+center with a CESSNA plate, from `glareshield.py`, tops the panel. Files written:
 
   Cessna_172SP_analog.acf            the stock aircraft without autopilot, with the radios and plates on the panel
   Cessna_172SP_analog_cockpit.obj    the stock click areas, with those of the new units instead of the removed ones
   Cessna_172SP_analog*, fmod/...     copies of the other files X-Plane looks up by the .acf name
   objects/cockpit_panel_analog*      the stock panel with its sheet reworked by `panel_sheet.py`, and its textures
+  objects/glass_inn_analog.obj       the glass of the instruments, in their new places
   objects/instruments/analog_panel/  the new and the moved units, the plates and the textures these need
 """
 
@@ -24,6 +26,7 @@ from pathlib import Path
 import numpy as np
 from PIL import Image
 
+from glareshield import LIFT, SUNK, bulge, paint_plate
 from panel_sheet import TEXTURE, Sheet
 
 STOCK, ANALOG = "Cessna_172SP", "Cessna_172SP_analog"
@@ -49,8 +52,17 @@ OLD_GAUGES, GAUGE_HOLE = {(-0.1615, 0.1085): (0.4850, -0.0200), (-0.0675, 0.1085
 ADF_RECEIVER, HOBBS = (-0.1934, -0.1203, 0.0060), (-0.1905, -0.0345, -0.0004)
 # A plain piece of the sheet, and the way from it to the old place of the hour meter.
 PLAIN_PIECE, OLD_HOBBS = (0.3300, 0.1751, 0.3939, 0.2134), (0.0692, 0.0450)
+# Out of the way of the bulge; the compass sits on it, without the 1 cm of its stock post.
+COMPASS, BOBBLEHEAD = (0, round(LIFT - SUNK - 0.0100, 4), 0), (0.2700, 0, 0)
+SHOWN = "ANIM_hide 0.000000 0.000000 sim/cockpit2/switches/custom_slider_on[19]"        # bobblehead not in the drawer
+# Glass panes, by their outline (x0, y0, x1, y1): moved with their instruments, or gone with the removed units.
+GLASS = {(-0.200, 0.069, -0.123, 0.146): GAUGES, (-0.107, 0.069, -0.030, 0.146): GAUGES,
+         (0.195, 0.311, 0.314, 0.335): ADF_RECEIVER, (-0.024, 0.402, 0.024, 0.449): COMPASS,
+         (0.029, 0.226, 0.146, 0.312): None, (0.041, 0.134, 0.138, 0.190): None,
+         (0.046, 0.094, 0.140, 0.117): None, (0.009, 0.055, 0.166, 0.070): None}
 MOVED = {"engine_RPM/engine_RPM_ag": GAUGES, "vor_glideslope_adf/adf1_ag": GAUGES,
-         "adf_receiver_bking/adf_receiver_bking": ADF_RECEIVER, "hobbs_meter/hobbs_meter": HOBBS}
+         "adf_receiver_bking/adf_receiver_bking": ADF_RECEIVER, "hobbs_meter/hobbs_meter": HOBBS,
+         "compass/compass_mag_glrshld": COMPASS}
 MOVED_CLICKS = {r"radios/adf1_card_": (GAUGES, 1), r"stby_adf1_|adf1_power|adf1_standy": (ADF_RECEIVER, 6)}
 BACK, FRONT, BEVEL = 0.3560, 0.3695, 0.0012     # depth: just behind the panel sheet, the face, its rounded edge
 SCREW, INSET = 0.0032, 0.0085                   # radius of the screw heads and distance from the plate edges
@@ -81,9 +93,10 @@ def aircraft(text):
         n = files[f"instruments/{path}.obj"]
         text = swap(text, f"P _obja/{n}/_v10_att_file_stl instruments/{path}.obj",
                     f"P _obja/{n}/_v10_att_file_stl {PARTS}/{path.split('/')[1]}.obj")
-    n = files["cockpit_panel.obj"]
-    text = swap(text, f"P _obja/{n}/_v10_att_file_stl cockpit_panel.obj",
-                f"P _obja/{n}/_v10_att_file_stl cockpit_panel_analog.obj")
+    for stock, new in (("cockpit_panel.obj", "cockpit_panel_analog.obj"), ("glass_inn.obj", "glass_inn_analog.obj"),
+                       ("bobblehead/austin_bobblehead.obj", f"{PARTS}/austin_bobblehead.obj")):
+        text = swap(text, f"P _obja/{files[stock]}/_v10_att_file_stl {stock}",
+                    f"P _obja/{files[stock]}/_v10_att_file_stl {new}")
     screens = {files[f"instruments/{s}.obj"] for s in SCREENS}
     if screens != {count - 1, count - 2}:       # dropping them from the end keeps every other index
         sys.exit("unexpected stock file: the two screens are not the last objects")
@@ -145,6 +158,30 @@ def move_clicks(text):
     return "\n".join(lines)
 
 
+def beside(text):
+    """Draw or click the bobblehead beside the bulge while it is on the glareshield."""
+    at = "{} {} {}".format(*BOBBLEHEAD)
+    return swap(text, SHOWN, f"{SHOWN}\nANIM_trans {at} {at} 0 0 none")
+
+
+def glass(text):
+    """The glass of the instruments with the panes in their new places; those of removed units shrink to nothing."""
+    lines, found = text.split("\n"), dict.fromkeys(GLASS, 0)
+    for i, line in enumerate(lines):
+        if line.startswith("VT"):
+            _, x, y, z, *rest = line.split()
+            x, y, z = float(x), float(y), float(z)
+            for pane, offset in GLASS.items():
+                if pane[0] < x < pane[2] and pane[1] < y < pane[3] and 0.33 < z < 0.40:
+                    found[pane] += 1
+                    place = (pane[0], pane[1], 0.3) if offset is None else np.add((x, y, z), offset)
+                    lines[i] = " ".join(["VT", *(f"{v:.6f}" for v in place), *rest])
+                    break
+    if min(found.values()) < 4:
+        sys.exit("unexpected stock file: a glass pane is not where it was")
+    return "\n".join(lines)
+
+
 def panel(objects):
     """The stock panel with pieces of the sheet moved or repeated and the places left behind covered."""
     text = (objects / "cockpit_panel.obj").read_text(encoding="utf-8")
@@ -155,12 +192,14 @@ def panel(objects):
     for (x, y), paint in OLD_GAUGES.items():
         sheet.cover(x, y, GAUGE_HOLE, paint)
     sheet.move(PLAIN_PIECE, *OLD_HOBBS)
+    sheet.added += list(bulge(Sheet.read((objects / "cockpit_2.obj").read_text(encoding="utf-8"))))
     for stock, blend in (("cockpit.dds", True), ("cockpit_LIT.dds", False), ("cockpit_NRM.png", False)):
         image = np.asarray(Image.open(objects / stock).convert("RGBA"))
         if image.shape[:2] != (TEXTURE, TEXTURE):
             sys.exit(f"unexpected stock file: {stock} is not {TEXTURE} pixels wide")
-        name = f"cockpit_panel_analog{Path(stock).stem.removeprefix('cockpit')}.png"
-        Image.fromarray(sheet.paint(image, blend)).save(objects / name, compress_level=3)
+        kind = Path(stock).stem.removeprefix("cockpit")
+        name = f"cockpit_panel_analog{kind}.png"
+        Image.fromarray(paint_plate(sheet.paint(image, blend), kind)).save(objects / name, compress_level=3)
         text = f"{Path(stock).stem}.png"
         at = [i for i, x in enumerate(sheet.lines) if x.startswith("TEXTURE") and x.split()[1] == text]
         if len(at) != 1:
@@ -271,7 +310,7 @@ def main(folder):
             sys.exit(f"not found, install the stock aircraft: {needed}")
     acf = aircraft((folder / f"{STOCK}.acf").read_text(encoding="utf-8"))
     clicks, dropped = cockpit((folder / f"{STOCK}_cockpit.obj").read_text(encoding="utf-8"))
-    clicks = move_clicks(clicks)
+    clicks = beside(move_clicks(clicks))
     piper_cockpit = (piper / "PA-18-150_cockpit.obj").read_text(encoding="utf-8")
     radio_places = [(offset, number) for number, offset in RADIOS.items()]
     clicks = add_clicks(clicks, piper_cockpit, r"(?:com|nav)1(?!\d)", 9, radio_places)
@@ -288,6 +327,11 @@ def main(folder):
         text = (folder / "objects" / "instruments" / f"{path}.obj").read_text(encoding="utf-8")
         (parts / f"{path.split('/')[1]}.obj").write_text(moved_unit(text, path), encoding="utf-8")
     panel(folder / "objects")
+    text = (folder / "objects" / "glass_inn.obj").read_text(encoding="utf-8")
+    (folder / "objects" / "glass_inn_analog.obj").write_text(glass(text), encoding="utf-8")
+    text = (folder / "objects" / "bobblehead" / "austin_bobblehead.obj").read_text(encoding="utf-8")
+    text = re.sub(r"^(TEXTURE\w*\s+)", r"\g<1>../../bobblehead/", beside(text), flags=re.M)
+    (parts / "austin_bobblehead.obj").write_text(text, encoding="utf-8")
     for source, part, expected, places in (
             ("com_nav_bking", "com_nav_radios", "com1_frequency", radio_places),
             ("transponder_bking", "transponder_knobs", "transponder_code", [(TRANSPONDER,)])):
