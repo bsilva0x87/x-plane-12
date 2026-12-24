@@ -68,6 +68,7 @@ autopilot are gone, screens and click areas included. Every livery in the folder
 - **Raised center:** `glareshield.py` models the bulge of the Cessna 152 on top of the glareshield, with a CESSNA plate.
   It is only decoration. The compass goes up with it, and the bobblehead, when shown, stands to the right of it.
 - **Glass:** the panes of the moved instruments follow them, and those of the removed units are gone.
+- **Horizon:** the stock one shows Santa's sleigh on December 24 and 25; this variant leaves it out.
 - **Blanking plates:** two black plates with screws close the free space between the ADF receiver and the transponder.
 - **Autopilot:** the variant is set up as an aircraft without one, so joystick buttons should not engage it either. The
   heading bug stays, as a reminder on the directional gyro. The disconnect button on the yoke is still there but does

@@ -63,7 +63,9 @@ GLASS = {(-0.200, 0.069, -0.123, 0.146): GAUGES, (-0.107, 0.069, -0.030, 0.146):
          (0.046, 0.094, 0.140, 0.117): None, (0.009, 0.055, 0.166, 0.070): None}
 MOVED = {"engine_RPM/engine_RPM_ag": GAUGES, "vor_glideslope_adf/adf1_ag": GAUGES,
          "adf_receiver_bking/adf_receiver_bking": ADF_RECEIVER, "hobbs_meter/hobbs_meter": HOBBS,
-         "compass/compass_mag_glrshld": COMPASS}
+         "compass/compass_mag_glrshld": COMPASS, "horizon/horizon_ga_vac": (0, 0, 0)}
+# The stock horizon shows Santa's sleigh on December 24 and 25.
+SLEIGH = re.compile(r"(?:ANIM_hide \S+ \S+ sim/cockpit2/clock_timer/current_(?:month|day)\n){3}TRIS \d+ \d+\n")
 MOVED_CLICKS = {r"radios/adf1_card_": (GAUGES, 1), r"stby_adf1_|adf1_power|adf1_standy": (ADF_RECEIVER, 6)}
 BACK, FRONT, BEVEL = 0.3560, 0.3695, 0.0012     # depth: just behind the panel sheet, the face, its rounded edge
 SCREW, INSET = 0.0032, 0.0085                   # radius of the screw heads and distance from the plate edges
@@ -106,7 +108,7 @@ def aircraft(text):
     text = swap(text, f"P _obja/count {count}", f"P _obja/count {count - 2}")
     text = swap(text, f"P _obja/0/_v10_att_file_stl ../{STOCK}_cockpit.obj",
                 f"P _obja/0/_v10_att_file_stl ../{ANALOG}_cockpit.obj")
-    # As in the stock aircraft that have no autopilot, so joystick buttons cannot engage it either.
+    # As in the stock aircraft that have no autopilot.
     text = swap(text, "P acf/_custom_autopilot 1", "P acf/_custom_autopilot 0")
     text = swap(text, "P acf/_autopilot_logic 3", "P acf/_autopilot_logic 0")
     text = swap(text, "P acf/_name Cessna Skyhawk", f"P acf/_name {NAME}")
@@ -345,6 +347,10 @@ def main(folder):
         (parts / f"{name}.obj").write_text(plate(*outline), encoding="utf-8")
     for path in MOVED:
         text = (folder / "objects" / "instruments" / f"{path}.obj").read_text(encoding="utf-8")
+        if path.startswith("horizon/"):
+            text, found = SLEIGH.subn("", text)
+            if found != 1:
+                sys.exit("unexpected stock file: the sleigh on the horizon is not where it was")
         (parts / f"{path.split('/')[1]}.obj").write_text(moved_unit(text, path), encoding="utf-8")
     panel(folder / "objects")
     text = (folder / "objects" / "glass_inn.obj").read_text(encoding="utf-8")
