@@ -1,16 +1,17 @@
 # Cessna 172 Aeroclube do Paraná liveries (PR-JSS and PR-BBE)
 
 Two liveries for the Laminar Research Cessna 172 SP that ships with X-Plane 12, after the training aircraft of the
-Aeroclube do Paraná. They are variations of the stock aircraft, not copies of it: pick **Cessna Skyhawk** in the
-aircraft picker and choose the livery. They work on its three variants (steam gauges, G1000 and seaplane) and keep
-everything tied to them: flight model, systems, joystick profile and yoke scripts.
+Aeroclube do Paraná, plus an [analog panel](#analog-panel) without the Garmin 530 and 430. They are variations of the
+stock aircraft, not copies of it: pick **Cessna Skyhawk (Analog)** in the aircraft picker and choose the livery. The
+liveries also work on the stock variants (steam gauges, G1000 and seaplane). Flight model, systems and yoke scripts are
+the stock ones everywhere.
 
 | Livery | Tail | Scheme |
 | --- | --- | --- |
 | **Aeroclube PR-JSS** | PR-JSS | white, blue and yellow, club eagle across a yellow fin |
 | **Aeroclube PR-BBE** | PR-BBE | two greens and white, club name along the fin |
 
-This folder holds **no aircraft files and no textures**: only the scripts that paint the liveries from files already on
+This folder holds **no aircraft files and no textures**: only the scripts that build everything from files already on
 your disk, plus this documentation. See [Copyright and license](#copyright-and-license) below.
 
 ## Color schemes
@@ -41,6 +42,19 @@ Both share one design: an outlined eagle head on the cowling, facing forward on 
 over the door, and a band that rises from the belly to the fin. On PR-JSS the feathers are blue on white; on PR-BBE
 they are white on green.
 
+## Analog panel
+
+A livery can only replace textures, so the panel is a fourth variant of the aircraft, **Cessna Skyhawk (Analog)**, in
+the same folder. `analog_panel.py` derives it from the steam-gauge variant: the Garmin 530 and 430 are gone, screens and
+click areas included, and two black blanking plates with screws close their slots. Every livery in the folder works on
+it, and the stock variants stay as they are.
+
+- **COM and NAV radios:** the 530 and 430 are also COM 1/2 and NAV 1/2, so the panel has no place left to tune them. The
+  VOR and glideslope needles only move if the frequencies are set some other way, such as commands bound to a
+  joystick or keyboard. The ADF receiver, transponder, audio panel and autopilot stay.
+- **Joystick profile:** X-Plane ties profiles to the aircraft name. Pick the profile of the Cessna 172SP once for this
+  variant in **Settings > Joystick**.
+
 ## Build
 
 Requirements: X-Plane 12 with the Laminar Cessna 172 SP, Python 3 with Pillow, numpy and scipy, and Blender for the
@@ -58,11 +72,14 @@ For each livery `install.sh`:
 2. runs `paint_livery.py`, which writes `objects/fuselage.png` (4096 px), and `objects/wings.png` for the wing
    tips and lamps, and `objects/glass_out.png` with its normal map for the windows; `broken.dds` is copied from the stock
    `full_white` livery;
-3. runs `blender_render.py --icons` for the picker icons of the three variants, in the stock style. `BLENDER`
+3. runs `analog_panel.py`, once for both liveries, for the analog variant;
+4. runs `blender_render.py --icons` for the picker icons of every variant, in the stock style. `BLENDER`
    overrides the Blender path; without Blender the liveries show the aircraft's own icon.
 
-Running it again repaints from the stock livery; it never paints on top of its own output. It touches nothing outside
-the two livery folders. If an X-Plane update ever removes them, run it again.
+Running it again repaints from the stock livery; it never paints on top of its own output. Outside the
+two livery folders it only adds the files of the analog variant (`Cessna_172SP_analog*`, `fmod/Cessna_172SP_analog.snd`
+and `objects/instruments/blanking_plates/`) and changes no stock file. Run it again after an X-Plane update, so the
+analog variant follows the stock aircraft.
 
 A livery only changes the paint: ATC keeps using the call sign set for the aircraft in X-Plane (**Customize** in the
 aircraft picker). Set it to `PR-JSS` or `PR-BBE` there if you want them to match.
