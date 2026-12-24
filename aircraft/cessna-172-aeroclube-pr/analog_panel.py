@@ -183,6 +183,21 @@ def glass(text):
     return "\n".join(lines)
 
 
+def lamps(lines):
+    """Take the lamps over the moved gauges along with them."""
+    found = 0
+    for i, line in enumerate(lines):
+        words = line.split()
+        if words[:2] != ["LIGHT_PARAM", "airplane_inst_sp"]:
+            continue
+        x, y = float(words[2]), float(words[3])
+        if any(abs(x - gx) < 0.01 and 0 < y - gy < 0.05 for gx, gy in OLD_GAUGES):
+            words[2:4] = f"{x + GAUGES[0]:.6f}", f"{y + GAUGES[1]:.6f}"
+            lines[i], found = " ".join(words), found + 1
+    if found != len(OLD_GAUGES):
+        sys.exit("unexpected stock file: the lamps of the moved gauges are not where they were")
+
+
 def panel(objects):
     """The stock panel with pieces of the sheet moved or repeated and the places left behind covered."""
     text = (objects / "cockpit_panel.obj").read_text(encoding="utf-8")
@@ -209,6 +224,7 @@ def panel(objects):
         if len(at) != 1:
             sys.exit(f"unexpected stock file: the panel does not use {text}")
         sheet.lines[at[0]] = f"{sheet.lines[at[0]].split()[0]} {name}"
+    lamps(sheet.lines)
     (objects / "cockpit_panel_analog.obj").write_text(sheet.text(), encoding="utf-8")
 
 
