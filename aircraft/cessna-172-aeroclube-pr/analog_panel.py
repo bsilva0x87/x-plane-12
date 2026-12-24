@@ -6,8 +6,8 @@ Usage: python3 analog_panel.py "<aircraft folder>"
 A livery can only replace textures, so the panel needs its own .acf. The new variant is derived from the steam-gauge
 one on your disk and shares its folder, objects, sounds, plugins and liveries; no stock file is changed. The slot of the
 530 gets two COM/NAV radios and the transponder is replaced, all with units of the stock Piper PA-18, and black blanking
-plates close what is left free. The other instruments follow the layout of a Cessna 152: tachometer, ADF indicator, hour
-meter and ADF receiver go to the right side. Files written:
+plates close what is left free. The other instruments follow the layout of a Cessna 152: tachometer, ADF indicator and
+hour meter go to the right side, and the ADF receiver joins the radio stack. Files written:
 
   Cessna_172SP_analog.acf            the stock aircraft without autopilot, with the radios and plates on the panel
   Cessna_172SP_analog_cockpit.obj    the stock click areas, with those of the new units instead of the removed ones
@@ -36,13 +36,13 @@ SCREENS = ("garmin530/garmin530_screen", "garmin430/garmin430_screen")
 # In meters, x right, y up and z aft as in the OBJ files. The offsets take the units of the Piper to this panel.
 RADIOS = {1: (0.0870, 0.1850, 0.5999), 2: (0.0870, 0.1310, 0.5999)}
 TRANSPONDER = (0.0873, 0.0368, 0.6030)
-PLATES = {"blanking_plate_upper": (0.0010, 0.1442, 0.1732, 0.2130),       # x0, y0, x1, y1; between radios
-          "blanking_plate_lower": (0.0010, 0.0742, 0.1732, 0.1432)}       # and transponder
+PLATES = {"blanking_plate_upper": (0.0010, 0.1255, 0.1732, 0.1758),       # x0, y0, x1, y1; between the ADF
+          "blanking_plate_lower": (0.0010, 0.0742, 0.1732, 0.1245)}       # receiver and the transponder
 # The tachometer and the ADF indicator move together with the piece of the sheet they are mounted on.
 GAUGES, GAUGE_PIECE = (0.4000, 0.1950, 0.0044), (-0.2095, 0.0595, -0.0165, 0.1505)
 # Covers for the places left behind, each with the offset to a part of the sheet whose shade matches.
 OLD_GAUGES, GAUGE_HOLE = {(-0.1615, 0.1085): (0.4850, -0.0200), (-0.0675, 0.1085): (0.4150, -0.0150)}, 0.0425
-ADF_RECEIVER, HOBBS = (0.1250, -0.1600, -0.0020), (-0.1905, -0.0345, -0.0004)
+ADF_RECEIVER, HOBBS = (-0.1934, -0.1203, 0.0060), (-0.1905, -0.0345, -0.0004)
 OLD_HOBBS, HOBBS_PAINT = (0.4080, 0.2240, 0.4545, 0.2560), (0.0250, -0.0350)
 MOVED = {"engine_RPM/engine_RPM_ag": GAUGES, "vor_glideslope_adf/adf1_ag": GAUGES,
          "adf_receiver_bking/adf_receiver_bking": ADF_RECEIVER, "hobbs_meter/hobbs_meter": HOBBS}
