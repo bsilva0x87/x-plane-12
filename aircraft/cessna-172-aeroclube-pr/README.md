@@ -1,7 +1,7 @@
 # Cessna 172 Aeroclube do Paraná liveries (PR-JSS and PR-BBE)
 
 Two liveries for the Laminar Research Cessna 172 SP that ships with X-Plane 12, after the training aircraft of the
-Aeroclube do Paraná, plus an [analog panel](#analog-panel) with simple COM/NAV radios instead of the Garmin 530 and 430. They are variations of the
+Aeroclube do Paraná, plus an [analog panel](#analog-panel) with simple COM/NAV radios instead of the Garmin 530 and 430, and no autopilot. They are variations of the
 stock aircraft, not copies of it: pick **Cessna Skyhawk (Analog)** in the aircraft picker and choose the livery. The
 liveries also work on the stock variants (steam gauges, G1000 and seaplane). Flight model, systems and yoke scripts are
 the stock ones everywhere.
@@ -45,14 +45,17 @@ they are white on green.
 ## Analog panel
 
 A livery can only replace textures, so the panel is a fourth variant of the aircraft, **Cessna Skyhawk (Analog)**, in
-the same folder. `analog_panel.py` derives it from the steam-gauge variant: the Garmin 530 and 430 are gone, screens and
-click areas included. Every livery in the folder works on it, and the stock variants stay as they are.
+the same folder. `analog_panel.py` derives it from the steam-gauge variant: the Garmin 530 and 430 and the S-TEC
+autopilot are gone, screens and click areas included. Every livery in the folder works on it, and the stock variants stay as they are.
 
 - **COM and NAV radios:** two radios of the stock Piper PA-18 take the slot of the 530, COM 1/NAV 1 above COM 2/NAV 2,
   each with active and standby frequencies, flip-flop buttons, tuning knobs and on/off switches. They are copied from
   the PA-18 on your disk, so that aircraft must be installed.
-- **Blanking plate:** a black plate with screws closes the slot of the 430.
-- **Moving things:** `RADIOS` and `PLATE` in `analog_panel.py` hold the positions, in meters.
+- **Blanking plates:** black plates with screws close the slots of the 430 and of the autopilot.
+- **Autopilot:** the variant is set up as an aircraft without one, so joystick buttons should not engage it either. The
+  heading bug stays, as a reminder on the directional gyro. The disconnect button on the yoke is still there but does
+  nothing.
+- **Moving things:** `RADIOS` and `PLATES` in `analog_panel.py` hold the positions, in meters.
 - **Joystick profile:** X-Plane ties profiles to the aircraft name. Pick the profile of the Cessna 172SP once for this
   variant in **Settings > Joystick**.
 

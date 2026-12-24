@@ -1,16 +1,17 @@
-"""Add an analog-panel variant to the stock Cessna 172 SP: simple COM/NAV radios instead of the Garmin 530 and 430.
+"""Add an analog-panel variant to the stock Cessna 172 SP: simple COM/NAV radios instead of the Garmin
+530 and 430, and no autopilot.
 
 Usage: python3 analog_panel.py "<aircraft folder>"
 
 A livery can only replace textures, so the panel needs its own .acf. The new variant is derived from the steam-gauge
 one on your disk and shares its folder, objects, sounds, plugins and liveries; no stock file is changed. The slot of the
-530 gets two COM/NAV radios, the ones of the stock Piper PA-18, and a black blanking plate closes the slot of the 430.
-Files written:
+530 gets two COM/NAV radios, the ones of the stock Piper PA-18, and black blanking plates close the slots of the 430
+and of the autopilot. Files written:
 
-  Cessna_172SP_analog.acf            the stock aircraft with the radios and the plate where the two units were
-  Cessna_172SP_analog_cockpit.obj    the stock click areas, with those of the two units replaced by the radios'
+  Cessna_172SP_analog.acf            the stock aircraft without autopilot, with the radios and plates on the panel
+  Cessna_172SP_analog_cockpit.obj    the stock click areas, with those of the radios instead of the removed units'
   Cessna_172SP_analog*, fmod/...     copies of the other files X-Plane looks up by the .acf name
-  objects/instruments/analog_panel/  the radios, the plate and their textures
+  objects/instruments/analog_panel/  the radios, the plates and their textures
 """
 
 import re
@@ -22,17 +23,21 @@ import numpy as np
 from PIL import Image
 
 STOCK, ANALOG = "Cessna_172SP", "Cessna_172SP_analog"
-NAME, DESCRIPTION = "Cessna Skyhawk (Analog)", "Cessna 172 SP Skyhawk - 180HP - analog panel, no GPS"
+NAME, DESCRIPTION = "Cessna Skyhawk (Analog)", "Cessna 172 SP Skyhawk - 180HP - analog panel, no GPS, no autopilot"
 PIPER, PIPER_RADIO = "Piper PA-18 Super Cub", "objects/instruments/com_nav_bking"
 PARTS = "instruments/analog_panel"
-REPLACED = {"garmin530_n1": "com_nav_radios", "garmin430_n2": "blanking_plate"}
-SCREENS = ("garmin530_screen", "garmin430_screen")
+REPLACED = {"garmin530/garmin530_n1": "com_nav_radios", "garmin430/garmin430_n2": "blanking_plate_430",
+            "autopilot_s-tec/autopilot_s-tec": "blanking_plate_autopilot"}
+SCREENS = ("garmin530/garmin530_screen", "garmin430/garmin430_screen")
 # In meters, x right, y up and z aft as in the OBJ files. The offsets take the radio of the Piper to this panel.
 RADIOS = {1: (0.0870, 0.1850, 0.5999), 2: (0.0870, 0.1310, 0.5999)}
-PLATE = (0.0010, 0.1224, 0.1732, 0.2130)       # x0, y0, x1, y1: the slot of the 430 and what the radios leave free
+PLATES = {"blanking_plate_430": (0.0010, 0.1224, 0.1732, 0.2130),         # x0, y0, x1, y1; up to the lower radio
+          "blanking_plate_autopilot": (0.0010, 0.0326, 0.1732, 0.0768)}   # below the transponder
 BACK, FRONT, BEVEL = 0.3560, 0.3695, 0.0012     # depth: just behind the panel sheet, the face, its rounded edge
 SCREW, INSET = 0.0032, 0.0085                   # radius of the screw heads and distance from the plate edges
-CLICK = re.compile(r"sim/GPS/g430n[12]_|audio_volume_(?:nav|com)[12]\b")
+CLICK = re.compile(r"sim/GPS/g430n[12]_|audio_volume_(?:nav|com)[12]\b"
+                   # the heading bug and the NAV/GPS switch belong to other instruments
+                   r"|sim/autopilot/(?!heading_(?:up|down)|hsi_select)")
 PAINT_UV, SCREW_UV, SLOT_UV = (0.25, 0.5), (0.625, 0.5), (0.9, 0.5)
 
 
@@ -44,15 +49,14 @@ def swap(text, old, new):
 
 
 def aircraft(text):
-    """The stock .acf with the radios and the plate for the two units and without their screens."""
+    """The stock .acf with the radios and plates for the removed units, no screens and no autopilot."""
     count = int(re.search(r"^P _obja/count (\d+)$", text, re.M)[1])
     files = dict((m[2], int(m[1])) for m in re.finditer(r"^P _obja/(\d+)/_v10_att_file_stl (.+)$", text, re.M))
     for unit, part in REPLACED.items():
-        folder = unit.split("_")[0]
-        n = files[f"instruments/{folder}/{unit}.obj"]
-        text = swap(text, f"P _obja/{n}/_v10_att_file_stl instruments/{folder}/{unit}.obj",
+        n = files[f"instruments/{unit}.obj"]
+        text = swap(text, f"P _obja/{n}/_v10_att_file_stl instruments/{unit}.obj",
                     f"P _obja/{n}/_v10_att_file_stl {PARTS}/{part}.obj")
-    screens = {files[f"instruments/{s.split('_')[0]}/{s}.obj"] for s in SCREENS}
+    screens = {files[f"instruments/{s}.obj"] for s in SCREENS}
     if screens != {count - 1, count - 2}:       # dropping them from the end keeps every other index
         sys.exit("unexpected stock file: the two screens are not the last objects")
     for n in screens:
@@ -60,6 +64,9 @@ def aircraft(text):
     text = swap(text, f"P _obja/count {count}", f"P _obja/count {count - 2}")
     text = swap(text, f"P _obja/0/_v10_att_file_stl ../{STOCK}_cockpit.obj",
                 f"P _obja/0/_v10_att_file_stl ../{ANALOG}_cockpit.obj")
+    # As in the stock aircraft that have no autopilot, so joystick buttons cannot engage it either.
+    text = swap(text, "P acf/_custom_autopilot 1", "P acf/_custom_autopilot 0")
+    text = swap(text, "P acf/_autopilot_logic 3", "P acf/_autopilot_logic 0")
     text = swap(text, "P acf/_name Cessna Skyhawk", f"P acf/_name {NAME}")
     return swap(text, "P acf/_descrip Cessna 172 SP Skyhawk - 180HP", f"P acf/_descrip {DESCRIPTION}")
 
@@ -120,7 +127,7 @@ def add_radio_clicks(text, piper):
 
 
 def cockpit(text):
-    """The stock cockpit object without the click areas of the two units."""
+    """The stock cockpit object without the click areas of the removed units."""
     kept, active, dropped = [], False, 0
     for line in text.split("\n"):
         if line.startswith("ATTR_manip"):
@@ -129,8 +136,8 @@ def cockpit(text):
             dropped += line.startswith("TRIS")
         else:
             kept.append(line)
-    if CLICK.search("\n".join(kept)) or not dropped:
-        sys.exit("unexpected stock file: click areas of the two units not found or left behind")
+    if not dropped:
+        sys.exit("unexpected stock file: click areas of the removed units not found")
     return "\n".join(kept), dropped
 
 
@@ -201,7 +208,8 @@ def main(folder):
     texture = np.zeros((16, 64, 3), np.uint8)           # paint, screw head, slot
     texture[:, :32], texture[:, 32:48], texture[:, 48:] = (17, 17, 18), (42, 42, 44), (5, 5, 5)
     Image.fromarray(texture).save(parts / "blanking_plate.png")
-    (parts / "blanking_plate.obj").write_text(plate(*PLATE), encoding="utf-8")
+    for name, outline in PLATES.items():
+        (parts / f"{name}.obj").write_text(plate(*outline), encoding="utf-8")
     radio = (piper / PIPER_RADIO / "com_nav_bking.obj").read_text(encoding="utf-8")
     (parts / "com_nav_radios.obj").write_text(radios(radio), encoding="utf-8")
     for texture_file in (piper / PIPER_RADIO).glob("com_nav_bking*"):
