@@ -40,6 +40,8 @@ PLATES = {"blanking_plate_upper": (0.0010, 0.1255, 0.1732, 0.1758),       # x0, 
           "blanking_plate_lower": (0.0010, 0.0742, 0.1732, 0.1245)}       # receiver and the transponder
 # The tachometer and the ADF indicator move together with the piece of the sheet they are mounted on.
 GAUGES, GAUGE_PIECE = (0.4000, 0.1950, 0.0044), (-0.2095, 0.0595, -0.0165, 0.1505)
+# The breaker panel at the lower left is repeated at the lower right, mirrored in place but not in content.
+BREAKERS, BREAKER_PIECE = (0.8015, 0.0), (-0.5095, 0.0570, -0.2920, 0.1000)
 # Covers for the places left behind, each with the offset to a part of the sheet whose shade matches.
 OLD_GAUGES, GAUGE_HOLE = {(-0.1615, 0.1085): (0.4850, -0.0200), (-0.0675, 0.1085): (0.4150, -0.0150)}, 0.0425
 ADF_RECEIVER, HOBBS = (-0.1934, -0.1203, 0.0060), (-0.1905, -0.0345, -0.0004)
@@ -144,6 +146,7 @@ def panel(text):
     """The stock panel with the gauges' piece of the sheet moved and the places left behind covered."""
     sheet = Sheet(text)
     sheet.move(GAUGE_PIECE, *GAUGES[:2])
+    sheet.move(BREAKER_PIECE, *BREAKERS)
     for (x, y), paint in OLD_GAUGES.items():
         sheet.cover(circle(x, y, GAUGE_HOLE), paint)
     sheet.cover(rectangle(*OLD_HOBBS), HOBBS_PAINT)

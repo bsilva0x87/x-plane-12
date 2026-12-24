@@ -10,7 +10,7 @@ import sys
 import numpy as np
 
 FLUSH = 0.0010          # how far a corner may be from the plane of the sheet
-RELIEF = 0.0060         # how far the screws and the edges of the holes reach from it
+RELIEF = -0.0060, 0.0080        # how far the edges of the holes reach behind it, screws and breakers in front
 RAISED = 0.0020         # thickness of the added pieces
 OVERLAP = 0.0040        # how much the moved piece covers the edge of the cut
 
@@ -63,10 +63,10 @@ class Sheet:
         self.normal = right[0, 3:6]
         if len(right) < 9 or np.abs(fit @ self.depth - right[:, 2]).max() > FLUSH or np.abs(fit @ self.uv - right[:, 6:8]).max() > 0.002:
             sys.exit("unexpected stock file: the panel sheet is not where it was")
-        above = np.abs(triangles[:, :, 2] - self.z(triangles[:, :, 0], triangles[:, :, 1]))
-        self.on_sheet = flat & (above < FLUSH).all(1)
-        self.relief = ~self.on_sheet & (above < RELIEF).all(1)      # screws and the edges of the holes
-        self.triangles, self.gone, self.added = triangles, set(), []
+        above = triangles[:, :, 2] - self.z(triangles[:, :, 0], triangles[:, :, 1])
+        self.on_sheet = flat & (np.abs(above) < FLUSH).all(1)
+        self.relief = ~self.on_sheet & ((above > RELIEF[0]) & (above < RELIEF[1])).all(1)      # screws, breakers, edges of the holes
+        self.triangles, self.holes, self.added = triangles, [], []
 
     def z(self, x, y):
         return self.depth[0] * x + self.depth[1] * y + self.depth[2]
@@ -100,11 +100,18 @@ class Sheet:
                 self.polygon(part + np.array([dx, dy, rise, 0, 0, 0, 0, 0]))
         x0, y0, x1, y1 = x0 + dx, y0 + dy, x1 + dx, y1 + dy
         self.rim(np.array([(x0, y0), (x0, y1), (x1, y1), (x1, y0)]), (-dx, -dy))
-        hole = x0 + OVERLAP, y0 + OVERLAP, x1 - OVERLAP, y1 - OVERLAP
-        for k in self.overlapping(*hole):
-            self.gone.add(int(k))
-            for part in outside(self.triangles[k], *hole):
+        self.holes.append((x0 + OVERLAP, y0 + OVERLAP, x1 - OVERLAP, y1 - OVERLAP))
+
+    def cut(self):
+        """Cut every hole out of the sheet; returns the triangles replaced by what is left of them."""
+        gone = sorted({int(k) for hole in self.holes for k in self.overlapping(*hole)})
+        for k in gone:
+            parts = [self.triangles[k]]
+            for hole in self.holes:
+                parts = [left for part in parts for left in outside(part, *hole)]
+            for part in parts:
                 self.polygon(part)
+        return gone
 
     def cover(self, outline, paint):
         """A flat piece over the sheet, painted like the sheet at an offset from it."""
@@ -116,14 +123,15 @@ class Sheet:
 
     def text(self):
         """The object with the cut triangles collapsed and the new ones drawn right after the batch they came from."""
+        gone = self.cut()
         index = self.index.reshape(-1, 3).copy()
-        index[sorted(self.gone)] = index[sorted(self.gone)][:, :1]
+        index[gone] = index[gone][:, :1]
         new = np.concatenate(self.added)
         batch = None
         for i, line in enumerate(self.lines):
             if line.startswith("TRIS"):
                 start, count = map(int, line.split()[1:3])
-                if all(start <= 3 * k < start + count for k in self.gone):
+                if all(start <= 3 * k < start + count for k in gone):
                     batch = i
         if batch is None:
             sys.exit("unexpected stock file: the panel sheet is drawn in several parts")
