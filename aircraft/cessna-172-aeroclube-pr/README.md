@@ -51,11 +51,13 @@ autopilot are gone, screens and click areas included. Every livery in the folder
 - **COM and NAV radios:** two radios of the stock Piper PA-18 take the slot of the 530, COM 1/NAV 1 above COM 2/NAV 2,
   each with active and standby frequencies, flip-flop buttons, tuning knobs and on/off switches. They are copied from
   the PA-18 on your disk, so that aircraft must be installed.
+- **Transponder:** the older unit of the PA-18, with a knob for each digit of the code, replaces the digital one. Its
+  mode knob goes through off, standby, on, altitude and test.
 - **Blanking plates:** black plates with screws close the slots of the 430 and of the autopilot.
 - **Autopilot:** the variant is set up as an aircraft without one, so joystick buttons should not engage it either. The
   heading bug stays, as a reminder on the directional gyro. The disconnect button on the yoke is still there but does
   nothing.
-- **Moving things:** `RADIOS` and `PLATES` in `analog_panel.py` hold the positions, in meters.
+- **Moving things:** `RADIOS`, `TRANSPONDER` and `PLATES` in `analog_panel.py` hold the positions, in meters.
 - **Joystick profile:** X-Plane ties profiles to the aircraft name. Pick the profile of the Cessna 172SP once for this
   variant in **Settings > Joystick**.
 
