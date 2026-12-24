@@ -8,7 +8,7 @@ one on your disk and shares its folder, objects, sounds, plugins and liveries; n
 530 gets two COM/NAV radios and the transponder is replaced, all with units of the stock Piper PA-18, and black blanking
 plates close what is left free. The other instruments follow the layout of a Cessna 152: tachometer, ADF indicator and
 hour meter go to the right side, and the ADF receiver joins the radio stack. A raised
-center with a CESSNA plate, from `glareshield.py`, tops the panel. Files written:
+center with a CESSNA plate, from `glareshield.py`, tops the panel, and `panel_paint.py` paints it cream. Files written:
 
   Cessna_172SP_analog.acf            the stock aircraft without autopilot, with the radios and plates on the panel
   Cessna_172SP_analog_cockpit.obj    the stock click areas, with those of the new units instead of the removed ones
@@ -27,6 +27,7 @@ import numpy as np
 from PIL import Image
 
 from glareshield import LIFT, SUNK, bulge, paint_plate
+from panel_paint import cream
 from panel_sheet import TEXTURE, Sheet
 
 STOCK, ANALOG = "Cessna_172SP", "Cessna_172SP_analog"
@@ -193,13 +194,16 @@ def panel(objects):
         sheet.cover(x, y, GAUGE_HOLE, paint)
     sheet.move(PLAIN_PIECE, *OLD_HOBBS)
     sheet.added += list(bulge(Sheet.read((objects / "cockpit_2.obj").read_text(encoding="utf-8"))))
+    x0, y0, x1, y1 = BREAKER_PIECE
+    black = BREAKER_PIECE, (x0 + BREAKERS[0], y0 + BREAKERS[1], x1 + BREAKERS[0], y1 + BREAKERS[1])
     for stock, blend in (("cockpit.dds", True), ("cockpit_LIT.dds", False), ("cockpit_NRM.png", False)):
         image = np.asarray(Image.open(objects / stock).convert("RGBA"))
         if image.shape[:2] != (TEXTURE, TEXTURE):
             sys.exit(f"unexpected stock file: {stock} is not {TEXTURE} pixels wide")
         kind = Path(stock).stem.removeprefix("cockpit")
         name = f"cockpit_panel_analog{kind}.png"
-        Image.fromarray(paint_plate(sheet.paint(image, blend), kind)).save(objects / name, compress_level=3)
+        image = paint_plate(cream(sheet.paint(image, blend), kind, sheet, black), kind)
+        Image.fromarray(image).save(objects / name, compress_level=3)
         text = f"{Path(stock).stem}.png"
         at = [i for i, x in enumerate(sheet.lines) if x.startswith("TEXTURE") and x.split()[1] == text]
         if len(at) != 1:

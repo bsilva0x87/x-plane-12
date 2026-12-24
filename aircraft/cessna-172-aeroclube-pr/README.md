@@ -63,6 +63,8 @@ autopilot are gone, screens and click areas included. Every livery in the folder
   the warning, and covers the places left behind. The pieces are flush with the sheet, and copies of the three panel
   textures, made on your disk, blend their paint with the shade around them. The results are
   `objects/cockpit_panel_analog*`.
+- **Paint:** `panel_paint.py` turns the gray sheet cream, with a fine grain, and the lettering on it dark. The shading of
+  the stock texture stays. `CREAM`, `GRAIN` and `BUMP` set the color and the texture.
 - **Raised center:** `glareshield.py` models the bulge of the Cessna 152 on top of the glareshield, with a CESSNA plate.
   It is only decoration. The compass goes up with it, and the bobblehead, when shown, stands to the right of it.
 - **Glass:** the panes of the moved instruments follow them, and those of the removed units are gone.
