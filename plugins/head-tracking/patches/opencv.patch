@@ -1,0 +1,30 @@
+diff --git a/modules/videoio/src/cap_avfoundation_mac.mm b/modules/videoio/src/cap_avfoundation_mac.mm
+index 5ba1c01..ccb1f3a 100644
+--- a/modules/videoio/src/cap_avfoundation_mac.mm
++++ b/modules/videoio/src/cap_avfoundation_mac.mm
+@@ -444,6 +444,25 @@ int CvCaptureCAM::startCaptureDevice(int cameraNum) {
+ }
+ 
+ void CvCaptureCAM::setWidthHeight() {
++    // Pick the device format with this exact size and the highest frame rate. Otherwise the session keeps the
++    // format of its preset, and CAP_PROP_FPS can only choose from the frame rates of that format.
++    AVCaptureDeviceFormat *bestFormat = nil;
++    double bestRate = 0;
++    for ( AVCaptureDeviceFormat *format in mCaptureDevice.formats ) {
++        CMVideoDimensions size = CMVideoFormatDescriptionGetDimensions(format.formatDescription);
++        if ( size.width != width || size.height != height ) continue;
++        for ( AVFrameRateRange *range in format.videoSupportedFrameRateRanges ) {
++            if ( range.maxFrameRate > bestRate ) {
++                bestRate = range.maxFrameRate;
++                bestFormat = format;
++            }
++        }
++    }
++    if ( bestFormat && [mCaptureDevice lockForConfiguration: NULL] ) {
++        mCaptureDevice.activeFormat = bestFormat;
++        [mCaptureDevice unlockForConfiguration];
++    }
++
+     NSMutableDictionary *pixelBufferOptions = [mCaptureVideoDataOutput.videoSettings mutableCopy];
+ 
+     while ( true ) {
