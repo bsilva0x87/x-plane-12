@@ -61,7 +61,7 @@ rm -rf "$STAGE/objects/cockpit_panel_analog"* "$STAGE/objects/glass_inn_analog.o
 # The commands the "Cessna 152" joystick profile binds, and the view and parking brake scripts of this cockpit, from the
 # yoke setup; the Cessna 172 ones that the copy may carry, which nothing here uses, go away.
 rm -rf "$STAGE/plugins/xlua/scripts/c172_switch_steps" "$STAGE/plugins/xlua/scripts/c172_trim_speed"
-for script in c152_switch_steps c152_trim_speed ignition_key yoke_view_dial c172_park_brake c172_default_view; do
+for script in c152_switch_steps c152_trim_speed ignition_key yoke_view_dial c172_park_brake c172_default_view cockpit_defaults; do
   mkdir -p "$STAGE/plugins/xlua/scripts/$script"
   cp "$YOKE/$script/$script.lua" "$STAGE/plugins/xlua/scripts/$script/"
 done
