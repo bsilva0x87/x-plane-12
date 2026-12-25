@@ -1,18 +1,18 @@
-"""Add an analog-panel variant to the stock Cessna 172 SP: simple COM/NAV radios instead of the Garmin
+"""Build the Cessna 152 panel from the stock Cessna 172 SP: simple COM/NAV radios instead of the Garmin
 530 and 430, an older transponder with four code knobs, and no autopilot.
 
-Usage: python3 analog_panel.py "<aircraft folder>"
+Usage: python3 analog_panel.py "<aircraft folder>" "<Piper PA-18 folder>" <default tail number>
 
-A livery can only replace textures, so the panel needs its own .acf. The new variant is derived from the steam-gauge
-one on your disk and shares its folder, objects, sounds, plugins and liveries; no stock file is changed. The slot of the
-530 gets two COM/NAV radios and the transponder is replaced, all with units of the stock Piper PA-18, and black blanking
-plates close what is left free. The other instruments follow the layout of a Cessna 152: tachometer, ADF indicator and
-hour meter go to the right side, and the ADF receiver joins the radio stack. A raised
-center with a CESSNA plate, from `glareshield.py`, tops the panel, and `panel_paint.py` paints it cream. Files written:
+A livery can only replace textures, so the panel needs its own .acf. The aircraft folder is a copy of the stock Cessna
+172 SP made by `install.sh`; the new aircraft is derived from its steam-gauge variant. The slot of the 530 gets two
+COM/NAV radios and the transponder is replaced, all with units of the stock Piper PA-18, and black blanking plates close
+what is left free. The other instruments follow the layout of a Cessna 152: tachometer, ADF indicator and hour meter go
+to the right side, and the ADF receiver joins the radio stack. A raised center with a CESSNA plate, from
+`glareshield.py`, tops the panel, and `panel_paint.py` paints it cream. Files written:
 
-  Cessna_172SP_analog.acf            the stock aircraft without autopilot, with the radios and plates on the panel
-  Cessna_172SP_analog_cockpit.obj    the stock click areas, with those of the new units instead of the removed ones
-  Cessna_172SP_analog*, fmod/...     copies of the other files X-Plane looks up by the .acf name
+  Cessna_152.acf                     the stock aircraft renamed, without autopilot, with the radios and plates
+  Cessna_152_cockpit.obj             the stock click areas, with those of the new units instead of the removed ones
+  Cessna_152*, fmod/Cessna_152.snd   copies of the other files X-Plane looks up by the .acf name
   objects/cockpit_panel_analog*      the stock panel with its sheet reworked by `panel_sheet.py`, and its textures
   objects/glass_inn_analog.obj       the glass of the instruments, in their new places
   objects/instruments/analog_panel/  the new and the moved units, the plates and the textures these need
@@ -26,13 +26,14 @@ from pathlib import Path
 import numpy as np
 from PIL import Image
 
+sys.path.append(str(Path(__file__).resolve().parent.parent / "cessna-172-aeroclube-pr"))    # for shapes.py
 from glareshield import LIFT, SUNK, bulge, paint_plate
 from panel_paint import cream
 from panel_sheet import TEXTURE, Sheet
 
-STOCK, ANALOG = "Cessna_172SP", "Cessna_172SP_analog"
-NAME, DESCRIPTION = "Cessna Skyhawk (Analog)", "Cessna 172 SP Skyhawk - 180HP - analog panel, no GPS, no autopilot"
-PIPER = "Piper PA-18 Super Cub"
+STOCK, OUT = "Cessna_172SP", "Cessna_152"
+NAME, DESCRIPTION = "Cessna (C152)", "Cessna 152 - 110HP - analog panel, no GPS, no autopilot"
+ICAO, CALLSIGN = "C152", "Cessna"
 PARTS = "instruments/analog_panel"
 REPLACED = {"garmin530/garmin530_n1": "com_nav_radios", "garmin430/garmin430_n2": "blanking_plate_upper",
             "garmin_xpndr/transponder": "transponder_knobs", "autopilot_s-tec/autopilot_s-tec": "blanking_plate_lower"}
@@ -84,7 +85,7 @@ def swap(text, old, new):
     return text.replace(f"\n{old}\n", f"\n{new}\n")
 
 
-def aircraft(text):
+def aircraft(text, tail):
     """The stock .acf with the radios and plates for the removed units, no screens and no autopilot."""
     count = int(re.search(r"^P _obja/count (\d+)$", text, re.M)[1])
     files = dict((m[2], int(m[1])) for m in re.finditer(r"^P _obja/(\d+)/_v10_att_file_stl (.+)$", text, re.M))
@@ -107,11 +108,14 @@ def aircraft(text):
         text = re.sub(rf"^P _obja/{n}/.*\n", "", text, flags=re.M)
     text = swap(text, f"P _obja/count {count}", f"P _obja/count {count - 2}")
     text = swap(text, f"P _obja/0/_v10_att_file_stl ../{STOCK}_cockpit.obj",
-                f"P _obja/0/_v10_att_file_stl ../{ANALOG}_cockpit.obj")
+                f"P _obja/0/_v10_att_file_stl ../{OUT}_cockpit.obj")
     # As in the stock aircraft that have no autopilot.
     text = swap(text, "P acf/_custom_autopilot 1", "P acf/_custom_autopilot 0")
     text = swap(text, "P acf/_autopilot_logic 3", "P acf/_autopilot_logic 0")
     text = swap(text, "P acf/_name Cessna Skyhawk", f"P acf/_name {NAME}")
+    text = swap(text, "P acf/_ICAO C172", f"P acf/_ICAO {ICAO}")
+    text = swap(text, "P acf/_callsign Skyhawk", f"P acf/_callsign {CALLSIGN}")
+    text = swap(text, "P acf/_tailnum N172SP", f"P acf/_tailnum {tail}")
     return swap(text, "P acf/_descrip Cessna 172 SP Skyhawk - 180HP", f"P acf/_descrip {DESCRIPTION}")
 
 
@@ -325,12 +329,17 @@ def plate(x0, y0, x1, y1):
     return mesh.text()
 
 
-def main(folder):
-    piper = folder.parent / PIPER
+def prefs(text, tail):
+    """The saved settings of the stock aircraft, which X-Plane reads over the .acf, with the new identity."""
+    text = re.sub(r"^atc/_acf_model_ .*$", f"atc/_acf_model_ {ICAO[1:]}", text, flags=re.M)
+    return re.sub(r"^atc/_acf_tailnumber_ .*$", f"atc/_acf_tailnumber_ {tail}", text, flags=re.M)
+
+
+def main(folder, piper, tail):
     for needed in (folder / f"{STOCK}.acf", piper / "PA-18-150_cockpit.obj"):
         if not needed.exists():
             sys.exit(f"not found, install the stock aircraft: {needed}")
-    acf = aircraft((folder / f"{STOCK}.acf").read_text(encoding="utf-8"))
+    acf = aircraft((folder / f"{STOCK}.acf").read_text(encoding="utf-8"), tail)
     clicks, dropped = cockpit((folder / f"{STOCK}_cockpit.obj").read_text(encoding="utf-8"))
     clicks = beside(move_clicks(clicks))
     piper_cockpit = (piper / "PA-18-150_cockpit.obj").read_text(encoding="utf-8")
@@ -368,15 +377,18 @@ def main(folder):
             if texture_file.suffix in (".dds", ".png"):
                 shutil.copyfile(texture_file, parts / texture_file.name)
 
-    (folder / f"{ANALOG}_cockpit.obj").write_text(clicks, encoding="utf-8")
+    (folder / f"{OUT}_cockpit.obj").write_text(clicks, encoding="utf-8")
     for suffix in ("_vrconfig.txt", "_prop_disc_2.png", "_icon11.png", "_icon11_thumb.png"):
-        shutil.copyfile(folder / f"{STOCK}{suffix}", folder / f"{ANALOG}{suffix}")
-    shutil.copyfile(folder / "fmod" / f"{STOCK}.snd", folder / "fmod" / f"{ANALOG}.snd")
-    (folder / f"{ANALOG}.acf").write_text(acf, encoding="utf-8")        # last, so a failed build adds no aircraft
-    print(f"wrote {ANALOG}.acf ({NAME}), {dropped} click areas removed, 2 radios and a transponder added")
+        shutil.copyfile(folder / f"{STOCK}{suffix}", folder / f"{OUT}{suffix}")
+    shutil.copyfile(folder / "fmod" / f"{STOCK}.snd", folder / "fmod" / f"{OUT}.snd")
+    saved = folder / f"{STOCK}_prefs.txt"           # written by X-Plane, so it may not be there
+    if saved.exists():
+        (folder / f"{OUT}_prefs.txt").write_text(prefs(saved.read_text(encoding="utf-8"), tail), encoding="utf-8")
+    (folder / f"{OUT}.acf").write_text(acf, encoding="utf-8")        # last, so a failed build adds no aircraft
+    print(f"wrote {OUT}.acf ({NAME}), {dropped} click areas removed, 2 radios and a transponder added")
 
 
 if __name__ == "__main__":
-    if len(sys.argv) != 2:
+    if len(sys.argv) != 4:
         sys.exit(__doc__)
-    main(Path(sys.argv[1]))
+    main(Path(sys.argv[1]), Path(sys.argv[2]), sys.argv[3])

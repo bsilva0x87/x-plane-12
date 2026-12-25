@@ -16,8 +16,9 @@ LIFT, SUNK = 0.0450, 0.0020             # height of the bulge; its skirt starts 
 FLAT, SIDE = 0.0850, 0.1500             # half widths, where the shoulders start and end
 FRONT, BACK = (0.2000, 0.3000), 0.4620  # it rises between these two stations and ends in a rounded lip
 FACE, FACE_BOTTOM, LIP = 0.4600, 0.3870, 0.0080
-PLATE = 0.1150, 0.0235, 0.0025          # width, height, thickness
-PLATE_PIXELS = 1524, 360, 740, 151      # left, top, width, height; a part of the texture the panel does not use
+PLATE = 0.1150, 0.0265, 0.0025          # width, height, thickness
+PLATE_PIXELS = 1524, 360, 740, 170      # left, top, width, height; a part of the texture the panel does not use
+LINE_GAP = 64                           # between the two lines of the plate, in quarters of a texture pixel
 
 
 def smooth(t):
@@ -112,19 +113,25 @@ def plate(y):
     return out
 
 
-def paint_plate(image, kind):
-    """Draw the plate in its place of one of the panel textures: "" (color), "_LIT" or "_NRM"."""
+def paint_plate(image, kind, registration=None):
+    """Draw the plate in its place of one of the panel textures: "" (color), "_LIT" or "_NRM". With a registration it
+    goes on a second line, under CESSNA."""
     left, top, w, h = PLATE_PIXELS
     if kind == "":
         big = Image.new("RGB", (w * 4, h * 4), (12, 12, 13))
         draw = ImageDraw.Draw(big)
         draw.rectangle((24, 24, w * 4 - 25, h * 4 - 25), outline=(92, 92, 95), width=8)
-        letters, face, gap = "CESSNA", font("Times New Roman.ttf", 400), 34
-        widths = [draw.textlength(c, font=face) for c in letters]
-        x = (w * 4 - sum(widths) - gap * (len(letters) - 1)) / 2
-        for c, wide in zip(letters, widths):
-            draw.text((x, h * 2), c, font=face, fill=(205, 205, 205), anchor="lm")
-            x += wide + gap
+        face, gap = font("Times New Roman.ttf", 375), 34
+        cap = -face.getbbox("H", anchor="ls")[1]
+        lines = ["CESSNA"] + ([registration] if registration else [])
+        baseline = (h * 4 - cap * len(lines) - LINE_GAP * (len(lines) - 1)) / 2 + cap
+        for letters in lines:
+            widths = [draw.textlength(c, font=face) for c in letters]
+            x = (w * 4 - sum(widths) - gap * (len(letters) - 1)) / 2
+            for c, wide in zip(letters, widths):
+                draw.text((x, baseline), c, font=face, fill=(205, 205, 205), anchor="ls")
+                x += wide + gap
+            baseline += cap + LINE_GAP
         patch = np.dstack([np.asarray(big.resize((w, h), Image.LANCZOS)), np.full((h, w), 255)])
     else:
         patch = (0, 0, 0, 255) if kind == "_LIT" else (128, 128, 0, 60)

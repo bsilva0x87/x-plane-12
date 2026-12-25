@@ -1,15 +1,15 @@
 --
--- Faster pitch trim for the ZL Simulation Cessna 152 yoke buttons, without touching the aircraft trim rate.
+-- Faster pitch trim for the Cessna 152 built by aircraft/cessna-152-aeroclube-pr, without touching the aircraft trim
+-- rate.
 --
 --   custom/c152/pitch_trim_up_fast   : pitch trim up (nose up), FACTOR times the native rate
 --   custom/c152/pitch_trim_down_fast : pitch trim down (nose down), FACTOR times the native rate
 --
--- The C152 .acf moves the elevator trim from stop to stop in 20 s (acf/_elev_trim_time 20), the same
--- as the Laminar C172SP, so FACTOR matches the C172SP script and A1/A2 feel the same in both.
--- Each command holds the native sim/flight_controls/pitch_trim_up / pitch_trim_down while the button
--- is down and, every frame, adds (FACTOR - 1) times the movement the native command made since the
--- last frame, so the stops and the sim speed still apply. The C152 trim is a mechanical wheel, so
--- unlike the C172SP it moves without electrical power. The keyboard trim keeps the native rate.
+-- The .acf moves the elevator trim from stop to stop in 20 s (acf/_elev_trim_time 20), as the Laminar C172SP does, so
+-- FACTOR matches the C172SP script and A1/A2 feel the same in both. Each command holds the native
+-- sim/flight_controls/pitch_trim_up / pitch_trim_down while the button is down and, every frame, adds (FACTOR - 1)
+-- times the movement the native command made since the last frame, so the stops and the sim speed still apply.
+-- The keyboard trim keeps the native rate.
 --
 
 local FACTOR = 1.5
