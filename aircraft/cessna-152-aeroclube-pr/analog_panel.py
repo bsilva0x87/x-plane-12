@@ -32,7 +32,7 @@ from panel_paint import cream
 from panel_sheet import TEXTURE, Sheet
 
 STOCK, OUT = "Cessna_172SP", "Cessna_152"
-NAME, DESCRIPTION = "Cessna 152", "Cessna 152 - 110HP - analog panel, no GPS, no autopilot"
+NAME, DESCRIPTION = "Cessna (C152)", "Cessna 152 - 110HP - analog panel, no GPS, no autopilot"
 ICAO, CALLSIGN = "C152", "Cessna"
 PARTS = "instruments/analog_panel"
 REPLACED = {"garmin530/garmin530_n1": "com_nav_radios", "garmin430/garmin430_n2": "blanking_plate_upper",

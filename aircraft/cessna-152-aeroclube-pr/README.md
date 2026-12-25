@@ -1,7 +1,7 @@
 # Cessna 152 of the Aeroclube do Paraná (PP-PHM and PR-ACP)
 
 A Cessna 152 for X-Plane 12, built by script on your machine from the Cessna 172 SP and the Piper PA-18 that ship with
-the simulator. It is an aircraft of its own, listed as **Cessna 152**, ICAO `C152`, with an analog panel without GPS
+the simulator. It is an aircraft of its own, listed as **Cessna (C152)**, ICAO `C152`, with an analog panel without GPS
 or autopilot and the liveries of the club's training aircraft. The model in 3D is still the 172's.
 
 | Livery | Tail | Scheme |
@@ -82,11 +82,10 @@ screens and click areas included.
 
 ## Joystick profile
 
-X-Plane ties profiles to the aircraft name, so the aircraft uses the **Cessna 152** profile of
-[`hardware/logitech-pro-flight-yoke`](../../hardware/logitech-pro-flight-yoke/README.md#cessna-152-profile). The build
-installs the yoke scripts that provide its commands. The flap lever and the carburetor heat detent (669) work as they
-are. The mixture detent (670) still names the primer of another C152 model and does nothing. T3/T4 switch the BUS 1
-avionics only; turn BUS 2 on in the cockpit for COM 2/NAV 2.
+The aircraft uses the **Cessna 152** profile of
+[`hardware/logitech-pro-flight-yoke`](../../hardware/logitech-pro-flight-yoke/README.md#cessna-152-profile). X-Plane
+links profiles by aircraft name, so link it once with the aircraft loaded. The build installs the yoke scripts that
+provide its commands. T3/T4 switch the BUS 1 avionics only; turn BUS 2 on in the cockpit for COM 2/NAV 2.
 
 ## Flight model
 
