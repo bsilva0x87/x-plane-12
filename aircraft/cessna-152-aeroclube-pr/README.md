@@ -100,8 +100,7 @@ are still to be checked in test flights.
 ## Known differences
 
 - The 3D model, sounds and cockpit are those of the 172, with its proportions, four seats and control layout.
-- Some of what Laminar painted is still the 172's: the `N172SP` placard on the panel, the 110 KIAS maneuvering speed
-  placard and the `N172SP` and `SKYHAWK` lettering of the default paint.
+- Two placards are still the 172's: `AVOID SLIPS WITH FLAPS EXTENDED` and the baggage placard in the rear.
 
 ## Copyright and license
 

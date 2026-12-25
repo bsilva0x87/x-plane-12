@@ -5,7 +5,10 @@ Usage: python3 cockpit.py "<aircraft folder>" "<Piper PA-18 folder>"
   carburetor heat   a push-pull knob left of the throttle, out = hot, with the knob of the stock Piper PA-18
   fuel pump         the 152 has none: switch, label and click area are removed
   fuel valve        the placard and the tooltip of the 172 selector say ON and OFF
-  gauge markings    airspeed arcs, tachometer and oil pressure, painted with the scale of each needle
+  gauge markings    airspeed arcs, tachometer and oil pressure, painted with the scale of each needle; the fuel
+                    flow gauge loses the green arc of the 172
+  placards          flap limit 85 KIAS, maneuvering speed 104 KIAS, the operating limitations of the utility category,
+                    and no registration on the panel, since each livery has its own
 
 Only the aircraft folder is written. Painted textures get new names (`*_c152*`) and are always derived from the
 untouched ones; an object that was already edited carries a marker line and is left alone, so running twice gives the
@@ -34,15 +37,32 @@ LABEL_Y = -0.0595
 KNOB_SCALE = 0.85
 KNOB_GAP, KNOB_TRAVEL = 0.0080, 0.0450          # from the panel to the knob pushed in, and the pull
 PUMP = (-0.3859, -0.0460)                       # center of the fuel pump switch
+REGISTRATION = (950, 2555, 1080, 2585)          # inside the frame of the N172SP plate on the panel texture
 PIPER_KNOB = (34776, 504)                       # TRIS of the carburetor heat knob on the Piper panel object
 # KIAS of the POH (also in flight_model.py), RPM and psi
 WHITE_ARC, GREEN_ARC, YELLOW_ARC, RED_LINE = (35, 85), (40, 111), (111, 149), 149
 TACH_GREEN, TACH_RED = (1900, 2550), 2550
 OIL_GREEN, OIL_RED = (60, 90), (25, 100)
+# 1978 POH: flaps at any setting 85 KIAS; maneuvering speed at 1670 lb.
+MANEUVERING_KIAS = 104
+LIMITATIONS = f"""Max. takeoff and landing weight 1670 LB
+Maneuvering speed at 1670 LB: {MANEUVERING_KIAS} KIAS
+Flight load factors
+Flaps up: +4.4 g, -1.76 g
+Flaps down: +3.5 g
+Spins approved with flaps up and no
+baggage or child seat.
+Spins with flaps extended prohibited.
+SPIN RECOVERY
+Ailerons neutral - throttle idle
+Full opposite rudder
+Control wheel briskly forward
+Neutralize rudder - recover"""
 
 ASI = "airspeed/airspeed_ga_tas"
 TACH = "engine_RPM/engine_RPM_ag"
 OIL = "fuel_egt_ff_oil_vac_amp/fuel_egt_ff_oil_vac_amp"
+FUEL_FLOW_DIAL = (slice(245, 470), slice(245, 470))     # of the same texture, rows and columns
 
 
 def edited(path, change):
@@ -218,18 +238,38 @@ def oil_pressure(image, needle):
     # right of x = -79 only: the green arc of the oil temperature, further left, stays
     ring = ((dial.r >= 54) & (dial.r < 87) & (dial.x > -79)
             & dial.within(at(0) + 8, at(115) + 8))[center][:h, :w]
-    limit = 0.2 * part.max(-1) + 4
-    colored = ring & ((part[..., 1] - part[..., 2] > limit) | (part[..., 0] - part[..., 1] > limit))    # green, red
-    colored = ndimage.binary_dilation(colored, iterations=2) & ring
-    face = ~colored & (part.max(-1) - part.min(-1) < 6) & (part.max(-1) < 1.25 * np.median(part[ring], 0).max())
-    nearest = ndimage.distance_transform_edt(~face, return_distances=False, return_indices=True)
-    part[colored] = ndimage.uniform_filter(part[tuple(nearest)], (5, 5, 1))[colored]
+    erase_colors(part, ring)
     dial.arc(at(OIL_GREEN[0]), at(OIL_GREEN[1]), 64, 76, green)
     for psi in (20, 60, 80, 115):
         dial.tick(at(psi), 62, 78, 3.0 if psi == 20 else 4.0, line)
     for psi in OIL_RED:
         dial.tick(at(psi), 62, 81, 4.5, red)
     return dial.result()
+
+
+def erase_colors(part, where):
+    """Paint the green and red marks of a part of a dial with the face around them; white on them stays."""
+    limit = 0.2 * part.max(-1) + 4
+    colored = where & ((part[..., 1] - part[..., 2] > limit) | (part[..., 0] - part[..., 1] > limit))  # green, red
+    marks = ndimage.binary_dilation(colored, iterations=2) & where
+    neutral = ~marks & (part.max(-1) - part.min(-1) < 6)
+    level = np.median(part.max(-1)[neutral & ndimage.binary_dilation(marks, iterations=5)])      # the face there
+    face = neutral & (np.abs(part.max(-1) - level) < max(0.2 * level, 4))
+    nearest = ndimage.distance_transform_edt(~face, return_distances=False, return_indices=True)
+    # ticks and numbers are much bluer than the marks: their share of each pixel stays
+    blue, ground = part[..., 2], np.median(part[colored][:, 2])
+    share = np.clip((blue - ground) / max(np.percentile(blue[where], 99.5) - ground, 1), 0, 1)[marks][:, None]
+    clean = ndimage.uniform_filter(part[tuple(nearest)], (5, 5, 1))[marks]
+    part[marks] = clean * (1 - share) + np.percentile(part[where], 99.5, axis=0) * share
+
+
+def engine_gauges(image, needle):
+    """The oil pressure marks of the 152, and no green arc on the fuel flow, a gauge it does not have."""
+    image = oil_pressure(image, needle)
+    part = image[FUEL_FLOW_DIAL][..., :3].astype(float)
+    erase_colors(part, np.ones(part.shape[:2], bool))
+    image[FUEL_FLOW_DIAL][..., :3] = np.clip(np.round(part), 0, 255)
+    return image
 
 
 def gauges(objects):
@@ -240,7 +280,7 @@ def gauges(objects):
             (TACH, parts / "engine_RPM_ag.obj", "sim/cockpit2/engine/indicators/engine_speed_rpm[0]", (194, 184),
              tachometer, "engine_RPM_c152"),
             (OIL, instruments / f"{OIL}.obj", "sim/cockpit2/engine/indicators/oil_pressure_psi[0]", (194, 346),
-             oil_pressure, "fuel_egt_oil_c152")):
+             engine_gauges, "fuel_egt_oil_c152")):
         folder = instruments / Path(source).parent
         stem = Path(source).name
         needle = Needle(obj.read_text(encoding="utf-8"), dataref, np.array(hint, float))
@@ -299,12 +339,44 @@ def placard(image):
     return image
 
 
-def fuel_valve(folder):
+def relabel(image, rect, text="", height=0, keep=(), bold=0):
+    """Replace the lettering in a rectangle of a texture; `keep` are discs (screws) to leave alone."""
+    x0, y0, x1, y1 = rect
+    area = image[y0:y1, x0:x1].astype(float)
+    rgb = area[..., :3]
+    away = np.abs(rgb - np.median(rgb.reshape(-1, 3), 0)).max(-1)
+    if away.max() < 8:                  # no lettering here, as on parts of the night textures
+        return
+    rows, columns = np.mgrid[y0:y1, x0:x1]
+    free = np.ones(away.shape, bool)
+    for x, y, radius in keep:
+        free &= np.hypot(columns - x, rows - y) > radius
+    letters = (away > 0.22 * away.max()) & free
+    ink = np.median(rgb[free & (away > 0.6 * away[free].max())], 0)
+    paint = ndimage.binary_dilation(letters, iterations=2) & free
+    nearest = ndimage.distance_transform_edt(paint, return_distances=False, return_indices=True)
+    rgb[paint] = ndimage.uniform_filter(rgb[tuple(nearest)], (5, 5, 1))[paint]
+    out = Image.fromarray(np.clip(np.round(area), 0, 255).astype(np.uint8))
+    if text:
+        alpha = out.getchannel("A")
+        out.alpha_composite(text_layer(out.size, (out.width / 2, out.height / 2), text, height, ink, bold=bold))
+        out.putalpha(alpha)
+    image[y0:y1, x0:x1] = np.asarray(out)
+
+
+def limitations(image):
+    """The operating limitations placard by the left door, of the 172 on the stock texture."""
+    screws = [(x, y, 13) for x in (2235, 2606) for y in (1933, 2218)]
+    relabel(image, (2229, 1928, 2610, 2224), f"UTILITY CATEGORY\n{LIMITATIONS}", 15, screws)
+    return image
+
+
+def cockpit_texture(folder):
     objects = folder / "objects"
     for suffix in ("", "_LIT"):
-        save(placard(load(objects, "cockpit" + suffix)), objects, "cockpit_c152" + suffix)
-    path = objects / "cockpit_2.obj"
-    path.write_text(retexture(path.read_text(encoding="utf-8"), "cockpit", "cockpit_c152"), encoding="utf-8")
+        save(limitations(placard(load(objects, "cockpit" + suffix))), objects, "cockpit_c152" + suffix)
+    for path in (objects / "cockpit_1.obj", objects / "cockpit_2.obj"):
+        path.write_text(retexture(path.read_text(encoding="utf-8"), "cockpit", "cockpit_c152"), encoding="utf-8")
 
 
 # ---------------------------------------------------------------------------------------------------- panel
@@ -321,6 +393,44 @@ def panel_pixel(objects_text, x, y):
             matrix = np.linalg.solve(a, np.c_[tri[:, 6], 1 - tri[:, 7]] * 4096)
             return np.array((x, y, 1)) @ matrix, np.hypot(*matrix[0])
     sys.exit(f"unexpected stock file: no panel surface at {x}, {y}")
+
+
+def sheet_rect(text, x0, y0, x1, y1):
+    """The texture rectangle of a rectangle of the metal sheet, x0 < x1 and y0 < y1 in meters."""
+    vertices, index = tables(text)
+    t = np.array([v.split()[1:9] for v in vertices], float)[index].reshape(-1, 3, 8)
+    middle = ((x0 + x1) / 2, (y0 + y1) / 2)
+    front = None
+    for tri in t[((t[..., 2] > 0.354) & (t[..., 2] < 0.364)).all(1) & (t[..., 5] > 0.99).all(1)]:
+        a = np.c_[tri[:, :2], np.ones(3)]
+        if abs(np.linalg.det(a)) < 1e-5 or not (np.linalg.solve(a.T, (*middle, 1)) > -0.01).all():
+            continue
+        if front is None or tri[:, 2].mean() > front[:, 2].mean():
+            front = tri
+    if front is None:
+        sys.exit(f"unexpected stock file: no panel sheet at {middle}")
+    matrix = np.linalg.solve(np.c_[front[:, :2], np.ones(3)], np.c_[front[:, 6], 1 - front[:, 7]] * 4096)
+    (u0, v0), (u1, v1) = np.array((x0, y1, 1)) @ matrix, np.array((x1, y0, 1)) @ matrix
+    return int(u0), int(v0), int(np.ceil(u1)), int(np.ceil(v1))
+
+
+def blank(image, rect):
+    """Fill a rectangle row by row with the shades of the columns at its two sides."""
+    x0, y0, x1, y1 = rect
+    share = np.linspace(0, 1, x1 - x0)[None, :, None]
+    left, right = (image[y0:y1, x][:, None].astype(float) for x in (x0 - 1, x1))
+    image[y0:y1, x0:x1] = np.round(left * (1 - share) + right * share)
+
+
+def flap_limit(image):
+    """The blue 110 KIAS part of the flap lever placard in the white of the 85 KIAS one below it."""
+    search = image[3830:3920, 1368:1415].astype(int)
+    rows, columns = np.nonzero(search[..., 2] - search[..., 0] > 0.35 * search[..., 2] + 8)
+    if len(rows) < 200:
+        sys.exit("unexpected stock file: the flap placard is not where it was")
+    left, right = 1368 + columns.min(), 1368 + columns.max() + 1
+    top, bottom = 3830 + rows.min(), 3830 + rows.max() + 1
+    image[top:bottom + 1, left - 1:right] = image[bottom + 4, left - 1:right]
 
 
 def free_block(text, size):
@@ -438,6 +548,7 @@ def panel(folder, piper):
     known = re.search(rf"^{PLACE} (\d+) (\d+)$", text, re.M)
     left, top = map(int, known.groups()) if known else free_block(text, 128)
     knob, shaft, nut, crop = knob_meshes(piper, left, top)
+    maneuvering = sheet_rect(text, -0.4300, 0.3138, -0.4040, 0.3201)         # the second line of the placard
     hole = tuple(int(v) for v in (pump[0] - 0.0110 * scale, pump[1] - 0.0260 * scale,
                                   pump[0] + 0.0115 * scale, pump[1] + 0.0200 * scale))
     for suffix in ("", "_LIT", "_NRM"):
@@ -460,6 +571,9 @@ def panel(folder, piper):
             out = Image.fromarray(image[y - 24:y + 24, x - 48:x + 48])
             out.alpha_composite(text_layer(out.size, (48, 24), "CARB HEAT\nPULL ON", 12, color, bold=1))
             image[y - 24:y + 24, x - 48:x + 48, :3] = np.asarray(out)[..., :3]
+            flap_limit(image)
+            relabel(image, maneuvering, f"{MANEUVERING_KIAS} KIAS", 9)
+            blank(image, REGISTRATION)
         save(image, objects, "cockpit_panel_c152" + suffix)
 
     def change(text):
@@ -503,10 +617,10 @@ def apply_cockpit(aircraft_dir, piper_dir=None):
         if not needed.exists():
             sys.exit(f"not found (run analog_panel.py first; the stock Piper PA-18 is needed): {needed}")
     gauges(folder / "objects")
-    fuel_valve(folder)
+    cockpit_texture(folder)
     panel(folder, piper)
     clicks(folder, piper)
-    print("cockpit: carburetor heat knob added, fuel pump removed, fuel valve placard, airspeed/RPM/oil markings")
+    print("cockpit: carburetor heat knob added, fuel pump removed, fuel valve placard, 152 markings and placards")
 
 
 if __name__ == "__main__":
