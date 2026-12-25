@@ -37,7 +37,6 @@ from schemes import SCHEMES  # noqa: E402
 from shapes import PPM, Y1, Z0, Canvas, Emblem  # noqa: E402
 
 BASE_LIVERY = "full_white"
-STOCK_LIVERIES = ("full_white", "old_style")   # these get the matte spinner too, when they are there
 WING_TIP_X = 5.2          # the wing tip fairings start here, meters from the centerline
 WING_SCALE = 2            # the wing texture is enlarged so the small title on the tips stays legible
 BLEED = 10                # texels painted past the edge of each UV island, so mipmaps do not show seams
@@ -199,12 +198,6 @@ def paint(aircraft, schemes, logo):
         (out / "wings.dds").unlink(missing_ok=True)      # left by an earlier version of this script
         clone(base_dir / "broken.dds", out / "broken.dds")
         print("wrote", folder)
-
-    for name in STOCK_LIVERIES:
-        out = aircraft / "liveries" / name / "objects"
-        if out.is_dir():
-            normal.save(out / "fuselage_NRM.png")
-            print("matte spinner:", out.parent)
 
 
 def main():
