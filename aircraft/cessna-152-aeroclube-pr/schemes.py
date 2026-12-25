@@ -78,7 +78,7 @@ def door(c, badge, placard, ink):
 def tip_title(c, color):
     """`cessna` along the outer face of a wing tip. The face narrows aft, and below y = 0.78 its texels are shared with
     the underside of the tip, so the word has to stay above that and under the upper edge."""
-    c.letters("cessna", 1.420, 0.781, color, height=0.033, width=0.046, weight=0.0090, gap=0.013, cut=0.011,
+    c.letters("cessna", 1.420, 0.783, color, height=0.033, width=0.046, weight=0.0090, gap=0.013, cut=0.011,
               rounded=True, slant=0.10)
 
 

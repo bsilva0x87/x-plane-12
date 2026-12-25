@@ -18,6 +18,7 @@ PYTHON="${PYTHON:-python3}"
 BLENDER="${BLENDER:-/Applications/Blender.app/Contents/MacOS/Blender}"
 HERE="$(cd "$(dirname "$0")" && pwd)"
 SHARED="$HERE/../cessna-172-aeroclube-pr"       # painting and rendering scripts
+YOKE="$HERE/../../hardware/logitech-pro-flight-yoke/x-plane/aircraft"   # scripts of the yoke profile
 STOCK="$XPLANE_ROOT/Aircraft/Laminar Research/Cessna 172 SP"
 PIPER="$XPLANE_ROOT/Aircraft/Laminar Research/Piper PA-18 Super Cub"
 DEST="${C152_DIR:-$XPLANE_ROOT/Aircraft/Cessna 152 Aeroclube}"
@@ -56,6 +57,14 @@ find "$STAGE/fmod" -name '*.snd' ! -name Cessna_172SP.snd -delete
 find "$STAGE/liveries" -mindepth 1 -maxdepth 1 ! -name full_white -exec rm -rf {} +
 rm -rf "$STAGE/objects/cockpit_panel_analog"* "$STAGE/objects/glass_inn_analog.obj" \
   "$STAGE/objects/instruments/analog_panel"
+
+# The commands the "Cessna 152" joystick profile binds, and the view and parking brake scripts of this cockpit, from the
+# yoke setup; the Cessna 172 ones that the copy may carry, which nothing here uses, go away.
+rm -rf "$STAGE/plugins/xlua/scripts/c172_switch_steps" "$STAGE/plugins/xlua/scripts/c172_trim_speed"
+for script in c152_switch_steps c152_trim_speed yoke_view_dial c172_park_brake c172_default_view; do
+  mkdir -p "$STAGE/plugins/xlua/scripts/$script"
+  cp "$YOKE/$script/$script.lua" "$STAGE/plugins/xlua/scripts/$script/"
+done
 
 # 3. Paint the liveries from the stock white one, which then goes away.
 SCHEMES_FILE=()
