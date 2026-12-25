@@ -33,6 +33,7 @@ Slots 0–3 hold other controllers from the reference setup; their identifiers a
 | `x-plane/X-Plane Keys.prf` | `X-Plane 12/Output/preferences/` |
 | `x-plane/aircraft/c172_switch_steps/` | `X-Plane 12/Aircraft/Laminar Research/Cessna 172 SP/plugins/xlua/scripts/` (T1–T6 step-by-step switches and lights) |
 | `x-plane/aircraft/c172_park_brake/` | `X-Plane 12/Aircraft/Laminar Research/Cessna 172 SP/plugins/xlua/scripts/` (toe brakes no longer release the parking brake) |
+| `x-plane/aircraft/ignition_key/` | `X-Plane 12/Aircraft/Laminar Research/Cessna 172 SP/plugins/xlua/scripts/` (Start/Stop as the ignition key) |
 | `x-plane/aircraft/c172_trim_speed/` | `X-Plane 12/Aircraft/Laminar Research/Cessna 172 SP/plugins/xlua/scripts/` (faster pitch trim on A1/A2) |
 | `x-plane/aircraft/c152_switch_steps/`, `c152_trim_speed/`, `c152_flap_lever/` | `X-Plane 12/Aircraft/Cessna 152 ZL/plugins/xlua/scripts/` (see the Cessna 152 profile below) |
 | `x-plane/aircraft/dr401_switch_steps/` and `yoke_view_dial/` | `X-Plane 12/Aircraft/Robin DR401/plugins/xlua/scripts/` (see the Robin DR401 profile below) |
@@ -102,7 +103,7 @@ X-Plane button index = 648 + physical button number. The hat uses 640–647.
 | 656 / 658 | Mode dial left / right | Left / right side window, wing in view (`custom/view/dial_left` / `dial_right`, fixed head angle) |
 | 657 | Mode dial center | Default view, same as the `W` key (`custom/view/dial_center`) |
 | 659 | Function | Pause toggle |
-| 660 | Start/Stop | Engage starter (hold) |
+| 660 | Start/Stop | `custom/yoke/ignition_key`: each press turns the key one notch, three from OFF to BOTH; held in BOTH it turns to START until released |
 | 661 | Reset | Magnetos BOTH |
 | 662 | T1 (rocker 1 up) | Master ON in two steps: 1st press BAT ON, 2nd press ALT ON |
 | 663 | T2 (rocker 1 down) | Master OFF in two steps: 1st press BAT OFF (the interlock also drops ALT), 2nd press ALT OFF |
@@ -142,6 +143,10 @@ The Laminar 172SP ships with "parking brake can be released by pushing the toe b
 sets `sim/aircraft/gear/acf_park_brake_toe` to 0 when the aircraft loads and at every flight start, so the toe brakes
 only brake and the parking brake changes only with the throttle detent (or the space bar). It covers the 172SP, G1000
 and seaplane variants; copy it back if an X-Plane update removes it and the toe brakes release the parking brake again. These toggles live only in the **Cessna 172SP** profile; the base `X-Plane Joystick Settings.prf` (other aircraft) keeps explicit on/off commands.
+
+Start/Stop is the ignition key, from `ignition_key.lua`. Keep holding the third press, or any later one with the key in
+BOTH, for half a second and the starter cranks until the button is released. Reset still sets the magnetos to BOTH. If
+the script is missing, Start/Stop does nothing.
 
 The Laminar 172SP runs the elevator trim from stop to stop in 20 s (`acf/_elev_trim_time 20`, about 0.05 of trim per
 second). `c172_trim_speed.lua` adds `custom/c172/pitch_trim_up_fast` and `custom/c172/pitch_trim_down_fast` for
