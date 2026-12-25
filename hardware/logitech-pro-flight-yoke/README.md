@@ -1,6 +1,6 @@
 # Logitech (Saitek) Pro Flight Yoke
 
-X-Plane 12 configuration for the Pro Flight Yoke with throttle quadrant, tuned for the Cessna 172SP, the Cessna 152 (ZL Simulation), the Robin DR401 (Aerobask), the Cirrus SR22, the Lancair Evolution and the King Air C90B.
+X-Plane 12 configuration for the Pro Flight Yoke with throttle quadrant, tuned for the Cessna 172SP, the Cessna 152 (ZL Simulation), the Robin DR401 (Aerobask), the Cirrus SR22, the Lancair Evolution, the King Air C90B and the Baron 58.
 
 ## Hardware
 
@@ -30,6 +30,7 @@ Slots 0–3 hold other controllers from the reference setup; their identifiers a
 | `x-plane/control profiles/Cirrus SR22 - Keys.prf` | `X-Plane 12/Output/preferences/control profiles/` |
 | `x-plane/control profiles/Lancair Evolution - Joysticks.prf` / `- Keys.prf` | `X-Plane 12/Output/preferences/control profiles/` |
 | `x-plane/control profiles/King Air C90B - Joysticks.prf` / `- Keys.prf` | `X-Plane 12/Output/preferences/control profiles/` |
+| `x-plane/control profiles/Baron 58 - Joysticks.prf` / `- Keys.prf` | `X-Plane 12/Output/preferences/control profiles/` |
 | `x-plane/X-Plane Keys.prf` | `X-Plane 12/Output/preferences/` |
 | `x-plane/aircraft/c172_switch_steps/` | `X-Plane 12/Aircraft/Laminar Research/Cessna 172 SP/plugins/xlua/scripts/` (T1–T6 step-by-step switches and lights) |
 | `x-plane/aircraft/c172_park_brake/` | `X-Plane 12/Aircraft/Laminar Research/Cessna 172 SP/plugins/xlua/scripts/` (toe brakes no longer release the parking brake) |
@@ -40,10 +41,12 @@ Slots 0–3 hold other controllers from the reference setup; their identifiers a
 | `x-plane/aircraft/sr22_trim_speed/` | `X-Plane 12/Aircraft/Laminar Research/Cirrus SR22/plugins/xlua/scripts/` (roll trim on the hat twice as fast) |
 | `x-plane/aircraft/sr22_arrow_hat/` | `X-Plane 12/Aircraft/Laminar Research/Cirrus SR22/plugins/xlua/scripts/` (arrow keys as the view hat, diagonals included) |
 | `x-plane/aircraft/evot_switch_steps/` | `X-Plane 12/Aircraft/Laminar Research/Lancair Evolution/plugins/xlua/scripts/` (Evolution steps and beta) |
-| `x-plane/aircraft/be9l_switch_steps/` | `X-Plane 12/Aircraft/Laminar Research/Beechcraft King Air C90B/plugins/xlua/scripts/` (King Air steps, starts and beta) |
-| `x-plane/aircraft/pilot_eye_up/` | the `plugins/xlua/scripts/` folder of `Cirrus SR22`, `Lancair Evolution` and `Beechcraft King Air C90B` (eye raised three steps so the nose shows) |
+| `x-plane/aircraft/be9l_switch_steps/` | `X-Plane 12/Aircraft/Laminar Research/Beechcraft King Air C90B/plugins/xlua/scripts/` (King Air steps, starts, beta, reverse, feather and fuel cutoff) |
+| `x-plane/aircraft/be9l_default_view/` | the same King Air folder (default view 6 cm higher; delete `pilot_eye_up/` from it if it is there) |
+| `x-plane/aircraft/b58_switch_steps/`, `b58_default_view/` | `X-Plane 12/Aircraft/Laminar Research/Beechcraft Baron 58/plugins/xlua/scripts/` (see the Baron 58 profile below) |
+| `x-plane/aircraft/pilot_eye_up/` | the `plugins/xlua/scripts/` folder of `Cirrus SR22` and `Lancair Evolution` (eye raised three steps so the nose shows) |
 | `x-plane/aircraft/c172_default_view/` | `X-Plane 12/Aircraft/Laminar Research/Cessna 172 SP/plugins/xlua/scripts/` (172SP and G1000: default view 8.8 cm higher; delete `pilot_eye_up/` from this folder if it is there) |
-| `x-plane/aircraft/yoke_view_dial/` | the `plugins/xlua/scripts/` folders of the same three aircraft and of `Cessna 172 SP` (absolute views for the mode dial) |
+| `x-plane/aircraft/yoke_view_dial/` | the `plugins/xlua/scripts/` folders of the same two aircraft and of `Cessna 172 SP`, `Beechcraft King Air C90B` and `Beechcraft Baron 58` (absolute views for the mode dial) |
 
 ## Install
 
@@ -83,8 +86,9 @@ halfway between two positions, so the lever does not jitter at 75% or 50%:
 The real C172SP controls are cable-driven and linear: the elevator moves 28° up / 23° down and the ailerons 20° up /
 15° down (TCDS 3A12), over about 6.5 in of fore/aft yoke travel and about 90° of rotation each way. This yoke has
 about half that pitch travel and a weak spring whose force does not grow with airspeed, so a linear axis feels twitchy
-around center. The C172SP curves halve the gain around center and still reach full deflection at the stops. The SR22,
-Lancair Evolution and King Air C90B profiles keep the previous, gentler curves (roll 0.5 → 0.42, pitch 0.5 → 0.40).
+around center. The C172SP curves halve the gain around center and still reach full deflection at the stops. The King Air C90B and
+Baron 58 profiles use the same curves, since they compensate this yoke and not the airplane. The SR22 and Lancair
+Evolution profiles keep the previous, gentler curves (roll 0.5 → 0.42, pitch 0.5 → 0.40).
 
 ### Buttons
 
@@ -283,18 +287,17 @@ together (Up + Left = hat up-left). The arrows used to move the head (`sim/gener
 Shift or Ctrl they still do, fast or slow. `pilot_eye_up.lua` calls `sim/general/up` directly, not through the key,
 so it is unaffected.
 
-## Turboprop profiles (Lancair Evolution, King Air C90B)
+## Lancair Evolution profile
 
-Both turboprop profiles share the yoke buttons and the SR22 yoke curves, but B1/B2 step the flaps (down / up), since the turboprops have no flap lever. The three
-quadrant levers become **power** (black), **propeller** (blue, pulled fully back = feather) and **condition**
-(red, fully back = cutoff), in the lever directions of the reference setup. In the King Air each lever drives
-both engines, since the quadrant has three levers for six. The flap lever is gone, so B1/B2 are the only flap
-control. The throttle detent works as the beta gate: with the power lever pulled into the detent on the ground the
-propeller goes to beta (ground fine pitch) for taxi and returns to normal when the lever comes out. Beta is locked
-out in flight. Function (659) is the landing gear handle (toggle), the space bar toggles the parking brake valve,
-and pause moves to the `P` key (or to Reset in the Evolution).
+The Evolution profile has the C172SP yoke buttons and the SR22 yoke curves, but B1/B2 step the flaps (down / up), since
+it has no flap lever. The three quadrant levers become **power** (black), **propeller** (blue, pulled fully back =
+feather) and **condition** (red, fully back = cutoff), in the lever directions of the reference setup. The throttle
+detent works as the beta gate: with the power lever pulled into the detent on the ground the propeller goes to beta
+(ground fine pitch) for taxi and returns to normal when the lever comes out. Beta is locked out in flight. Function
+(659) is the landing gear handle (toggle), the space bar toggles the parking brake valve, and pause moves to the `P`
+key or to Reset.
 
-### Lancair Evolution (`custom/evot/...`)
+Commands (`custom/evot/...`):
 
 | Index | Control | Command |
 |---|---|---|
@@ -312,23 +315,71 @@ backup that must never run with the generator, so no button turns it on. The mod
 follow the bus), no beacon and no taxi light: the strobes announce the start and the landing light is used for taxi.
 The nosewheel casters, so it steers with the toe brakes, as in the SR22.
 
-### King Air C90B (`custom/be9l/...`)
+## Beechcraft twins (King Air C90B, Baron 58)
 
-| Index | Control | Command |
-|---|---|---|
-| 660 / 661 | Start/Stop / Reset | `ign_start_R_toggle` / `ign_start_L_toggle`: IGNITION & ENGINE START switch ON (latched) / OFF |
-| 662 / 663 | T1 / T2 | `master_step_on`: BAT → GEN R → GEN L / `master_step_off`: GEN L → GEN R → BAT |
-| 664 / 665 | T3 / T4 | `avionics_on` / `avionics_off` (avionics master) |
-| 666 | T5 | `lights_step_on`: beacon → nav → taxi → landing (L+R) → recognition → strobe |
-| 667 | T6 | `lights_step_off`: the same in reverse |
-| 668 | Throttle lever detent | `beta_hold` (both engines) |
-| 669 | Prop lever detent | None |
-| 670 | Condition lever detent | `boost_pumps_toggle`: both standby boost pumps ON / OFF |
+Both profiles start from the Cessna 172SP one and keep its yoke curves, pedals (calibration, null zones and curves
+untouched), hat, view dial and push-to-talk (E). The quadrant is in the order of the real one: black = power or
+throttles, blue = propellers, red = condition or mixtures. Three levers stand for six, so each one moves both engines;
+split a pair with the mouse for engine-out work.
 
-Start the right engine first (battery side): Start/Stop puts its switch ON, condition to LOW IDLE at 12 % N1 minimum,
-watch ITT, Start/Stop again to turn the switch OFF once the start is complete, then T1 brings GEN R online to help the
-left start (Reset). The script moves the model's own generator and start switches, so the cockpit follows the
-buttons. The C90 steers with the rudder pedals through the nosewheel.
+| Index | Control | King Air C90B | Baron 58 |
+|---|---|---|---|
+| 649 | D | A/P, yaw damper and trim disconnect (`sim/autopilot/servos_yawd_trim_off_any`), the button on the modelled yoke | A/P disconnect (`sim/autopilot/servos_off_any`), as on the modelled yoke |
+| 650 / 651 | A1 / A2 | Electric pitch trim, nose down / up, native rate (7 s stop to stop) | The same, 10 s stop to stop |
+| 652 / 653 | B1 / B2 | Flaps down / up one notch: UP, APPROACH 15°, DOWN 43° | Flaps down / up one notch: UP, APPROACH, DOWN 30° |
+| 654 | C1 | Control wheel steering (`sim/autopilot/control_wheel_steer`) | The same |
+| 655 | C2 | `custom/be9l/ga_or_reverse`: go-around; in the beta gate on the ground, reverse while held | Go-around (`sim/autopilot/take_off_go_around`) |
+| 659 | Function | Landing gear handle | Landing gear handle |
+| 660 | Start/Stop | `ign_start_R_toggle`: right IGNITION & ENGINE START switch ON (latched) / OFF | `ignition_key_L`: left magneto/start switch |
+| 661 | Reset | `ign_start_L_toggle`: the left one | `ignition_key_R`: right magneto/start switch |
+| 662 / 663 | T1 / T2 | `master_step_on`: BAT → GEN R → GEN L / `master_step_off`: the reverse | `master_step_on`: BAT → ALT L → ALT R / `master_step_off`: the reverse |
+| 664 / 665 | T3 / T4 | Avionics master on / off | Avionics master on / off |
+| 666 / 667 | T5 / T6 | `lights_step_on`: beacon → nav → taxi → landing (L+R) → recognition → strobe / `lights_step_off`: the reverse | `lights_step_on`: beacon → nav → taxi → landing (L+R) → strobe / `lights_step_off`: the reverse |
+| 668 | Black lever detent | `beta_hold`: both power levers over the idle gate into ground fine | None |
+| 669 | Blue lever detent | `feather_hold`: both propellers feathered | `feather_hold`: both propellers feathered |
+| 670 | Red lever detent | `fuel_cutoff_hold`: both condition levers in FUEL CUTOFF | `aux_pumps_toggle`: both aux fuel pumps on / off |
+
+Pause is on the `P` key. The profiles are linked in **Settings → Joystick → profile** with each aircraft loaded.
+
+The gates of the real quadrants are on the lever detents, so no lever feathers a propeller or cuts the fuel by just
+reaching its stop:
+
+- **Propellers:** the axis response curve ends at the low RPM stop and only the detent feathers. In the King Air the
+  stop is 1800 RPM (curve floor 0.636; governing range 1800 to 2200 RPM). In the Baron it is about 1260 RPM (floor
+  0.1 of the model's governing range): the real low RPM setting was not found in a source. X-Plane feathers both models
+  when the propeller lever goes below the governing range, and ignores writes to `prop_mode`, so the scripts move the
+  lever.
+- **Condition levers (King Air):** the curve runs from LOW IDLE at the stop (0.5) to HIGH IDLE fully forward (1.0).
+  FUEL CUTOFF is the detent. Coming out of it goes to LOW IDLE, the move made at 12 % N1 minimum during the start.
+- **Power levers (King Air):** the detent is ground fine for taxi. Holding C2 there pulls the levers on into reverse
+  over 1.5 s, and releasing it goes back to ground fine. The quadrant has no travel left past the detent, hence the
+  button. Both are locked out in flight.
+- **Mixtures (Baron):** plain axis, idle cutoff fully back, as in the real airplane.
+
+**King Air start:** right engine first. T1 (battery), red lever in the detent, Start/Stop ON, at 12 % N1 minimum
+bring the red lever out of the detent, watch ITT, Start/Stop OFF at about 51 % N1, T1 for GEN R. For the left engine,
+Reset ON, red lever into the detent and out again at 12 % N1 minimum, Reset OFF, T1 for GEN L. While a start switch is ON
+the detent moves only that engine's condition lever, so the running engine keeps its fuel; with both switches OFF it
+moves both, for the shutdown. The boost pumps are switched with the mouse in the cockpit
+(`custom/be9l/boost_pumps_toggle` stays in the script). The yoke trim needs the ELEV TRIM switch on the pedestal ON,
+which is OFF from cold and dark.
+
+**Baron start:** the magneto/start switches turn OFF → R → L → BOTH, one notch per press; held in BOTH for half a second
+the switch goes to START and springs back to BOTH on release. The POH primes with the aux pump on HIGH until the
+pressure settles, then turns it off before cranking (red detent). The modelled quadrant is the 1984-and-later one (throttles, propellers, mixtures; gear handle left,
+flaps right). Fuel selectors, cowl flaps, yaw damper and prop sync are switched with the mouse.
+
+**Parking brake (both):** the space bar sets and releases it (`custom/be9l/park_brake_toggle` / `custom/b58/park_brake_toggle`).
+The brake is a valve that traps the pressure of the toe brakes, and X-Plane models it: closing the valve alone, with
+the feet off the pedals, holds nothing. One press therefore does the whole procedure (pedals pressed, valve closed)
+and the next one opens the valve.
+
+**Steering:** the nosewheel is linked to the pedals in both (`_gear_castors` off), so the pedal curves are the C172SP
+ones.
+
+**View:** `be9l_default_view.lua` and `b58_default_view.lua` are the C172SP default view script with their own
+`EYE_RAISE_M`, 6 cm in the King Air (runway over the
+panel, flight instruments still in view) and 8 cm in the Baron (the nose shows, as in the C172SP).
 
 ### Related settings
 
@@ -336,7 +387,7 @@ buttons. The C90 steers with the rudder pedals through the nosewheel.
   `X-Plane Window Positions.prf`): default view (`W`) forward with the 3-D cockpit, lateral FOV 65°
   (`monitor/0/proj/FOVx_renopt`; vertical 39.43° derived), vertical rotation offset −4.5°
   (`monitor/0/proj/off_vrt_deg`) so the nose shows over the panel, lateral and roll offsets 0°. No aircraft
-  script overrides the FOV. In the SR22, Evolution and King Air, `pilot_eye_up.lua` raises the
+  script overrides the FOV. In the SR22 and Evolution, `pilot_eye_up.lua` raises the
   eye by three `sim/general/up` steps (about 2 cm in all) once the flight starts and after every
   default view command (`W` and the centre of the mode dial), so the nose shows over the panel. Default view
   resets the head first, so the raise never adds up.
