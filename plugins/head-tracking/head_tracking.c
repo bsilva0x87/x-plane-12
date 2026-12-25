@@ -1,0 +1,309 @@
+/*
+ * Head Tracking for X-Plane 12: moves the pilot's head with the pose that opentrack publishes.
+ *
+ * opentrack's own X-Plane plugin overwrites the head position and angles on every frame, so while it runs the
+ * W key, the view hat, the yoke mode dial and the default view scripts stop working. This plugin keeps the view
+ * that the pilot chose (the base) and adds the pose to it. X-Plane treats the two halves of the view differently:
+ *
+ *   position   A write counts at once. The pose is added in the flight loop and taken out again after the 3-D view
+ *              is drawn, so keys and scripts always read and move the base.
+ *   angles     A write counts only when the camera moves later in the frame, and it cancels any other change made
+ *              in between. So the plugin stops writing while something else turns the view (a view command, or the
+ *              right mouse button), and then takes the result as the new base.
+ *
+ * It starts by itself when opentrack starts and glides back to the base when opentrack stops.
+ *
+ *   custom/head_tracking/toggle   turn it on or off (also in the Plugins menu)
+ *   custom/head_tracking/center   make the current head pose the neutral one
+ *   custom/head_tracking/active   dataref, 1 while a pose is being applied
+ */
+#include <fcntl.h>
+#include <math.h>
+#include <string.h>
+#include <sys/mman.h>
+#include <sys/stat.h>
+#include <unistd.h>
+
+#include <ApplicationServices/ApplicationServices.h>
+
+#define XPLM200
+#define XPLM210
+#define XPLM300
+#define XPLM301
+#include "XPLMDataAccess.h"
+#include "XPLMDisplay.h"
+#include "XPLMMenus.h"
+#include "XPLMPlugin.h"
+#include "XPLMProcessing.h"
+#include "XPLMUtilities.h"
+
+#define SHM_NAME "/facetracknoir-wine-shm" /* the "opentrackclient" output of opentrack */
+#define RETRY_S 1.0f                       /* how often to look for opentrack */
+#define STALE_S 0.5f                       /* same pose for this long: opentrack stopped or lost the face */
+#define BLEND_S 0.6f                       /* glide in and out */
+#define YIELD_S 0.1f                       /* time for a view command to turn the view */
+#define REWATCH_S 2.0f                     /* time for the scripts of a new aircraft to start */
+#define VIEW_3D_COCKPIT 1026
+
+enum { X, Y, Z, PSI, THE, PHI, AXES, ANGLES = PSI };
+
+/* Order in opentrack's shared memory: x, y, z in mm, then yaw, pitch, roll in radians. X and roll are mirrored. */
+static const double SCALE[AXES] = {-1e-3, 1e-3, 1e-3, 180.0 / M_PI, 180.0 / M_PI, -180.0 / M_PI};
+static const char *const HEAD[AXES] = {
+    "sim/graphics/view/pilots_head_x",   "sim/graphics/view/pilots_head_y",   "sim/graphics/view/pilots_head_z",
+    "sim/graphics/view/pilots_head_psi", "sim/graphics/view/pilots_head_the", "sim/graphics/view/pilots_head_phi"};
+
+/* Commands that set the view angles... */
+static const char *const SET_VIEW[] = {
+    "sim/view/default_view", "sim/view/3d_cockpit_cmnd_look", "sim/view/forward_with_nothing",
+    "custom/view/dial_left", "custom/view/dial_center",       "custom/view/dial_right"};
+/* ...and commands that turn the view for as long as they are held. */
+static const char *const TURN_VIEW[] = {
+    "sim/general/hat_switch_left",    "sim/general/hat_switch_right",    "sim/general/hat_switch_up",
+    "sim/general/hat_switch_down",    "sim/general/hat_switch_up_left",  "sim/general/hat_switch_up_right",
+    "sim/general/hat_switch_down_left", "sim/general/hat_switch_down_right", "sim/general/rot_left",
+    "sim/general/rot_right",          "sim/general/rot_up",              "sim/general/rot_down",
+    "sim/general/rot_left_fast",      "sim/general/rot_right_fast",      "sim/general/rot_up_fast",
+    "sim/general/rot_down_fast",      "sim/general/rot_left_slow",       "sim/general/rot_right_slow",
+    "sim/general/rot_up_slow",        "sim/general/rot_down_slow",       "sim/view/glance_left",
+    "sim/view/glance_right"};
+#define COUNT(a) (sizeof(a) / sizeof *(a))
+
+static XPLMDataRef head[AXES], view_type, active_ref;
+static XPLMCommandRef toggle_cmd, center_cmd;
+static XPLMFlightLoopID loop_id;
+static XPLMMenuID menu;
+static int menu_slot, toggle_item;
+
+static const volatile double *shm;
+static float next_try, last_change, blend;
+static double seen[AXES], center[AXES], pose[AXES];
+static float base[AXES], written[AXES];
+static int enabled = 1, applied, stale = 1, tracking, turning, turned, view_set;
+static float yield_until, rewatch_at = -1, held[AXES];
+
+static void open_shm(void) {
+    int fd = shm_open(SHM_NAME, O_RDONLY, 0);
+    if (fd < 0) return;
+    struct stat st;
+    if (fstat(fd, &st) == 0 && st.st_size >= (off_t)(AXES * sizeof(double))) {
+        void *mem = mmap(NULL, AXES * sizeof(double), PROT_READ, MAP_SHARED, fd, 0);
+        if (mem != MAP_FAILED) shm = mem;
+    }
+    close(fd);
+}
+
+static void read_pose(float now) {
+    if (!shm) {
+        if (now < next_try) return;
+        next_try = now + RETRY_S;
+        open_shm();
+        if (!shm) return;
+        for (int i = 0; i < AXES; i++) seen[i] = shm[i];
+        last_change = now - STALE_S;
+    }
+    double raw[AXES];
+    int changed = 0;
+    for (int i = 0; i < AXES; i++) {
+        raw[i] = shm[i];
+        if (!isfinite(raw[i])) return;
+        changed |= raw[i] != seen[i];
+    }
+    if (changed) {
+        memcpy(seen, raw, sizeof seen);
+        last_change = now;
+    }
+    stale = now - last_change >= STALE_S;
+    if (!stale)
+        for (int i = 0; i < AXES; i++) pose[i] = raw[i] * SCALE[i];
+}
+
+/* Give the position back as the pilot left it. A script that moved the head during the frame keeps its change. */
+static void restore_position(void) {
+    if (!applied) return;
+    applied = 0;
+    for (int i = 0; i < ANGLES; i++) XPLMSetDataf(head[i], base[i] + (XPLMGetDataf(head[i]) - written[i]));
+}
+
+static void stop_tracking(void) {
+    restore_position();
+    if (tracking && !turned)
+        for (int i = ANGLES; i < AXES; i++) XPLMSetDataf(head[i], base[i]);
+    tracking = 0;
+}
+
+static void watch_all(int on);
+
+static float flight_loop(float since_last, float since_loop, int counter, void *ref) {
+    (void)since_loop, (void)counter, (void)ref;
+    float now = XPLMGetElapsedTime(), offset[AXES];
+    restore_position(); /* only if the last frame drew no window phase */
+    read_pose(now);
+    if (rewatch_at >= 0 && now >= rewatch_at) {
+        rewatch_at = -1;
+        watch_all(0);
+        watch_all(1);
+        turning = 0;
+    }
+
+    float step = since_last / BLEND_S;
+    blend += enabled && !stale ? step : -step;
+    blend = blend < 0 ? 0 : blend > 1 ? 1 : blend;
+    if (blend == 0 || XPLMGetDatai(view_type) != VIEW_3D_COCKPIT) {
+        stop_tracking();
+        return -1.0f;
+    }
+    float weight = blend * blend * (3 - 2 * blend);
+    for (int i = 0; i < AXES; i++) offset[i] = weight * (float)(pose[i] - center[i]);
+
+    if (!tracking) {
+        tracking = 1;
+        turned = view_set = 0;
+        for (int i = ANGLES; i < AXES; i++) base[i] = XPLMGetDataf(head[i]);
+        memset(held, 0, sizeof held);
+    }
+
+    for (int i = 0; i < ANGLES; i++) {
+        base[i] = XPLMGetDataf(head[i]);
+        XPLMSetDataf(head[i], base[i] + offset[i]);
+        written[i] = XPLMGetDataf(head[i]); /* X-Plane limits how far the head can go */
+    }
+    applied = 1;
+
+    int mouse = CGEventSourceButtonState(kCGEventSourceStateCombinedSessionState, kCGMouseButtonRight);
+    if (turning > 0 || mouse) yield_until = now + YIELD_S;
+    if (now < yield_until) {
+        turned = 1; /* the angles belong to the pilot; the offset in them is still the last one written */
+        return -1.0f;
+    }
+    if (turned) {
+        for (int i = ANGLES; i < AXES; i++) base[i] = XPLMGetDataf(head[i]) - (view_set ? 0 : held[i]);
+        turned = view_set = 0;
+    }
+    for (int i = ANGLES; i < AXES; i++) {
+        XPLMSetDataf(head[i], base[i] + offset[i]);
+        held[i] = offset[i];
+    }
+    return -1.0f;
+}
+
+static int window_phase(XPLMDrawingPhase phase, int before, void *ref) {
+    (void)phase, (void)before, (void)ref;
+    restore_position();
+    return 1;
+}
+
+static int on_set_view(XPLMCommandRef cmd, XPLMCommandPhase phase, void *ref) {
+    (void)cmd, (void)ref;
+    if (phase == xplm_CommandBegin) {
+        view_set = 1;
+        yield_until = XPLMGetElapsedTime() + YIELD_S;
+    }
+    return 1;
+}
+
+static int on_turn_view(XPLMCommandRef cmd, XPLMCommandPhase phase, void *ref) {
+    (void)cmd, (void)ref;
+    if (phase == xplm_CommandBegin) turning++;
+    if (phase == xplm_CommandEnd && turning > 0) turning--;
+    return 1;
+}
+
+static void watch(const char *const *names, size_t count, XPLMCommandCallback_f handler, int on) {
+    for (size_t i = 0; i < count; i++) {
+        /* Creating a command that exists returns it, so a script can add its handler later. */
+        XPLMCommandRef cmd = strncmp(names[i], "custom/", 7) ? XPLMFindCommand(names[i])
+                                                             : XPLMCreateCommand(names[i], names[i]);
+        if (!cmd) continue;
+        if (on) XPLMRegisterCommandHandler(cmd, handler, 1, NULL);
+        else XPLMUnregisterCommandHandler(cmd, handler, 1, NULL);
+    }
+}
+
+static void watch_all(int on) {
+    watch(SET_VIEW, COUNT(SET_VIEW), on_set_view, on);
+    watch(TURN_VIEW, COUNT(TURN_VIEW), on_turn_view, on);
+}
+
+static void show_state(void) {
+    XPLMCheckMenuItem(menu, toggle_item, enabled ? xplm_Menu_Checked : xplm_Menu_Unchecked);
+}
+
+static int on_toggle(XPLMCommandRef cmd, XPLMCommandPhase phase, void *ref) {
+    (void)cmd, (void)ref;
+    if (phase == xplm_CommandBegin) {
+        enabled = !enabled;
+        show_state();
+    }
+    return 0;
+}
+
+static int on_center(XPLMCommandRef cmd, XPLMCommandPhase phase, void *ref) {
+    (void)cmd, (void)ref;
+    if (phase == xplm_CommandBegin) memcpy(center, pose, sizeof center);
+    return 0;
+}
+
+static int get_active(void *ref) {
+    (void)ref;
+    return enabled && !stale;
+}
+
+PLUGIN_API int XPluginStart(char *name, char *sig, char *desc) {
+    strcpy(name, "Head Tracking");
+    strcpy(sig, "custom.head_tracking");
+    strcpy(desc, "Moves the pilot's head with opentrack, on top of the current view.");
+    XPLMEnableFeature("XPLM_USE_NATIVE_PATHS", 1);
+
+    for (int i = 0; i < AXES; i++)
+        if (!(head[i] = XPLMFindDataRef(HEAD[i]))) return 0;
+    view_type = XPLMFindDataRef("sim/graphics/view/view_type");
+
+    toggle_cmd = XPLMCreateCommand("custom/head_tracking/toggle", "Head tracking: on or off");
+    center_cmd = XPLMCreateCommand("custom/head_tracking/center", "Head tracking: center on the current pose");
+    XPLMRegisterCommandHandler(toggle_cmd, on_toggle, 1, NULL);
+    XPLMRegisterCommandHandler(center_cmd, on_center, 1, NULL);
+    active_ref = XPLMRegisterDataAccessor("custom/head_tracking/active", xplmType_Int, 0, get_active, NULL, NULL, NULL,
+                                          NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL);
+
+    menu_slot = XPLMAppendMenuItem(XPLMFindPluginsMenu(), "Head Tracking", NULL, 0);
+    menu = XPLMCreateMenu("Head Tracking", XPLMFindPluginsMenu(), menu_slot, NULL, NULL);
+    toggle_item = XPLMAppendMenuItemWithCommand(menu, "Enabled", toggle_cmd);
+    XPLMAppendMenuItemWithCommand(menu, "Center", center_cmd);
+    show_state();
+    return 1;
+}
+
+PLUGIN_API int XPluginEnable(void) {
+    XPLMCreateFlightLoop_t loop = {sizeof loop, xplm_FlightLoop_Phase_AfterFlightModel, flight_loop, NULL};
+    loop_id = XPLMCreateFlightLoop(&loop);
+    XPLMScheduleFlightLoop(loop_id, -1.0f, 1);
+    XPLMRegisterDrawCallback(window_phase, xplm_Phase_Window, 1, NULL);
+    watch_all(1);
+    return 1;
+}
+
+PLUGIN_API void XPluginDisable(void) {
+    stop_tracking();
+    watch_all(0);
+    turning = 0;
+    XPLMUnregisterDrawCallback(window_phase, xplm_Phase_Window, 1, NULL);
+    XPLMDestroyFlightLoop(loop_id);
+    blend = 0;
+}
+
+PLUGIN_API void XPluginStop(void) {
+    XPLMUnregisterCommandHandler(toggle_cmd, on_toggle, 1, NULL);
+    XPLMUnregisterCommandHandler(center_cmd, on_center, 1, NULL);
+    XPLMUnregisterDataAccessor(active_ref);
+    XPLMDestroyMenu(menu);
+    if (shm) munmap((void *)shm, AXES * sizeof(double));
+}
+
+PLUGIN_API void XPluginReceiveMessage(XPLMPluginID from, int msg, void *param) {
+    (void)from;
+    /* An aircraft script that owns a command ends its handling, so handlers registered earlier never run. Go
+     * to the front of the queue again once the scripts of a new aircraft are in place. */
+    if ((msg == XPLM_MSG_PLANE_LOADED && !param) || msg == XPLM_MSG_AIRPORT_LOADED)
+        rewatch_at = XPLMGetElapsedTime() + REWATCH_S;
+}
