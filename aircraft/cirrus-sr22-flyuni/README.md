@@ -2,7 +2,7 @@
 
 Two FlyUni-style liveries for the Laminar Research Cirrus SR22 that ships with X-Plane 12. They are variations of the
 stock aircraft, not copies of it: pick **Cirrus SR-22** in the aircraft picker and choose the livery. The stock
-liveries are next to them, unless [`grey_only.sh`](#one-grey-stock-paint) moved them out.
+liveries are next to them, unless [`gray_only.sh`](#one-gray-stock-paint) moved them out.
 
 | Livery | Tail | Scheme | Painter |
 | --- | --- | --- | --- |
@@ -57,19 +57,19 @@ For each livery `install.sh`:
    mirror reflection). `BLENDER` overrides the Blender path; without Blender the livery shows the aircraft's own icon.
 
 The painters look for the base livery in the aircraft's `liveries` folder first, then in the reserve (`SR22_RESERVE`,
-default `~/X-Plane 12 Reserva/Cirrus SR22`, under `liveries/`), so they also work after `grey_only.sh`.
+default `~/X-Plane 12 Reserva/Cirrus SR22`, under `liveries/`), so they also work after `gray_only.sh`.
 
 Running it again repaints from the stock liveries; it never paints on top of its own output. It touches nothing outside
 the two livery folders. If an X-Plane update ever removes them, run it again.
 
-## One grey stock paint
+## One gray stock paint
 
-Optional. `grey_only.sh` leaves a single stock paint on the SR22, the all-grey **Rhodium Sterling**, next to the FlyUni
+Optional. `gray_only.sh` leaves a single stock paint on the SR22, the all-gray **Rhodium Sterling**, next to the FlyUni
 liveries. Quit X-Plane first.
 
 ```bash
-./grey_only.sh             # apply
-./grey_only.sh --restore   # put the stock default paint and the five stock liveries back
+./gray_only.sh             # apply
+./gray_only.sh --restore   # put the stock default paint and the five stock liveries back
 ```
 
 It copies Rhodium Sterling (textures and picker icons) over the default paint and moves the five stock liveries

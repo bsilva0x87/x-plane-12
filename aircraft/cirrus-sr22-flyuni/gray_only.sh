@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
-# Keep one stock paint on the Laminar Research Cirrus SR22: the all-grey "Rhodium Sterling".
+# Keep one stock paint on the Laminar Research Cirrus SR22: the all-gray "Rhodium Sterling".
 #
-# Usage: XPLANE_ROOT=/path/to/X-Plane\ 12 ./grey_only.sh [--restore]
+# Usage: XPLANE_ROOT=/path/to/X-Plane\ 12 ./gray_only.sh [--restore]
 #
 #   (no argument)  copy Rhodium Sterling over the default paint and move the five stock liveries to the reserve
 #   --restore      put the default paint and the five stock liveries back
@@ -10,19 +10,19 @@
 # touched. Running it again changes nothing; run it again after an X-Plane update brings the stock paints back.
 set -euo pipefail
 
-usage="usage: grey_only.sh [--restore]"
+usage="usage: gray_only.sh [--restore]"
 [[ $# -le 1 ]] || { echo "$usage" >&2; exit 1; }
-MODE="${1:-grey}"
+MODE="${1:-gray}"
 case "$MODE" in
-  grey | --restore) ;;
+  gray | --restore) ;;
   *) echo "$usage" >&2; exit 1 ;;
 esac
 
 XPLANE_ROOT="${XPLANE_ROOT:-$HOME/Library/Application Support/Steam/steamapps/common/X-Plane 12}"
 RESERVE="${SR22_RESERVE:-$HOME/X-Plane 12 Reserva/Cirrus SR22}"
 ACF_DIR="$XPLANE_ROOT/Aircraft/Laminar Research/Cirrus SR22"
-GREY="Rhodium Sterling"
-STOCK=("Carbon CorsoWhite" "Carbon FrostWhite" "Carbon ZanzibarWhite" "Platinum BajaWhite" "$GREY")
+GRAY="Rhodium Sterling"
+STOCK=("Carbon CorsoWhite" "Carbon FrostWhite" "Carbon ZanzibarWhite" "Platinum BajaWhite" "$GRAY")
 PAINT=("Cirrus SR22_icon11.png" "Cirrus SR22_icon11_thumb.png" "objects/ext.png" "objects/ext_NML.png" "objects/int1.png")
 
 [[ -d "$ACF_DIR" ]] || { echo "Laminar SR22 not found at $ACF_DIR" >&2; exit 1; }
@@ -44,27 +44,27 @@ put_file() {
   CHANGED=1
 }
 
-# True if default paint file $1 is the grey paint, as shipped now or as kept in the reserve.
-is_grey() {
-  same "$ACF_DIR/$1" "$ACF_DIR/liveries/$GREY/$1" || same "$ACF_DIR/$1" "$RESERVE/liveries/$GREY/$1"
+# True if default paint file $1 is the gray paint, as shipped now or as kept in the reserve.
+is_gray() {
+  same "$ACF_DIR/$1" "$ACF_DIR/liveries/$GRAY/$1" || same "$ACF_DIR/$1" "$RESERVE/liveries/$GRAY/$1"
 }
 
-grey_only() {
+gray_only() {
   local f src livery dir
   # Check every source before changing anything.
   for f in "${PAINT[@]}"; do
-    [[ -f "$ACF_DIR/liveries/$GREY/$f" || -f "$RESERVE/liveries/$GREY/$f" ]] || {
-      echo "$GREY file '$f' not found in $ACF_DIR/liveries or $RESERVE/liveries" >&2
+    [[ -f "$ACF_DIR/liveries/$GRAY/$f" || -f "$RESERVE/liveries/$GRAY/$f" ]] || {
+      echo "$GRAY file '$f' not found in $ACF_DIR/liveries or $RESERVE/liveries" >&2
       exit 1
     }
   done
 
-  # 1. Default paint. A file that is not grey is kept in the reserve before it is overwritten.
+  # 1. Default paint. A file that is not gray is kept in the reserve before it is overwritten.
   for f in "${PAINT[@]}"; do
-    src="$ACF_DIR/liveries/$GREY/$f"
-    [[ -f "$src" ]] || src="$RESERVE/liveries/$GREY/$f"
+    src="$ACF_DIR/liveries/$GRAY/$f"
+    [[ -f "$src" ]] || src="$RESERVE/liveries/$GRAY/$f"
     same "$src" "$ACF_DIR/$f" && continue
-    if [[ -f "$ACF_DIR/$f" ]] && ! is_grey "$f" && ! same "$ACF_DIR/$f" "$RESERVE/default/$f"; then
+    if [[ -f "$ACF_DIR/$f" ]] && ! is_gray "$f" && ! same "$ACF_DIR/$f" "$RESERVE/default/$f"; then
       put_file "$ACF_DIR/$f" "$RESERVE/default/$f"
     fi
     put_file "$src" "$ACF_DIR/$f"
@@ -87,15 +87,15 @@ grey_only() {
 
 restore() {
   local f livery dir kept differs
-  # 1. Default paint, first: the grey livery is still where is_grey looks for it. A file that is not
-  #    grey (for example a newer stock paint from an update) is left alone.
+  # 1. Default paint, first: the gray livery is still where is_gray looks for it. A file that is not
+  #    gray (for example a newer stock paint from an update) is left alone.
   for f in "${PAINT[@]}"; do
     if [[ ! -f "$RESERVE/default/$f" ]]; then
-      if is_grey "$f"; then echo "warning: no default copy of '$f' in the reserve, left grey" >&2; fi
+      if is_gray "$f"; then echo "warning: no default copy of '$f' in the reserve, left gray" >&2; fi
       continue
     fi
     same "$RESERVE/default/$f" "$ACF_DIR/$f" && continue
-    if [[ ! -f "$ACF_DIR/$f" ]] || is_grey "$f"; then
+    if [[ ! -f "$ACF_DIR/$f" ]] || is_gray "$f"; then
       put_file "$RESERVE/default/$f" "$ACF_DIR/$f"
       echo "default paint restored: $f"
     fi
@@ -122,5 +122,5 @@ restore() {
   done
 }
 
-if [[ "$MODE" == --restore ]]; then restore; else grey_only; fi
+if [[ "$MODE" == --restore ]]; then restore; else gray_only; fi
 [[ $CHANGED -eq 1 ]] || echo "nothing to do"

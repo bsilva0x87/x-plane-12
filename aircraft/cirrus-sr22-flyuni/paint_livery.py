@@ -93,7 +93,7 @@ def clone_texture(src, dst):
 
 def base_objects(aircraft, base_livery):
     """The objects folder of a stock base livery: in the aircraft's liveries, else in the reserve that
-    grey_only.sh moves the stock liveries to (SR22_RESERVE)."""
+    gray_only.sh moves the stock liveries to (SR22_RESERVE)."""
     reserve = Path(os.environ.get("SR22_RESERVE") or Path.home() / "X-Plane 12 Reserva" / "Cirrus SR22")
     places = [root / "liveries" / base_livery / "objects" for root in (aircraft, reserve)]
     for place in places:
