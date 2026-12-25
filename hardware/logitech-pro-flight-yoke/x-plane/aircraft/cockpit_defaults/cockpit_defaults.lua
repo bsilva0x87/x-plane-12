@@ -7,8 +7,8 @@
 --   * a 110 kg pilot.
 --
 -- They are defaults, not locks: the buttons of the clock and the weight and balance screen still change them in flight.
--- The pilot is only replaced while the seat holds the weight X-Plane gives a pilot nobody has set, so a weight chosen
--- in the weight and balance screen is kept.
+-- The pilot is only replaced while the seat is empty, as in a flight started without weights, or holds the weight
+-- X-Plane gives a pilot nobody has set. A weight chosen in the weight and balance screen is kept.
 --
 
 local PILOT_KG = 110
@@ -31,7 +31,8 @@ end
 local function set_defaults()
 	simDR_timer_mode = CLOCK_LOCAL_TIME
 	c172DR_knob_oat = OAT_KNOB_CELSIUS
-	if math.abs(simDR_pilot_kg - STOCK_PILOT_KG) < TOLERANCE_KG then simDR_pilot_kg = PILOT_KG end
+	local pilot_kg = simDR_pilot_kg
+	if pilot_kg < TOLERANCE_KG or math.abs(pilot_kg - STOCK_PILOT_KG) < TOLERANCE_KG then simDR_pilot_kg = PILOT_KG end
 	run_after_time(set_celsius, 0.5)
 end
 

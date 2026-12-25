@@ -348,8 +348,8 @@ buttons. The C90 steers with the rudder pedals through the nosewheel.
   rate and never adds up. Change `EYE_RAISE_M` to tune it; X-Plane stops the head at about 9.2 cm.
 - C172SP and G1000 start-up defaults: `cockpit_defaults.lua` puts the clock on local time and the outside air temperature
   in °C, and sets a 110 kg pilot, one second after the flight starts. The clock buttons and the weight and balance screen
-  still change them in flight. The pilot is only replaced while the seat holds X-Plane's own 41.79 kg, so a weight you
-  chose is kept. Change `PILOT_KG` to tune it. Local time is the time zone X-Plane uses where the aircraft is.
+  still change them in flight. The pilot is only replaced while the seat is empty or holds X-Plane's own 41.79 kg,
+  so a weight you chose is kept. Change `PILOT_KG` to tune it. Local time is the time zone X-Plane uses where the aircraft is.
 - The mode dial latches, so X-Plane holds its button down. With `sim/view/glance_left` / `glance_right` a held
   glance could pile up with the next one and swing the view to the back seat. `yoke_view_dial.lua` replaces them
   with three commands that act once per position and set the head to a fixed angle (80° left or right, 10° down
