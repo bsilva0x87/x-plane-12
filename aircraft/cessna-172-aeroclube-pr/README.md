@@ -119,11 +119,25 @@ and all of that stays visible. Tires, vents and placards keep their stock look.
 - `spinner_finish.py`: matte paint on the propeller spinner, which the stock normal map makes polished metal. Each club
   livery gets its own `objects/fuselage_NRM.png`. `GLOSS` and `METALNESS` tune it. The stock liveries keep the metal
   spinner.
+- `chrome_spinner.py`: optional, and not part of `install.sh`. See below.
 - `glass.py`: windows and lamps, the same on both liveries. The panes lose most of the stock gray haze and scratches and
   reflect a little more; the beacon, navigation, landing, taxi and strobe lenses get deeper color and contrast. `CLEAR`,
   `REFLECTANCE` and `SCRATCHES` tune the panes. Light output and night textures stay as in the stock aircraft.
 - `paint_livery.py`: finds the 3D point of every texel with `obj8.py` (shared with
   [`../cirrus-sr22-flyuni`](../cirrus-sr22-flyuni/README.md)) and takes its color from the side view.
+
+## Chrome spinner on `old_style`
+
+The spinner of the stock `old_style` livery is red metal. `chrome_spinner.py` makes it silver chrome, by copying the
+light gray spinner of `full_white` into its texture. Unlike everything else here, it changes a stock file, so keep a copy
+of the original outside the aircraft folder, and run it with X-Plane closed:
+
+```bash
+XP="$HOME/Library/Application Support/Steam/steamapps/common/X-Plane 12"
+python3 chrome_spinner.py "$XP/Aircraft/Laminar Research/Cessna 172 SP" --backup "$HOME/old_style-fuselage.dds"
+```
+
+An X-Plane update, or **Verify integrity of files** in Steam, brings the red spinner back. Run the script again if so.
 
 ## Differences from the real aircraft
 
