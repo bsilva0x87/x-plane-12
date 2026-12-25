@@ -1,7 +1,7 @@
 # Plugins and scenery
 
 Reference setup: X-Plane 12.4 on macOS (Apple Silicon). Binaries are not in this repo;
-download each one from its official source, or build it from the source here (Reset Flight, Head Tracking).
+download each one from its official source, or build it from the source here (Reset Flight, X-Plane Head Tracking).
 
 ## Plugins (`X-Plane 12/Resources/plugins/`)
 
@@ -13,7 +13,7 @@ download each one from its official source, or build it from the source here (Re
 | Little Xpconnect | 1.2.2 (Little Navmap 3.0.18) | albar965.github.io | Live position in Little Navmap |
 | HeadShake | — | forums.x-plane.org | Camera movement |
 | [Reset Flight](reset-flight/README.md) | — | Built from this repo | Restart an approach without reloading the flight (Option + Enter) |
-| [Head Tracking](head-tracking/README.md) | opentrack 2026.1.1 | Built from this repo and github.com/matatata/opentrack | Look around by moving the head, with a webcam (C922, 1280×720 at 60 fps) |
+| [X-Plane Head Tracking](head-tracking/README.md) | opentrack 2026.1.1 | Built from this repo and github.com/matatata/opentrack | Look around by moving the head, with a webcam (C922, 1280×720 at 60 fps) |
 
 ## Scenery and libraries (`X-Plane 12/Custom Scenery/`)
 

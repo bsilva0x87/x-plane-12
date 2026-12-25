@@ -1,4 +1,4 @@
-# Head Tracking
+# X-Plane Head Tracking
 
 Look around the 3-D cockpit by moving your head, with a webcam and no other hardware. Two parts, both running natively
 on Apple Silicon:
@@ -30,7 +30,7 @@ brew install cmake ninja qtbase qttools onnxruntime libomp
 XPLANE_ROOT="/path/to/X-Plane 12" plugins/head-tracking/build.sh
 ```
 
-The script downloads pinned sources and installs `/Applications/opentrack.app`, the profile `C922 X-Plane.ini` in
+The script downloads pinned sources and installs `/Applications/opentrack.app`, the profile `X-Plane Head Tracking.ini` in
 `~/Library/Application Support/opentrack-2.3/` and `Resources/plugins/HeadTracking/mac_x64/HeadTracking.xpl`.
 `build.sh app` or `build.sh plugin` builds only one part.
 
@@ -45,10 +45,10 @@ profile, but without the patches below.
 
 ## Use
 
-1. Open opentrack, pick the profile **C922 X-Plane** and press **Start**. The first time, macOS asks for the camera:
+1. Open opentrack, pick the profile **X-Plane Head Tracking** and press **Start**. The first time, macOS asks for the camera:
    choose **Allow**, then quit and reopen opentrack.
 2. Sit as you fly, look straight ahead and press **Cmd + Option + C** to center. It works with X-Plane in front.
-3. Open X-Plane. **Plugins → Head Tracking → Enabled** turns the tracking on and off.
+3. Open X-Plane. **Plugins → X-Plane Head Tracking → Enabled** turns the tracking on and off.
 
 | Command | Action |
 |---|---|

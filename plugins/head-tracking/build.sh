@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Build opentrack (with its webcam face tracker) and the Head Tracking plugin on macOS, and install both.
+# Build opentrack (with its webcam face tracker) and the X-Plane Head Tracking plugin on macOS, and install both.
 # Close X-Plane and opentrack first.
 #
 # Usage: XPLANE_ROOT=/path/to/X-Plane\ 12 ./build.sh [app] [plugin]     (default: both)
@@ -76,7 +76,7 @@ build_app() {
   ditto "$app" "$APPS/opentrack.app"
   mkdir -p "$PROFILES"
   # Keep a profile that is already there: opentrack saves changes to it.
-  cp -n "$HERE/C922 X-Plane.ini" "$PROFILES/" || true
+  cp -n "$HERE/X-Plane Head Tracking.ini" "$PROFILES/" || true
   echo "Installed: $APPS/opentrack.app"
 }
 

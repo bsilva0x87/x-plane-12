@@ -1,5 +1,5 @@
 /*
- * Head Tracking for X-Plane 12: moves the pilot's head with the pose that opentrack publishes.
+ * X-Plane Head Tracking, for X-Plane 12: moves the pilot's head with the pose that opentrack publishes.
  *
  * opentrack's own X-Plane plugin overwrites the head position and angles on every frame, so while it runs the
  * W key, the view hat, the yoke mode dial and the default view scripts stop working. This plugin keeps the view
@@ -250,7 +250,7 @@ static int get_active(void *ref) {
 }
 
 PLUGIN_API int XPluginStart(char *name, char *sig, char *desc) {
-    strcpy(name, "Head Tracking");
+    strcpy(name, "X-Plane Head Tracking");
     strcpy(sig, "custom.head_tracking");
     strcpy(desc, "Moves the pilot's head with opentrack, on top of the current view.");
     XPLMEnableFeature("XPLM_USE_NATIVE_PATHS", 1);
@@ -266,8 +266,8 @@ PLUGIN_API int XPluginStart(char *name, char *sig, char *desc) {
     active_ref = XPLMRegisterDataAccessor("custom/head_tracking/active", xplmType_Int, 0, get_active, NULL, NULL, NULL,
                                           NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL);
 
-    menu_slot = XPLMAppendMenuItem(XPLMFindPluginsMenu(), "Head Tracking", NULL, 0);
-    menu = XPLMCreateMenu("Head Tracking", XPLMFindPluginsMenu(), menu_slot, NULL, NULL);
+    menu_slot = XPLMAppendMenuItem(XPLMFindPluginsMenu(), "X-Plane Head Tracking", NULL, 0);
+    menu = XPLMCreateMenu("X-Plane Head Tracking", XPLMFindPluginsMenu(), menu_slot, NULL, NULL);
     toggle_item = XPLMAppendMenuItemWithCommand(menu, "Enabled", toggle_cmd);
     XPLMAppendMenuItemWithCommand(menu, "Center", center_cmd);
     show_state();
