@@ -22,8 +22,6 @@ simDR_battery_on   = find_dataref("sim/cockpit2/electrical/battery_on")
 simDR_generator_on = find_dataref("sim/cockpit2/electrical/generator_on")
 simDR_fuel_pump_on = find_dataref("sim/cockpit2/engine/actuators/fuel_pump_on")
 simDR_prop_lever   = find_dataref("sim/cockpit2/engine/actuators/prop_rotation_speed_rad_sec")
-simDR_prop_min     = find_dataref("sim/aircraft/controls/acf_RSC_mingov_prp")
-simDR_prop_max     = find_dataref("sim/aircraft/controls/acf_RSC_redline_prp")
 simDR_ignition_key = find_dataref("sim/cockpit2/engine/actuators/ignition_key")
 simDR_beacon_on    = find_dataref("sim/cockpit2/switches/beacon_on")
 simDR_nav_on       = find_dataref("sim/cockpit2/switches/navigation_lights_on")
@@ -57,9 +55,10 @@ simCMD_fuel_pump_2_on  = find_command("sim/fuel/fuel_pump_2_on")
 simCMD_fuel_pump_2_off = find_command("sim/fuel/fuel_pump_2_off")
 
 -- Propeller lever positions, in rad/s. X-Plane feathers this model when the lever goes below the governing
--- range (acf/_feather_on_prop_pull_EQ 1). The low RPM stop is where the profile's propeller curve ends.
+-- range (acf/_feather_on_prop_pull_EQ 1); 2000 RPM is the low RPM stop, where the profile's curve ends and the
+-- detent sits in the real airplane (Baron 55/58 maintenance manual, 61-20-00).
 local PROP_LEVER_FEATHER  = 0
-local PROP_LOW_STOP_RATIO = 0.1
+local PROP_LEVER_LOW_STOP = 2000 * math.pi / 30
 
 local function landing_on()
 	return simDR_landing_sw[0] >= 0.5 or simDR_landing_sw[1] >= 0.5
@@ -184,7 +183,7 @@ end
 
 function feather_hold_CMDhandler(phase, duration)
 	if phase == 2 then
-		set_prop_levers(simDR_prop_min + PROP_LOW_STOP_RATIO * (simDR_prop_max - simDR_prop_min))
+		set_prop_levers(PROP_LEVER_LOW_STOP)
 	else
 		set_prop_levers(PROP_LEVER_FEATHER)
 	end

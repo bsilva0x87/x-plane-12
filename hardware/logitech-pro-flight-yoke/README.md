@@ -345,10 +345,10 @@ The gates of the real quadrants are on the lever detents, so no lever feathers a
 reaching its stop:
 
 - **Propellers:** the axis response curve ends at the low RPM stop and only the detent feathers. In the King Air the
-  stop is 1800 RPM (curve floor 0.636; governing range 1800 to 2200 RPM). In the Baron it is about 1260 RPM (floor
-  0.1 of the model's governing range): the real low RPM setting was not found in a source. X-Plane feathers both models
-  when the propeller lever goes below the governing range, and ignores writes to `prop_mode`, so the scripts move the
-  lever.
+  stop is 1800 RPM (curve floor 0.636; governing range 1800 to 2200 RPM). In the Baron it is 2000 RPM (floor 0.5625
+  of the model's 1100 to 2700 RPM range): the Baron 55/58 maintenance manual (61-20-00) sets the quadrant detent there
+  and the start of feathering at 1850 RPM. X-Plane feathers both models when the propeller lever goes below the
+  governing range, and ignores writes to `prop_mode`, so the scripts move the lever.
 - **Condition levers (King Air):** the curve runs from LOW IDLE at the stop (0.5) to HIGH IDLE fully forward (1.0).
   FUEL CUTOFF is the detent. Coming out of it goes to LOW IDLE, the move made at 12 % N1 minimum during the start.
 - **Power levers (King Air):** the detent is ground fine for taxi. Holding C2 there pulls the levers on into reverse
