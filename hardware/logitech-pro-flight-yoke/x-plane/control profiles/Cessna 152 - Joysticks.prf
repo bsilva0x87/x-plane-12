@@ -5878,7 +5878,8 @@ _joy_BUTN_use656 custom/view/dial_left
 _joy_BUTN_use657 custom/view/dial_center
 _joy_BUTN_use658 custom/view/dial_right
 _joy_BUTN_use659 sim/operation/pause_toggle
-_joy_BUTN_use660 sim/starters/engage_starter_1
+_joy_BUTN_use660 custom/c152/ignition_key
+_joy_BUTN_use_desc660 C152 ignition key: one position per press, hold in BOTH for START
 _joy_BUTN_use661 sim/magnetos/magnetos_both_1
 _joy_BUTN_use662 custom/c152/master_step_on
 _joy_BUTN_use_desc662 C152 master: BAT on, then ALT on
@@ -5887,12 +5888,12 @@ _joy_BUTN_use_desc663 C152 master: ALT off, then BAT off
 _joy_BUTN_use664 sim/systems/avionics_on
 _joy_BUTN_use665 sim/systems/avionics_off
 _joy_BUTN_use666 custom/c152/lights_step_on
-_joy_BUTN_use_desc666 C152 lights: next ON (beacon, nav)
+_joy_BUTN_use_desc666 C152 lights: next ON (beacon, taxi, nav, strobe)
 _joy_BUTN_use667 custom/c152/lights_step_off
-_joy_BUTN_use_desc667 C152 lights: next OFF (nav, beacon)
+_joy_BUTN_use_desc667 C152 lights: next OFF (strobe, nav, taxi, beacon)
 _joy_BUTN_use668 sim/flight_controls/brakes_toggle_max
 _joy_BUTN_use669 sim/engines/carb_heat_toggle
-_joy_BUTN_use670 ZLSimulation/C152/engine/primer_toggle
+_joy_BUTN_use670 sim/none/none
 _joy_BUTN_use671 sim/none/none
 _joy_BUTN_use672 sim/none/none
 _joy_BUTN_use673 sim/none/none
