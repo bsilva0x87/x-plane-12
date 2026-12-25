@@ -9,6 +9,7 @@ user's own disk, whose texture holds only shading, rivets and panel lines, and m
     (`obj8.py`, shared with the SR22 liveries), so the side views are projected back through those points
   * dark and colored parts of the stock texture (tires, vents, placards) are kept as they are
   * `glass.py` makes the windows clearer and more reflective and repaints the lenses of the lamps
+  * `spinner_finish.py` turns the polished metal of the spinner into matte paint
 
 See README.md for the full procedure.
 """
@@ -31,6 +32,7 @@ HERE = Path(__file__).resolve().parent
 sys.path[:0] = [str(HERE), str(HERE.parent / "cirrus-sr22-flyuni")]
 import glass  # noqa: E402
 import obj8  # noqa: E402
+import spinner_finish  # noqa: E402
 from schemes import SCHEMES  # noqa: E402
 from shapes import PPM, Y1, Z0, Canvas, Emblem  # noqa: E402
 
@@ -159,6 +161,7 @@ def paint(aircraft, schemes, logo):
     emblem = Emblem(logo)
     panes, panes_normal = glass.windows(Image.open(objects / "glass_out.dds").convert("RGBA"),
                                         Image.open(objects / "glass_out_NRM.png").convert("RGBA"))
+    normal = spinner_finish.matte(Image.open(objects / "fuselage_NRM.png").convert("RGBA"), maps["spinner"][2])
     fuselage_base, wings_base = np.array(fuselage, np.float32), np.array(wings, np.float32)
     lamps = {"fuselage": fuselage_base.copy(), "wings": wings_base.copy()}
     glass.tail_lamps(lamps["fuselage"], finder(fuselage_mesh))
@@ -189,6 +192,7 @@ def paint(aircraft, schemes, logo):
         color, touched = np.full_like(base, 255), np.zeros(base.shape[:2], bool)
         project(color, touched, maps["tips"], tip_views)
         with_lamps(finish(base, color, touched), base, lamps["wings"]).save(out / "wings.png")
+        normal.save(out / "fuselage_NRM.png")
         panes.save(out / "glass_out.png")
         panes_normal.save(out / "glass_out_NRM.png")
         (out / "wings.dds").unlink(missing_ok=True)      # left by an earlier version of this script

@@ -116,6 +116,9 @@ and all of that stays visible. Tires, vents and placards keep their stock look.
   in the OBJ files); the right side is mirrored but its text still reads left to right.
 - `schemes.py`: the two schemes. Colors, curves, positions and lettering are the constants of the `JSS` and `BBE`
   classes: edit them and run the script again to nudge anything.
+- `spinner_finish.py`: matte paint on the propeller spinner, which the stock normal map makes polished metal. Each club
+  livery gets its own `objects/fuselage_NRM.png`. `GLOSS` and `METALNESS` tune it. The stock liveries keep the metal
+  spinner.
 - `glass.py`: windows and lamps, the same on both liveries. The panes lose most of the stock gray haze and scratches and
   reflect a little more; the beacon, navigation, landing, taxi and strobe lenses get deeper color and contrast. `CLEAR`,
   `REFLECTANCE` and `SCRATCHES` tune the panes. Light output and night textures stay as in the stock aircraft.
