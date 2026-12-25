@@ -1,6 +1,6 @@
 """Make the cockpit of the Cessna 152 agree with its flight model; run after `analog_panel.py`.
 
-Usage: python3 cockpit.py "<aircraft folder>" "<Piper PA-18 folder>"
+Usage: python3 cockpit.py "<aircraft folder>" "<Piper PA-18 folder>" [livery key]...
 
   carburetor heat   a push-pull knob left of the throttle, out = hot, with the knob of the stock Piper PA-18
   fuel pump         the 152 has none: switch, label and click area are removed
@@ -8,7 +8,10 @@ Usage: python3 cockpit.py "<aircraft folder>" "<Piper PA-18 folder>"
   gauge markings    airspeed arcs, tachometer and oil pressure, painted with the scale of each needle; the fuel
                     flow gauge loses the green arc of the 172
   placards          flap limit 85 KIAS, maneuvering speed 104 KIAS, the operating limitations of the utility category,
-                    and no registration on the panel, since each livery has its own
+                    and no N172SP on the panel
+  registration      for each livery key of `schemes.py`, a panel texture in the livery with its registration under
+                    CESSNA on the glareshield plate and on the small plate above the airspeed; the first livery's is
+                    also that of the default paint
 
 Only the aircraft folder is written. Painted textures get new names (`*_c152*`) and are always derived from the
 untouched ones; an object that was already edited carries a marker line and is left alone, so running twice gives the
@@ -24,7 +27,9 @@ from PIL import Image, ImageDraw, ImageFont
 from scipy import ndimage
 
 sys.path.append(str(Path(__file__).resolve().parent))
+import schemes
 from analog_panel import Mesh, swap, tables
+from glareshield import paint_plate
 from panel_sheet import shade
 
 MARK = "# Cessna 152 cockpit"
@@ -592,6 +597,28 @@ def panel(folder, piper):
     edited(path, change)
 
 
+# ---------------------------------------------------------------------------------------------------- registration
+def registrations(folder, keys):
+    """The day panel texture of each livery, with its registration on both plates. Neither shows at night."""
+    table = {**schemes.base.SCHEMES, **schemes.SCHEMES}
+    objects, name = folder / "objects", "cockpit_panel_c152"
+    x0, y0, x1, y1 = REGISTRATION
+    ink = np.percentile(load(objects, "cockpit_panel_analog")[y0:y1, x0:x1, :3].reshape(-1, 3), 98, axis=0)
+    plain = load(objects, name)
+    for n, key in enumerate(keys):
+        livery = folder / "liveries" / table[key].livery
+        if not (livery / "objects").is_dir():
+            sys.exit(f"paint the liveries first, no {livery / 'objects'}")
+        registration = table[key].livery.split()[-1]
+        image = Image.fromarray(paint_plate(plain, "", registration))
+        image.alpha_composite(text_layer((x1 - x0, y1 - y0), ((x1 - x0) / 2, (y1 - y0) / 2), registration, 28, ink),
+                              (x0, y0))
+        image.putalpha(Image.fromarray(plain[..., 3]))
+        image.save(livery / "objects" / f"{name}.png", compress_level=3)
+        if n == 0:                                  # the default paint
+            image.save(objects / f"{name}.png", compress_level=3)
+
+
 # ---------------------------------------------------------------------------------------------------- click areas
 def clicks(folder, piper):
     path = folder / "Cessna_152_cockpit.obj"
@@ -610,7 +637,7 @@ def clicks(folder, piper):
     edited(path, change)
 
 
-def apply_cockpit(aircraft_dir, piper_dir=None):
+def apply_cockpit(aircraft_dir, piper_dir=None, liveries=()):
     folder = Path(aircraft_dir)
     piper = Path(piper_dir) if piper_dir else folder.parent / "Laminar Research" / "Piper PA-18 Super Cub"
     for needed in (folder / "objects" / "cockpit_panel_analog.obj", piper / "objects" / "panel.obj"):
@@ -620,10 +647,11 @@ def apply_cockpit(aircraft_dir, piper_dir=None):
     cockpit_texture(folder)
     panel(folder, piper)
     clicks(folder, piper)
+    registrations(folder, liveries)
     print("cockpit: carburetor heat knob added, fuel pump removed, fuel valve placard, 152 markings and placards")
 
 
 if __name__ == "__main__":
-    if len(sys.argv) != 3:
+    if len(sys.argv) < 3:
         sys.exit(__doc__)
-    apply_cockpit(sys.argv[1], sys.argv[2])
+    apply_cockpit(sys.argv[1], sys.argv[2], sys.argv[3:])

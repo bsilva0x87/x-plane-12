@@ -75,7 +75,7 @@ rm -rf "$STAGE/liveries/full_white"
 # 4. The panel and the Cessna_152 files; then drop the 172 files they were derived from.
 TAIL="$(printf '%s' "${LIVERIES[0]}" | tr '[:lower:]' '[:upper:]')"
 "$PYTHON" "$HERE/analog_panel.py" "$STAGE" "$PIPER" "$TAIL"
-if [[ -f "$HERE/cockpit.py" ]]; then "$PYTHON" "$HERE/cockpit.py" "$STAGE" "$PIPER"; fi
+if [[ -f "$HERE/cockpit.py" ]]; then "$PYTHON" "$HERE/cockpit.py" "$STAGE" "$PIPER" "${LIVERIES[@]}"; fi
 rm -f "$STAGE/Cessna_172SP"* "$STAGE/fmod/Cessna_172SP.snd"
 
 # 5. Picker icons in the stock style need Blender; without it the liveries show the aircraft's own icon.

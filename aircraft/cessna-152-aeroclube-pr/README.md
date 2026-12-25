@@ -69,6 +69,7 @@ screens and click areas included.
 - **Paint:** `panel_paint.py` turns the gray sheet cream, with a fine grain, and the lettering on it dark. The shading of
   the stock texture stays. `CREAM`, `GRAIN` and `BUMP` set the color and the texture.
 - **Raised center:** `glareshield.py` models the bulge of the Cessna 152 on top of the glareshield, with a CESSNA plate.
+  Each livery shows its registration there and on the small plate above the airspeed indicator (`cockpit.py`).
   It is only decoration. The compass goes up with it, and the bobblehead, when shown, stands to the right of it.
 - **Glass:** the panes of the moved instruments follow them, and those of the removed units are gone.
 - **Horizon:** the stock one shows Santa's sleigh on December 24 and 25; this panel leaves it out.
