@@ -121,9 +121,7 @@ def paint(aircraft, logo, base_livery=BASE_LIVERY, cache=None, livery=None):
     objects = aircraft / "objects"
     out_dir = aircraft / "liveries" / livery / "objects" if livery else objects
     out_dir.mkdir(parents=True, exist_ok=True)
-    base_dir = aircraft / "liveries" / base_livery / "objects"
-    if not base_dir.exists():
-        raise SystemExit(f"base livery not found: {base_dir}")
+    base_dir = pl.base_objects(aircraft, base_livery)
     tex = Image.open(base_dir / "ext.png").convert("RGBA")
     if cache and Path(cache).exists():
         mp = np.load(cache)

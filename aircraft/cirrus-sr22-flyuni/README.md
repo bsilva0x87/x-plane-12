@@ -1,8 +1,8 @@
 # Cirrus SR22 FlyUni liveries (PR-LIB and PR-CPD)
 
 Two FlyUni-style liveries for the Laminar Research Cirrus SR22 that ships with X-Plane 12. They are variations of the
-stock aircraft, not copies of it: pick **Cirrus SR-22** in the aircraft picker and choose the livery, next to the stock
-ones.
+stock aircraft, not copies of it: pick **Cirrus SR-22** in the aircraft picker and choose the livery. The stock
+liveries are next to them, unless [`grey_only.sh`](#one-grey-stock-paint) moved them out.
 
 | Livery | Tail | Scheme | Painter |
 | --- | --- | --- | --- |
@@ -56,8 +56,30 @@ For each livery `install.sh`:
 4. runs `blender_icon.py` for the picker icons in the stock style (front three-quarter view, transparent background,
    mirror reflection). `BLENDER` overrides the Blender path; without Blender the livery shows the aircraft's own icon.
 
+The painters look for the base livery in the aircraft's `liveries` folder first, then in the reserve (`SR22_RESERVE`,
+default `~/X-Plane 12 Reserva/Cirrus SR22`, under `liveries/`), so they also work after `grey_only.sh`.
+
 Running it again repaints from the stock liveries; it never paints on top of its own output. It touches nothing outside
 the two livery folders. If an X-Plane update ever removes them, run it again.
+
+## One grey stock paint
+
+Optional. `grey_only.sh` leaves a single stock paint on the SR22, the all-grey **Rhodium Sterling**, next to the FlyUni
+liveries. Quit X-Plane first.
+
+```bash
+./grey_only.sh             # apply
+./grey_only.sh --restore   # put the stock default paint and the five stock liveries back
+```
+
+It copies Rhodium Sterling (textures and picker icons) over the default paint and moves the five stock liveries
+(Carbon CorsoWhite, Carbon FrostWhite, Carbon ZanzibarWhite, Platinum BajaWhite, Rhodium Sterling) to the reserve. The
+replaced default files are kept in `default/` there. It honors `XPLANE_ROOT` and `SR22_RESERVE`, verifies every copy,
+touches no other livery and does nothing when run twice. `--restore` never overwrites a newer stock file: in that case
+the older copy stays in the reserve.
+
+An X-Plane update, by the Laminar updater or by Steam (including "Verify integrity of game files"), can bring the stock
+paints back: run the script again.
 
 ## PR-CPD (white)
 
