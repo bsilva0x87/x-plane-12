@@ -2,7 +2,7 @@
 
 Rudder and toe brakes for X-Plane 12 on macOS, used together with the yoke
 (`hardware/logitech-pro-flight-yoke`). The pedals have no files of their own: their axes live in the same
-joystick profiles as the yoke (Cessna 172SP, Cirrus SR22, Lancair Evolution, King Air C90B and the base
+joystick profiles as the yoke (Cessna 172SP, Cirrus SR22, Lancair Evolution, King Air C90B, Baron 58 and the base
 `X-Plane Joystick Settings.prf`), as a second device.
 
 ## Device
@@ -28,16 +28,16 @@ Response curves (input → output) depend on how the aircraft steers on the grou
 
 | Profile | Toe brakes (125, 126) | Rudder (127) |
 |---|---|---|
-| Cessna 172SP, King Air C90B, base `X-Plane Joystick Settings.prf` | 0.25 → 0.05, 0.50 → 0.18, 0.75 → 0.45, 1 → 1 | 0.15 → 0.08, 0.50 → 0.35, 0.85 → 0.80, 1 → 1 |
+| Cessna 172SP, King Air C90B, Baron 58, base `X-Plane Joystick Settings.prf` | 0.25 → 0.05, 0.50 → 0.18, 0.75 → 0.45, 1 → 1 | 0.15 → 0.08, 0.50 → 0.35, 0.85 → 0.80, 1 → 1 |
 | Cirrus SR22 | 0.10 → 0, 0.30 → 0.04, 0.50 → 0.16, 0.70 → 0.36, 1 → 0.80 | 0.15 → 0.13, 0.50 → 0.55, 0.85 → 0.90, 1 → 1 |
 | Lancair Evolution | 0.10 → 0, 0.30 → 0.10, 0.55 → 0.33, 0.80 → 0.65, 1 → 1 | the same as the C172SP |
 
 Curves are Catmull-Rom (`axis_response_curve*`), no axis is reversed.
 
-- **Rudder (C172SP, King Air):** softer around the centre than the yoke roll (0.50 → 0.42), so small corrections on the runway and
+- **Rudder (C172SP, King Air, Baron):** softer around the centre than the yoke roll (0.50 → 0.42), so small corrections on the runway and
   in coordinated turns don't overshoot, while the ends still reach full deflection for crosswind and engine-out
   work. The 3 % null zone only hides sensor jitter.
-- **Toe brakes (C172SP, King Air):** a 5 % dead zone at the start of travel so a resting foot does not drag the brakes, and a
+- **Toe brakes (C172SP, King Air, Baron):** a 5 % dead zone at the start of travel so a resting foot does not drag the brakes, and a
   strongly progressive curve: the first quarter of travel gives only 5 % braking and half travel 18 %, so taxi
   corrections and differential braking stay gentle, while the last quarter rises from 45 % to full braking with
   the pedal pressed to the stop.
@@ -85,5 +85,5 @@ each toe brake to the stop, then release everything so the rudder rests at centr
 ## Yoke changes
 
 The yoke no longer steers: `yoke_ground_steering.lua` is removed from every aircraft and C1/C2 swap the COM1 and NAV1
-frequencies. Ground steering comes from the rudder (nosewheel in the C172 and King Air) and the
+frequencies. Ground steering comes from the rudder (nosewheel in the C172, King Air and Baron) and the
 toe brakes (castering nosewheel in the SR22 and Evolution).
