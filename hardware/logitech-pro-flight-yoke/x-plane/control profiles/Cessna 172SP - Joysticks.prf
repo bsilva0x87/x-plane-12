@@ -5876,7 +5876,8 @@ _joy_BUTN_use656 custom/view/dial_left
 _joy_BUTN_use657 custom/view/dial_center
 _joy_BUTN_use658 custom/view/dial_right
 _joy_BUTN_use659 sim/operation/pause_toggle
-_joy_BUTN_use660 sim/starters/engage_starter_1
+_joy_BUTN_use660 custom/yoke/ignition_key
+_joy_BUTN_use_desc660 Ignition key: one notch per press, hold in BOTH for START
 _joy_BUTN_use661 sim/magnetos/magnetos_both_1
 _joy_BUTN_use662 custom/c172/master_step_on
 _joy_BUTN_use663 custom/c172/master_step_off

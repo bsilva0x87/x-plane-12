@@ -2,8 +2,9 @@
 
 Copyright (c) The PP-A contributors (see [CONTRIBUTORS.md](../../CONTRIBUTORS.md)).
 
-The scripts and documentation in this folder (`obj8.py`, `paint_livery.py`, `render_preview.py`, `blender_review.py`,
-`blender_icon.py`, `install.sh`, `README.md`) are licensed under the **Creative Commons Attribution-NonCommercial-ShareAlike 4.0 International License
+The scripts and documentation in this folder (`obj8.py`, `paint_livery.py`, `paint_pr_cpd.py`, `paint_pp_cpm.py`,
+`paint_pr_bmd.py`, `render_preview.py`, `blender_review.py`, `blender_icon.py`, `gray_only.sh`, `install.sh`,
+`README.md`) are licensed under the **Creative Commons Attribution-NonCommercial-ShareAlike 4.0 International License
 (CC BY-NC-SA 4.0)**, reproduced in full below and at <https://creativecommons.org/licenses/by-nc-sa/4.0/>.
 
 In short:
