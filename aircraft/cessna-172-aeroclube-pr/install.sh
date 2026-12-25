@@ -1,6 +1,5 @@
 #!/usr/bin/env bash
-# Add the Aeroclube do Paraná liveries, and an analog-panel variant without the Garmin 530 and 430, to the Laminar
-# Research Cessna 172 SP that ships with X-Plane 12.
+# Add the Aeroclube do Paraná liveries to the Laminar Research Cessna 172 SP that ships with X-Plane 12.
 #
 # Usage: XPLANE_ROOT=/path/to/X-Plane\ 12 ./install.sh [pr-jss|pr-bbe|all]
 #
@@ -8,9 +7,8 @@
 #   pr-bbe  livery "Aeroclube PR-BBE"  green and white
 #   all     both (default)
 #
-# The liveries live in the stock aircraft's liveries folder and show up in all its variants (steam gauges, analog,
-# G1000 and seaplane). Running it again repaints from the stock `full_white` livery and rebuilds the analog variant
-# from the stock steam-gauge one.
+# The liveries live in the stock aircraft's liveries folder and show up in all its variants (steam gauges, G1000 and
+# seaplane). Running it again repaints from the stock `full_white` livery.
 set -euo pipefail
 
 WHICH="${1:-all}"
@@ -34,10 +32,7 @@ esac
 # 1. Paint the textures.
 "$PYTHON" "$HERE/paint_livery.py" "$ACF_DIR" "${SCHEMES[@]}"
 
-# 2. The analog variant, before the icons because it needs its own.
-"$PYTHON" "$HERE/analog_panel.py" "$ACF_DIR"
-
-# 3. Picker icons in the stock style need Blender; without it the liveries show the aircraft's own icon.
+# 2. Picker icons in the stock style need Blender; without it the liveries show the aircraft's own icon.
 if [[ -x "$BLENDER" ]] || command -v "$BLENDER" >/dev/null 2>&1; then
   for scheme in "${SCHEMES[@]}"; do
     LIVERY="Aeroclube $(printf '%s' "$scheme" | tr '[:lower:]' '[:upper:]')"

@@ -17,6 +17,7 @@ See README.md for the full procedure.
 from __future__ import annotations
 
 import argparse
+import importlib.util
 import shutil
 import subprocess
 import sys
@@ -38,6 +39,7 @@ from shapes import PPM, Y1, Z0, Canvas, Emblem  # noqa: E402
 
 BASE_LIVERY = "full_white"
 WING_TIP_X = 5.2          # the wing tip fairings start here, meters from the centerline
+STAB_TIP_X = 1.50         # and the tips of the horizontal stabilizer here, for schemes with a `stab_tip` color
 WING_SCALE = 2            # the wing texture is enlarged so the small title on the tips stays legible
 BLEED = 10                # texels painted past the edge of each UV island, so mipmaps do not show seams
 LOGO = HERE.parent.parent / "resources" / "branding" / "logo-aeroclube-pr.png"
@@ -49,6 +51,18 @@ def clone(src, dst):
     if sys.platform == "darwin" and subprocess.run(["cp", "-c", str(src), str(dst)], capture_output=True).returncode == 0:
         return
     shutil.copy2(src, dst)
+
+
+def load_schemes(path):
+    """The SCHEMES of another `schemes.py`. It is loaded by path, under its own module name, as it shares its file name
+    with the one here; like that one it may import `shapes`, and `schemes` to reuse the shared design."""
+    spec = importlib.util.spec_from_file_location("extra_schemes", path)
+    if spec is None or not Path(path).is_file():
+        raise SystemExit(f"schemes file not found: {path}")
+    module = importlib.util.module_from_spec(spec)
+    sys.modules[spec.name] = module
+    spec.loader.exec_module(module)
+    return module.SCHEMES
 
 
 def parts(pos):
@@ -133,12 +147,25 @@ def with_lamps(painted, base, lamps):
     return Image.fromarray(out)
 
 
+def stab_tips(painted, base, stab, color):
+    """Paint the ends of the horizontal stabilizer, which the side views do not reach; the rest of it stays."""
+    P, _, cov = stab
+    tip = cov & (np.abs(P[..., 0]) > STAB_TIP_X)
+    paint = np.full_like(base, 255)
+    paint[tip] = color
+    stamp = np.asarray(finish(base, paint, tip))
+    reach = (ndimage.distance_transform_edt(~tip) <= BLEED) & ~(cov & ~tip)     # no bleeding inboard
+    out = np.array(painted)
+    out[reach] = stamp[reach]
+    return Image.fromarray(out)
+
+
 def smooth(img):
     """Soften the hard polygon edges of a view by about one texel."""
     return Image.fromarray(ndimage.gaussian_filter(np.asarray(img), (1.1, 1.1, 0)))
 
 
-def paint(aircraft, schemes, logo):
+def paint(aircraft, schemes, logo, badge="CESSNA 172", table=SCHEMES):
     objects, base_dir = aircraft / "objects", aircraft / "liveries" / BASE_LIVERY / "objects"
     if not (base_dir / "fuselage.dds").exists():
         raise SystemExit(f"base livery not found: {base_dir}")
@@ -158,6 +185,9 @@ def paint(aircraft, schemes, logo):
     maps = {k: obj8.uv_maps(*mesh, size) for k, mesh, size in (
         ("body", body, fuselage.width), ("pants", pants, fuselage.width), ("spinner", spinner, fuselage.width),
         ("tips", tips, wings.width))}
+    # the stabilizer is part of the wing object
+    stab = select_parts(wings_mesh, lambda lo, hi: lo[2] > 4.9 and (hi - lo).max() > 1.0)
+    maps["stab"] = obj8.uv_maps(*stab, wings.width)
     emblem = Emblem(logo)
     panes, panes_normal = glass.windows(Image.open(objects / "glass_out.dds").convert("RGBA"),
                                         Image.open(objects / "glass_out_NRM.png").convert("RGBA"))
@@ -168,12 +198,12 @@ def paint(aircraft, schemes, logo):
     glass.wing_lamps(lamps["wings"], finder(wings_mesh))
 
     for key in schemes:
-        s = SCHEMES[key]
+        s = table[key]
         folder = aircraft / "liveries" / s.livery
         out = folder / "objects"
         out.mkdir(parents=True, exist_ok=True)
 
-        views = {side: smooth(s.paint(side, emblem)) for side in ("left", "right")}
+        views = {side: smooth(s.paint(side, emblem, badge)) for side in ("left", "right")}
         base = fuselage_base
         color, touched = np.full_like(base, 255), np.zeros(base.shape[:2], bool)
         project(color, touched, maps["body"], views)
@@ -191,7 +221,10 @@ def paint(aircraft, schemes, logo):
         base = wings_base
         color, touched = np.full_like(base, 255), np.zeros(base.shape[:2], bool)
         project(color, touched, maps["tips"], tip_views)
-        with_lamps(finish(base, color, touched), base, lamps["wings"]).save(out / "wings.png")
+        painted = finish(base, color, touched)
+        if getattr(s, "stab_tip", None):
+            painted = stab_tips(painted, base, maps["stab"], s.stab_tip)
+        with_lamps(painted, base, lamps["wings"]).save(out / "wings.png")
         normal.save(out / "fuselage_NRM.png")
         panes.save(out / "glass_out.png")
         panes_normal.save(out / "glass_out_NRM.png")
@@ -202,14 +235,18 @@ def paint(aircraft, schemes, logo):
 
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("aircraft", type=Path, help="the aircraft folder (Aircraft/Laminar Research/Cessna 172 SP)")
-    ap.add_argument("schemes", nargs="*", help=f"schemes to paint: {', '.join(SCHEMES)} (default: all)")
+    ap.add_argument("aircraft", type=Path, help="the folder of the Cessna 172 SP or of a copy of it")
+    ap.add_argument("schemes", nargs="*", help=f"schemes to paint: {', '.join(SCHEMES)} or those of --schemes-file (default: all)")
+    ap.add_argument("--schemes-file", type=Path, help="a schemes.py of another folder, whose schemes can be painted too")
     ap.add_argument("--logo", type=Path, default=LOGO, help="club logo PNG (default: the copy in resources/branding)")
+    ap.add_argument("--badge", default="CESSNA 172", help="model lettering on the doors (default: %(default)s)")
     a = ap.parse_args()
-    unknown = set(a.schemes) - set(SCHEMES)
+    extra = load_schemes(a.schemes_file) if a.schemes_file else {}
+    table = {**SCHEMES, **extra}
+    unknown = set(a.schemes) - set(table)
     if unknown:
         ap.error(f"unknown scheme: {', '.join(sorted(unknown))}")
-    paint(a.aircraft, a.schemes or list(SCHEMES), a.logo)
+    paint(a.aircraft, a.schemes or list(extra or SCHEMES), a.logo, a.badge, table)
 
 
 if __name__ == "__main__":

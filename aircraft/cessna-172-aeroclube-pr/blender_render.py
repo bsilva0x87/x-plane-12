@@ -6,7 +6,7 @@ Run headless after painting:
 
 `--review` renders both sides, the three-quarter views and close-ups on a neutral sky. `--icons` writes
 <acf>_icon11.png (800 x 450) and <acf>_icon11_thumb.png (174 x 107) into the livery folder for every variant of the
-aircraft (steam gauges, analog, G1000 and seaplane), in the stock style: transparent background and a faded reflection.
+aircraft in the folder (steam gauges, G1000, seaplane or the Cessna 152), in the stock style: transparent background and a faded reflection.
 """
 
 import math
@@ -20,6 +20,7 @@ from mathutils import Vector
 
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE.parent / "cirrus-sr22-flyuni"))
+sys.dont_write_bytecode = True      # Blender ignores PYTHONDONTWRITEBYTECODE
 import obj8  # noqa: E402
 
 argv = sys.argv[sys.argv.index("--") + 1:]
@@ -28,7 +29,7 @@ REVIEW = Path(argv[argv.index("--review") + 1]) if "--review" in argv else None
 
 COMMON = ["fuselage", "fuselage_prop", "wings", "glass_out", "cockpit_1", "cockpit_2", "cockpit_panel",
           "cockpit_seats_front", "cockpit_seats_rear"]
-VARIANTS = {"Cessna_172SP": "fuselage_gear", "Cessna_172SP_analog": "fuselage_gear",
+VARIANTS = {"Cessna_172SP": "fuselage_gear", "Cessna_152": "fuselage_gear",
             "Cessna_172SP_G1000": "fuselage_gear", "Cessna_172SP_seaplane": "fuselage_floats"}
 
 

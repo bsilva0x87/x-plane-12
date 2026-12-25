@@ -140,7 +140,7 @@ class JSS:
     ]
 
     @classmethod
-    def paint(cls, side, emblem):
+    def paint(cls, side, emblem, badge="CESSNA 172"):
         c = Canvas(side, cls.WHITE)
         dy = cls.DY
         # nose
@@ -164,7 +164,7 @@ class JSS:
                   slant=0.22)
         c.text("INSTRUÇÃO", 1.95, 0.062, 0.045, cls.GOLD, "Arial Narrow Bold Italic.ttf", spacing=0.05)
         c.polygon([(0.78, -0.013), (1.02, -0.013), (1.02, -0.042), (0.78, -0.042)], cls.BLACK)
-        c.text("CESSNA 172", 0.90, -0.0275, 0.016, cls.GOLD, "Arial Narrow Bold.ttf", spacing=0.08)
+        c.text(badge, 0.90, -0.0275, 0.016, cls.GOLD, "Arial Narrow Bold.ttf", spacing=0.08)
         for box in (NOSE_PANT, MAIN_PANT):
             cls.wheel_fairing(c, box, emblem, side)
         return c.img
@@ -245,7 +245,7 @@ class BBE:
                          (4.60, 0.418), (4.90, 0.468), (5.10, 0.530)])
 
     @classmethod
-    def paint(cls, side, emblem):
+    def paint(cls, side, emblem, badge="CESSNA 172"):
         c = Canvas(side, cls.WHITE)
         # nose
         c.polygon([(-FAR, cls.COWL_TOP[0][1]), *cls.COWL_TOP, (0.02, FAR), (-FAR, FAR)], cls.DARK)
@@ -269,7 +269,7 @@ class BBE:
         c.letters("PR-BBE", 3.86, -0.225, cls.WHITE, height=0.33, width=0.220, weight=0.053, gap=0.056, cut=0.055)
         c.text("INSTRUÇÃO", 1.95, 0.062, 0.050, cls.WHITE, "Arial Narrow Bold Italic.ttf", spacing=0.05)
         c.polygon([(0.78, 0.020), (1.02, 0.020), (1.02, -0.009), (0.78, -0.009)], cls.BLACK)
-        c.text("CESSNA 172", 0.90, 0.0055, 0.016, cls.GOLD, "Arial Narrow Bold.ttf", spacing=0.08)
+        c.text(badge, 0.90, 0.0055, 0.016, cls.GOLD, "Arial Narrow Bold.ttf", spacing=0.08)
         c.polygon([(2.80, -0.010), (2.86, -0.010), (2.86, -0.095), (2.80, -0.095)], cls.YELLOW)
         c.stroke([(2.812, -0.070), (2.83, -0.030), (2.848, -0.070), (2.812, -0.070)], 0.004, cls.BLACK)
         for box in (NOSE_PANT, MAIN_PANT):
