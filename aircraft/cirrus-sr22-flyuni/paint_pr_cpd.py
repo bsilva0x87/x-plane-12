@@ -23,7 +23,7 @@ import sys
 from pathlib import Path
 
 import numpy as np
-from PIL import Image, ImageDraw
+from PIL import Image, ImageDraw, ImageFilter
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import obj8  # noqa: E402
@@ -35,8 +35,8 @@ BASE_LIVERY = "Platinum BajaWhite"
 
 LOGO_BOX = (-1.75, -1.15, 1.345)           # z front, z aft, y bottom of the wordmark (clear of the oil door)
 REG_BOX = (1.92, 3.30, 1.00, 1.30)         # z0, z1, y0, y1 of the registration, inside the swoosh
+STOCK_REG_BOX = (1.90, 3.34, 0.97, 1.285)  # stock registration, clear of the stripes above it
 ERASE_BOXES = [
-    (1.86, 3.30, 0.96, 1.33),              # stock registration
     (3.84, 4.335, 1.53, 1.635),            # "PLATINUM" title on the fin, ahead of the rudder hinge
 ]
 FLAG_CENTER = (4.80, 2.56)                 # fixed fin cap, above the rudder top (y 2.50) and aft of its hinge
@@ -54,6 +54,53 @@ def teal_to_white(rgb):
     white_ref = np.median(rgb[(sat < 12) & (lum > 180)], 0)
     white = white_ref * (lum / teal_ref)[..., None]
     return rgb * (1 - w[..., None]) + np.clip(white, 0, 255) * w[..., None]
+
+
+def erase_lettering(rgb, stock, side, z, y, box, rng):
+    """Paint over the gray stock registration using the paint around and between its letters.
+
+    The stabilizer root and the stripes sit right next to the registration, so the bands that
+    `pl.erase_box` samples are not clean paint here. In the stock texture the lettering is the only
+    thing in the box that is not teal: mask it there and fill it from the nearest clean texels.
+    """
+    z0, z1, y0, y1 = box
+    inside = side & (z >= z0) & (z <= z1) & (y >= y0) & (y <= y1)
+    if not inside.any():
+        return rgb
+    rows, cols = np.where(inside)
+    pad = 8
+    win = np.s_[max(rows.min() - pad, 0): rows.max() + pad + 1, max(cols.min() - pad, 0): cols.max() + pad + 1]
+    crop, inside = rgb[win], inside[win]
+    teal = np.minimum(stock[win][..., 1], stock[win][..., 2]) - stock[win][..., 0]
+    teal_ref = np.median(teal[inside])
+    mark = inside & (teal < 0.6 * teal_ref)
+    mark = np.asarray(Image.fromarray((mark * 255).astype(np.uint8)).filter(ImageFilter.MaxFilter(9))) > 0
+    mark &= inside
+
+    def blur(a, radius):
+        h, w = a.shape[0] + 3 * radius, a.shape[1] + 3 * radius  # margin against wrap-around
+        fy, fx = np.fft.fftfreq(h)[:, None], np.fft.rfftfreq(w)[None]
+        gauss = np.exp(-2 * (np.pi * radius) ** 2 * (fy ** 2 + fx ** 2))
+        return np.fft.irfft2(np.fft.rfft2(a, (h, w)) * gauss, (h, w))[: a.shape[0], : a.shape[1]]
+
+    clean = (inside & ~mark).astype(np.float32)
+    fill = np.zeros_like(crop)
+    todo = mark.copy()
+    for radius in (4, 8, 16, 32, 64, 128):  # the smallest neighborhood with enough clean paint wins
+        weight = blur(clean, radius)
+        ok = todo & (weight > 0.08)
+        for ch in range(3):
+            fill[..., ch][ok] = blur(crop[..., ch] * clean, radius)[ok] / weight[ok]
+        todo &= ~ok
+    mark &= ~todo
+    for ch in range(3):  # hide the steps between neighborhood sizes
+        whole = np.where(mark, fill[..., ch], crop[..., ch]) * inside
+        smooth = blur(whole, 6) / np.maximum(blur(inside.astype(np.float32), 6), 1e-3)
+        fill[..., ch] = smooth
+    fill += rng.normal(0, 1.2, fill.shape)
+    out = rgb.copy()
+    out[win] = np.where(mark[..., None], fill, crop)
+    return out
 
 
 def brazil_flag(width_px):
@@ -140,6 +187,8 @@ def paint(aircraft, logo, base_livery=BASE_LIVERY, cache=None, livery=None):
         "right": cov & (N[..., 0] > 0.15) & (P[..., 0] > 0.0),
     }
     rng = np.random.default_rng(7)
+    for sel in sides.values():
+        rgb = erase_lettering(rgb, img[..., :3], sel, z, y, STOCK_REG_BOX, rng)
     for box in ERASE_BOXES:
         for sel in sides.values():
             rgb = pl.erase_box(rgb, sel, z, y, box, rng)

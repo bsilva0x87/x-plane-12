@@ -119,6 +119,10 @@ The stock registration and the `RHODIUM` fin title are painted over row by row: 
 silver found just ahead of and behind it, and only the lettering, its outline and its shadow are replaced, so the
 original stripe and grime stay untouched.
 
+On PR-CPD the stabilizer root and the stripes sit too close to the stock registration for that, so
+`paint_pr_cpd.py` masks its gray letters against the teal of the stock texture and fills them from the clean paint
+around and between them.
+
 ## Review in Blender
 
 `blender_review.py` loads the exterior and the cabin objects with their textures into Blender (headless), lights them
