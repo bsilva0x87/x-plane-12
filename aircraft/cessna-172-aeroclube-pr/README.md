@@ -101,7 +101,8 @@ For each livery `install.sh`:
 
 Running it again repaints from the stock livery; it never paints on top of its own output. Outside the
 two livery folders it only adds the files of the analog variant (`Cessna_172SP_analog*`, `fmod/Cessna_172SP_analog.snd`,
-`objects/cockpit_panel_analog*`, `objects/glass_inn_analog.obj` and `objects/instruments/analog_panel/`) and changes no stock file. Run it again after an X-Plane update, so the
+`objects/cockpit_panel_analog*`, `objects/glass_inn_analog.obj` and `objects/instruments/analog_panel/`) and
+the matte spinner map in `full_white` and `old_style`, and changes no stock file. Run it again after an X-Plane update, so the
 analog variant follows the stock aircraft.
 
 A livery only changes the paint: ATC keeps using the call sign set for the aircraft in X-Plane (**Customize** in the
@@ -116,6 +117,9 @@ and all of that stays visible. Tires, vents and placards keep their stock look.
   in the OBJ files); the right side is mirrored but its text still reads left to right.
 - `schemes.py`: the two schemes. Colors, curves, positions and lettering are the constants of the `JSS` and `BBE`
   classes: edit them and run the script again to nudge anything.
+- `spinner_finish.py`: matte paint on the propeller spinner, which the stock normal map makes polished metal. Each livery
+  gets its own `objects/fuselage_NRM.png`, and so do the stock `full_white` and `old_style` when they are installed; no
+  stock file is changed. `GLOSS` and `METALNESS` tune it. The aircraft's default paint keeps the metal spinner.
 - `glass.py`: windows and lamps, the same on both liveries. The panes lose most of the stock gray haze and scratches and
   reflect a little more; the beacon, navigation, landing, taxi and strobe lenses get deeper color and contrast. `CLEAR`,
   `REFLECTANCE` and `SCRATCHES` tune the panes. Light output and night textures stay as in the stock aircraft.
