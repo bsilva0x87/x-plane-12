@@ -16,7 +16,7 @@ aerodynamic chord leading edge at 25 in with a 58 in chord (real 172: 25.9 in an
 it would be 15 in further aft. Sweep and length of a panel are those of the 25 % chord line.
 
 Sources: POH = Cessna 152 POH / Information Manual (D1170-13); TCDS = FAA 3A19; 3V = scaled from the POH three-view;
-EST = estimate to check in flight. The model was never checked against X-Plane while it was written.
+EST = estimate, not measured; FT = tuned in X-Plane 12.4.4 against the POH tables, results in the README.
 """
 
 import math
@@ -55,16 +55,14 @@ MAX_POWER_RPM = 2550                    # TCDS
 REDLINE_RPM = 2550                      # TCDS
 TACH_GREEN_RPM = (1900, 2550)           # POH 1978, one arc
 IDLE_RPM = 650                          # EST
-CRUISE_POWER_RATIO, CRUISE_GPH, FUEL_LB_PER_GAL = 0.75, 6.1, 6.0       # POH cruise table
-SFC_BEST_POWER = CRUISE_GPH * FUEL_LB_PER_GAL / (CRUISE_POWER_RATIO * POWER_HP)     # lb/hp/h, 0.444
+SFC_BEST_POWER = 0.41                   # FT, lb/hp/h: 0.444 from the POH cruise table (6.1 gal/h at 75 %) burned 6.6 to 6.9
 SFC_BEST_ECONOMY_RATIO = 0.854          # economy over power, as in the stock 172
 
 # ---------------------------------------------------------------------------------------------------- propeller
 PROP_DIAMETER_IN = 69                   # McCauley 1A103/TCM6958, TCDS
 PROP_CATALOG_PITCH_IN = 58              # from the model code, only for the report
-PROP_DESIGN_KTS = 105                   # EST, the pitch knob: static rpm should be 2280-2380 (TCDS).
-#   Higher gives more blade angle: less static rpm, more cruise speed. 105 kt keeps about the advance ratio of the
-#   stock 172 propeller, corrected for the larger blade chord over diameter of the smaller one.
+PROP_DESIGN_KTS = 115                   # FT, the pitch knob: static rpm should be 2280-2380 (TCDS), 2390 in flight tests.
+#   Higher gives more blade angle: less static rpm, but more power than the POH at the cruise rpm.
 PROP_DESIGN_RPM = 2550
 PROP_AOA_ROOT_DEG, PROP_AOA_TIP_DEG = 4.0, 3.5      # as in the stock 172
 PROP_MAX_BLADE_DEG = 58.0
@@ -113,7 +111,7 @@ STOCK_GEAR = {0: {"_strut_max_wgt_frc": 828.792907715, "_strut_preload_frc": 400
               2: {"_strut_max_wgt_frc": 864.604003906, "_strut_preload_frc": 439.160675049, "_damp": 591.0}}
 NOSEWHEEL_PEDAL_DEG = 8.5               # POH
 NOSEWHEEL_BRAKE_DEG = 30                # POH, pushed round with differential braking
-FUSELAGE_CD = 0.2                       # stock 172; the drag knob for cruise speed and climb
+FUSELAGE_CD = 0.155                     # FT, the drag knob for cruise speed and climb; the stock 172 has 0.2
 
 # ---------------------------------------------------------------------------------------------------- speeds
 V_SPEEDS_KIAS = {"Vso": 35, "Vs": 40, "Vfe1": 85, "Vfem": 85, "Vno": 111, "Vne": 149,     # POH
@@ -448,7 +446,7 @@ def report():
             ("propeller diameter", f"{PROP_DIAMETER_IN} in", "69 in"),
             ("propeller angle at 75 % radius", f"{angles[7]:.2f} deg", ""),
             ("propeller pitch, with design angle of attack", f"{pitch:.1f} in", f"{PROP_CATALOG_PITCH_IN} in catalog"),
-            ("specific fuel consumption, best power", f"{SFC_BEST_POWER:.3f} lb/hp/h", "0.44 (6.1 gal/h at 75 %)")]
+            ("specific fuel consumption, best power", f"{SFC_BEST_POWER:.3f} lb/hp/h", "tuned in flight")]
     for name, value, reference in rows:
         print(f"  {name:45s} {value:18s} {reference}")
 

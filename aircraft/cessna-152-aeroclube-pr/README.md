@@ -90,8 +90,26 @@ provide its commands. T3/T4 switch the BUS 1 avionics only; turn BUS 2 on in the
 ## Flight model
 
 `flight_model.py` turns the numbers of the copied `.acf` into those of a 152 and replaces the fuel selector and airspeed
-scripts with those of `scripts/`. Its constants name their sources (POH, type certificate, three-view or estimate); they
-are still to be checked in test flights.
+scripts with those of `scripts/`. Its constants name their sources: POH, type certificate, three-view, estimate or
+flight test.
+
+Measured by an automatic pilot in X-Plane 12.4.4, ISA, no wind, 1,670 lb, against the POH (D1170-13). The static rpm
+range is the one of the type certificate:
+
+| | POH | Simulator |
+|---|---|---|
+| Static rpm | 2280-2380 | 2390 |
+| Takeoff, ground roll / over 50 ft | 725 / 1340 ft | 875 / 1487 ft |
+| Climb at sea level / 4000 / 8000 ft | 715 / 550 / 380 ft/min | 642 / 577 / 435 ft/min |
+| Cruise at 4000 ft, 2450 rpm | 103 KTAS, 75 %, 6.1 gal/h | 106 KTAS, 78 %, 6.4 gal/h |
+| Cruise at 8000 ft, 2550 rpm | 107 KTAS, 75 %, 6.1 gal/h | 110 KTAS, 78 %, 6.1 gal/h |
+| Glide ratio at 60 KIAS | 9.4 | 10.6 (engine idling) |
+| Landing, ground roll / over 50 ft | 475 / 1200 ft | 346 / 1095 ft |
+| Stall, flaps 0 / 10 / 30, forward CG | 40 / 40 / 35 KIAS | 37 / 37 / 37 KIAS |
+| Stall, flaps 0 / 10 / 30, aft CG | 36 / 36 / 31 KIAS | 37 / 37 / 36 KIAS |
+
+The takeoff roll is the largest difference: about 20 % too long. In the forward CG stalls the simulator held the CG
+1 in behind the limit. Spins were not flown.
 
 - Fuel knob up is on and down is off; the red knob works the same valve. There is no fuel pump.
 - CG values read 8.2 in larger than in the POH, because the wheels of the 3D model stay where they are.
