@@ -1,36 +1,36 @@
 #!/usr/bin/env bash
-# Add the FlyUni and PP-CPM liveries to the Laminar Research Cirrus SR22 that ships with X-Plane 12.
+# Add the FlyUni, PP-CPM and PR-BMD liveries to the Laminar Research Cirrus SR22 that ships with X-Plane 12.
 #
-# Usage: XPLANE_ROOT=/path/to/X-Plane\ 12 ./install.sh /path/to/flyuni-logo.png [pr-lib|pr-cpd|pp-cpm|all]
-#        XPLANE_ROOT=/path/to/X-Plane\ 12 ./install.sh pp-cpm
+# Usage: XPLANE_ROOT=/path/to/X-Plane\ 12 ./install.sh /path/to/flyuni-logo.png [pr-lib|pr-cpd|pp-cpm|pr-bmd|all]
+#        XPLANE_ROOT=/path/to/X-Plane\ 12 ./install.sh pp-cpm|pr-bmd
 #
 #   pr-lib  livery "FlyUni PR-LIB"  satin silver, red window outline
 #   pr-cpd  livery "FlyUni PR-CPD"  white, dark belt line and swoosh
 #   pp-cpm  livery "PP-CPM"         white and light blue, no FlyUni branding, needs no logo
-#   all     the three (default)
+#   pr-bmd  livery "PR-BMD"         green and silver, no FlyUni branding, needs no logo
+#   all     the four (default)
 #
 # The liveries live in the stock aircraft's liveries folder, so the SR22 keeps its own joystick profile,
 # xlua scripts and preferences. Running it again repaints from the stock liveries.
 set -euo pipefail
 
 usage() {
-  echo "usage: install.sh <flyuni-logo.png> [pr-lib|pr-cpd|pp-cpm|all]" >&2
-  echo "       install.sh pp-cpm" >&2
+  echo "usage: install.sh <flyuni-logo.png> [pr-lib|pr-cpd|pp-cpm|pr-bmd|all]" >&2
+  echo "       install.sh pp-cpm|pr-bmd" >&2
   exit 1
 }
 
 [[ $# -ge 1 && $# -le 2 ]] || usage
+NO_LOGO=""
 case "$1" in
-  pp-cpm) [[ $# -eq 1 ]] || usage; LOGO=""; WHICH="pp-cpm" ;;
+  pp-cpm | pr-bmd) [[ $# -eq 1 ]] || usage; NO_LOGO=1; LOGO=""; WHICH="$1" ;;
   pr-lib | pr-cpd | all) echo "$1 needs the FlyUni logo as the first argument" >&2; usage ;;
   *) LOGO="$1"; WHICH="${2:-all}" ;;
 esac
 case "$WHICH" in
-  pr-lib) SCHEMES=(pr-lib) ;;
-  pr-cpd) SCHEMES=(pr-cpd) ;;
-  pp-cpm) SCHEMES=(pp-cpm) ;;
-  all) SCHEMES=(pr-lib pr-cpd pp-cpm) ;;
-  *) echo "unknown scheme: $WHICH (pr-lib, pr-cpd, pp-cpm or all)" >&2; usage ;;
+  pr-lib | pr-cpd | pp-cpm | pr-bmd) SCHEMES=("$WHICH") ;;
+  all) SCHEMES=(pr-lib pr-cpd pp-cpm pr-bmd) ;;
+  *) echo "unknown scheme: $WHICH (pr-lib, pr-cpd, pp-cpm, pr-bmd or all)" >&2; usage ;;
 esac
 
 XPLANE_ROOT="${XPLANE_ROOT:-$HOME/Library/Application Support/Steam/steamapps/common/X-Plane 12}"
@@ -40,7 +40,7 @@ HERE="$(cd "$(dirname "$0")" && pwd)"
 ACF_DIR="$XPLANE_ROOT/Aircraft/Laminar Research/Cirrus SR22"
 
 [[ -d "$ACF_DIR" ]] || { echo "Laminar SR22 not found at $ACF_DIR" >&2; exit 1; }
-[[ "$1" == pp-cpm ]] || [[ -f "$LOGO" ]] || { echo "logo not found: $LOGO" >&2; exit 1; }
+[[ -n "$NO_LOGO" ]] || [[ -f "$LOGO" ]] || { echo "logo not found: $LOGO" >&2; exit 1; }
 "$PYTHON" -c "import PIL, numpy" 2>/dev/null || {
   echo "Python needs Pillow and numpy: $PYTHON -m pip install pillow numpy" >&2
   exit 1
@@ -54,18 +54,19 @@ for scheme in "${SCHEMES[@]}"; do
     pr-lib) TAIL="PR-LIB"; LIVERY="FlyUni $TAIL"; PAINTER="paint_livery.py" ;;
     pr-cpd) TAIL="PR-CPD"; LIVERY="FlyUni $TAIL"; PAINTER="paint_pr_cpd.py" ;;
     pp-cpm) TAIL="PP-CPM"; LIVERY="$TAIL"; PAINTER="paint_pp_cpm.py" ;;
+    pr-bmd) TAIL="PR-BMD"; LIVERY="$TAIL"; PAINTER="paint_pr_bmd.py" ;;
   esac
   DIR="$ACF_DIR/liveries/$LIVERY"
   mkdir -p "$DIR/objects"
 
-  # 1. Paint ext.png and write the normal map and interior texture next to it. PP-CPM takes no logo, and
-  #    its icons take metalness and gloss from its own normal map.
+  # 1. Paint ext.png and write the normal map and interior texture next to it. Only the FlyUni liveries
+  #    take the logo; the icons of the others take metalness and gloss from their own normal map.
   PAINT_ARGS=("$ACF_DIR" --livery "$LIVERY" --cache "$CACHE")
   ICON_ARGS=("$ACF_DIR" --livery "$LIVERY")
-  if [[ "$scheme" == pp-cpm ]]; then
-    ICON_ARGS+=(--materials)
-  else
+  if [[ "$LIVERY" == FlyUni* ]]; then
     PAINT_ARGS+=(--logo "$LOGO")
+  else
+    ICON_ARGS+=(--materials)
   fi
   "$PYTHON" "$HERE/$PAINTER" "${PAINT_ARGS[@]}"
 

@@ -102,7 +102,8 @@ DARK_BOXES = [                             # dark stripes that every stock liver
 STRIPES = (-1.45, 1.46)                    # the other stock stripes are aft of this z and below this y
 FAIRINGS_Y = 0.50                          # below it, wheel fairings, with black tips in the gray livery
 PROP_Z = -2.50                             # ahead of it, propeller and spinner, left as they are
-SCREW = (0.058, 0.101, 0.083, 0.127)       # texture box (left, right, top, bottom) of the screw head all screws share
+SCREW = (0.0787, 0.1069, 0.0168)           # center and radius on the texture of the screw head all the screws share
+RECOLOR_REACH = 30                         # texels
 WING_X = 0.66                              # beyond this distance from the axis it is wing, not fuselage
 TAILPLANE = (3.36, 0.97, 1.32)             # z from, y from, y to
 TAIL_CONE = [(3.35, .130), (3.65, .097), (3.95, .070), (4.25, .050), (4.60, .035)]  # z, half width of the fuselage
@@ -119,11 +120,11 @@ def path_with_width(points):
 class Side:
     """Side view of one side: a color canvas and a metalness canvas with the same shapes."""
 
-    def __init__(self, side):
+    def __init__(self, side, color=WHITE, metal=0):
         self.side = side
         self.size = int((pl.Z1 - pl.Z0) * pl.PPM), int((pl.Y1 - pl.Y0) * pl.PPM)
-        self.color = Image.new("RGBA", self.size, WHITE + (255,))
-        self.metal = Image.new("RGBA", self.size, (0, 0, 0, 255))
+        self.color = Image.new("RGBA", self.size, color + (255,))
+        self.metal = Image.new("RGBA", self.size, (metal,) * 3 + (255,))
 
     def px(self, z, y):
         x = (z - pl.Z0) * pl.PPM
@@ -247,13 +248,16 @@ def plain_shading(aircraft, P, cov):
     paint = np.clip((fill - 62) / 22, 0, 1) * np.clip((34 - (base.max(-1) - base.min(-1))) / 16, 0, 1)
     paint[mark & ~todo] = 1
     paint[z < PROP_Z] = 0
-    u0, u1, v0, v1 = (round(q * size) for q in SCREW)
-    paint[v0:v1, u0:u1] = 0
+    u, v, radius = SCREW
+    row, col = np.ogrid[:size, :size]
+    paint[np.hypot(col - u * size, row - v * size) < radius * size] = 0
     white = np.percentile(gray[cov], 90)
     return base, np.clip(fill / white, 0, 1.06), paint
 
 
-def paint(aircraft, livery="PP-CPM", cache=None):
+def paint(aircraft, livery, cache=None, draw=draw, body=(WHITE, 0), recolor=None):
+    """Write the livery. `draw(side)` returns the Side canvases, `body` is the color and metalness (0 to 255) of the
+    wings and the tailplane, and `recolor(P, N)` returns a mask of black parts to paint over, such as the spinner."""
     objects = aircraft / "objects"
     out_dir = aircraft / "liveries" / livery / "objects"
     finish_dir = pl.base_objects(aircraft, "Platinum BajaWhite")
@@ -267,10 +271,15 @@ def paint(aircraft, livery="PP-CPM", cache=None):
             np.savez_compressed(cache, P=P, N=N, cov=cov)
     x, y, z = P[..., 0], P[..., 1], P[..., 2]
     base, shade, k = plain_shading(aircraft, P, cov)
+    if recolor:
+        # Part of the spinner repeats the texture (u above 1), which the maps leave out: reach it through the gaps.
+        extra = cov & recolor(P, N)
+        gap = grow(extra, 2 * RECOLOR_REACH + 1) & ~grow(cov & ~extra, 5) & ~cov
+        k[extra | gap], shade[extra | gap] = 1, 1
 
     color = np.empty(base.shape, np.float32)
-    color[:] = WHITE
-    metal = np.zeros(cov.shape, np.float32)
+    color[:] = body[0]
+    metal = np.full(cov.shape, body[1] / 255, np.float32)
     wing = (np.abs(x) > WING_X) & (y > 0.5)
     z0, y0, y1 = TAILPLANE
     tailplane = (z > z0) & (y > y0) & (y < y1) & (np.abs(x) > np.interp(z, *np.transpose(TAIL_CONE)))
@@ -281,6 +290,11 @@ def paint(aircraft, livery="PP-CPM", cache=None):
         metal[sel] = pl.sample(view.metal, z[sel], y[sel], side)[:, 0] / 255
 
     # Paint a few texels past the edge of every UV island, so no stock paint shows at the seams.
+    if recolor:
+        weight = gauss(extra.astype(np.float32), RECOLOR_REACH)
+        for a in (color[..., 0], color[..., 1], color[..., 2], metal):
+            a[gap] = gauss(np.where(extra, a, 0), RECOLOR_REACH)[gap] / np.maximum(weight[gap], 1e-3)
+        cov = cov | gap
     k = np.where(cov, k, 0)
     weight = gauss(cov.astype(np.float32), 3)
     near = ~cov & (weight > 0.05)
