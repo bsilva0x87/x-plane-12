@@ -71,6 +71,9 @@ that size. In low light its automatic exposure can lower the real rate, so light
 | Up or down 1 cm / 10 cm | 0 cm / 6 cm |
 | Forward or back 2 cm / 20 cm | 0 cm / 22 cm |
 
+The Accela filter smooths rotation at 1.0 and position at 0.75, below its defaults of 1.5 and 1.0, so the view follows
+the head with less delay. A lower value responds faster and shakes more. **Output** has to be **opentrackclient 1.0**.
+
 The first few degrees do nothing, so the panel stays still while you read it. Change the curves under **Mapping** and
 the smoothing under the **Accela** filter in opentrack; it saves them in the profile.
 
