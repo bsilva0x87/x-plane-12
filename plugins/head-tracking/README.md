@@ -45,36 +45,61 @@ profile, but without the patches below.
 
 ## Use
 
-1. Open opentrack, pick the profile **X-Plane Head Tracking** and press **Start**. The first time, macOS asks for the camera:
-   choose **Allow**, then quit and reopen opentrack.
-2. Sit as you fly, look straight ahead and press **Cmd + Option + C** to center. It works with X-Plane in front.
-3. Open X-Plane. **Plugins → X-Plane Head Tracking → Enabled** turns the tracking on and off.
+Once, before the first flight: open opentrack, pick the profile **X-Plane Head Tracking** and press **Start**. macOS asks
+for the camera: choose **Allow**, then quit opentrack.
+
+1. Open X-Plane. The plugin opens opentrack behind it, and opentrack turns the camera on and starts tracking.
+2. A notice asks you to look straight ahead. Sit as you fly and hold still for 2 seconds: that pose becomes the neutral
+   one and the view starts to follow. It appears again each time the tracking is turned on. Press **W** to center at any
+   time. The notice is in Portuguese when that is one of the preferred languages in macOS, and in English otherwise.
+3. **Plugins → X-Plane Head Tracking → Enabled** turns the tracking on and off. Turning it on opens opentrack again if it
+   was closed. Turning it off stops the view, but the camera stays on until X-Plane or opentrack closes.
+
+opentrack stops tracking when X-Plane closes, and its window stays open. The list of programs it watches is under
+**Options → Game detection**; `build.sh app` adds X-Plane if the list is empty.
 
 | Command | Action |
 |---|---|
 | `custom/head_tracking/toggle` | Tracking on or off |
 | `custom/head_tracking/center` | Make the current head pose the neutral one |
 
-Neither is bound to a key or button; bind them in **Settings → Keyboard** or **Joystick**.
+Looking straight ahead with the W key, Ctrl + W or the center of the yoke mode dial also centers the tracking.
+
+The Cessna 152 and Cessna 172SP keyboard profiles bind **H** to the toggle and **Option + H** to the center. For other
+aircraft, bind them in **Settings → Keyboard** or **Joystick**.
 
 ## Profile
 
-The camera is set to **1280×720 at 60 fps** with a 78° diagonal field of view, the C922's. The C922 gives 60 fps only at
+The camera is set to **1280×720 at 60 fps** with a 90° diagonal field of view. The C922 gives 60 fps only at
 that size. In low light its automatic exposure can lower the real rate, so light the face from the front.
 
 | Head | View |
 |---|---|
-| Yaw 3° / 10° / 20° / 35° | 0° / 14° / 55° / 130° |
-| Pitch 3° / 10° / 25° | 0° / 16° / 60° |
+| Yaw 2° / 10° / 20° / 40° | 0° / 9° / 28° / 90° |
+| Up 2° / 10° / 18° | 0° / 12° / 25°, then it stops |
+| Down 1° / 5° / 10° / 16° / 22° | 0° / 14° / 35° / 55° / 66° |
 | Roll | Ignored, the horizon stays level |
 | Sideways 1 cm / 15 cm | 0 cm / 14 cm |
 | Up or down 1 cm / 10 cm | 0 cm / 6 cm |
-| Forward or back 2 cm / 20 cm | 0 cm / 22 cm |
+| Forward 2 cm / 20 cm | 0 cm / 33 cm |
+| Back 2 cm / 20 cm | 0 cm / 40 cm |
 
-The Accela filter smooths rotation at 1.0 and position at 0.75, below its defaults of 1.5 and 1.0, so the view follows
-the head with less delay. A lower value responds faster and shakes more. **Output** has to be **opentrackclient 1.0**.
+These curves are in `HeadTracking/curves.txt`, in the X-Plane plugins folder, and not under **Mapping** in opentrack: the
+profile turns opentrack's own curves off. opentrack applies them around the pose it saw when it started, so `W` could
+center the view and still leave the head in the steep part of a curve. The plugin applies them around the pose that `W`
+sets. Edit the file, then turn the tracking off and on to load it.
 
-The first few degrees do nothing, so the panel stays still while you read it. Change the curves under **Mapping** and
-the smoothing under the **Accela** filter in opentrack; it saves them in the profile.
+The view stops at 25° up because a camera below the face loses it when the head tilts back. A pose that stops changing is
+held for 2 seconds before the view glides back.
+
+The NaturalMovement filter runs at a responsiveness of 7 for rotation and 6 for position, with a drift speed of 1.5. Its
+defaults hold slow movements back and then let them go at once, which looks like a jump. **Output** has to be
+**opentrackclient 1.0**.
+
+macOS slows down apps whose window is covered, and X-Plane in full screen covers opentrack: the view then updates about 9
+times per second. `build.sh app` turns that off for opentrack (`NSAppSleepDisabled`).
+
+The first degrees do nothing, so the panel stays still while you read it. Change the smoothing under the
+**NaturalMovement** filter in opentrack; it saves it in the profile.
 
 To remove it, delete the `HeadTracking` folder, `/Applications/opentrack.app` and the profile folder.

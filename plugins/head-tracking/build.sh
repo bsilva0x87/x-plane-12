@@ -74,6 +74,13 @@ build_app() {
 
   rm -rf "$APPS/opentrack.app"
   ditto "$app" "$APPS/opentrack.app"
+  # macOS slows down apps with a covered window, and X-Plane in full screen covers this one.
+  defaults write com.github.opentrack NSAppSleepDisabled -bool YES
+  # Start tracking when X-Plane opens and stop when it closes. Leave a list that is already there alone.
+  if [[ -z "$(defaults read com.opentrack-2-3 executable-list 2>/dev/null)" ]]; then
+    defaults write com.opentrack-2-3 executable-list -string $'\x1eX-Plane\x1fX-Plane Head Tracking.ini'
+    defaults write com.opentrack-2-3 executable-detector-enabled -bool YES
+  fi
   mkdir -p "$PROFILES"
   # Keep a profile that is already there: opentrack saves changes to it.
   cp -n "$HERE/X-Plane Head Tracking.ini" "$PROFILES/" || true
@@ -90,7 +97,9 @@ build_plugin() {
   mkdir -p "$out"
   "${CC:-clang}" -bundle -std=c11 -O2 -Wall -Wextra -fvisibility=hidden -DAPL=1 -DIBM=0 -DLIN=0 \
     -arch arm64 -arch x86_64 -mmacosx-version-min=12.0 -I"$WORK/SDK/CHeaders/XPLM" \
-    -F"$PLUGINS" -framework XPLM -framework ApplicationServices "$HERE/head_tracking.c" -o "$out/HeadTracking.xpl"
+    -F"$PLUGINS" -framework XPLM -framework ApplicationServices -framework OpenGL "$HERE/head_tracking.c" -o "$out/HeadTracking.xpl"
+  # Keep curves that are already there: the pilot may have tuned them.
+  cp -n "$HERE/curves.txt" "$PLUGINS/HeadTracking/" || true
   echo "Installed: $out/HeadTracking.xpl"
 }
 
