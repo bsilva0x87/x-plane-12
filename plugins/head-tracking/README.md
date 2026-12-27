@@ -57,7 +57,8 @@ profile, but without the patches below.
 
 Looking straight ahead with the W key, Ctrl + W or the center of the yoke mode dial also centers the tracking.
 
-Neither is bound to a key or button; bind them in **Settings → Keyboard** or **Joystick**.
+The Cessna 152 and Cessna 172SP keyboard profiles bind **H** to the toggle and **Option + H** to the center. For other
+aircraft, bind them in **Settings → Keyboard** or **Joystick**.
 
 ## Profile
 
