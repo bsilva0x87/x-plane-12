@@ -14,6 +14,9 @@
  * It opens opentrack when it is turned on, starts by itself when a pose arrives and glides back to the base when
  * opentrack stops.
  *
+ * opentrack sends the head pose without its own mapping curves. The curves are in curves.txt and are applied here, after
+ * the neutral pose is taken out, so centering also brings the dead zone and the gentle part of the curves along.
+ *
  *   custom/head_tracking/toggle   turn it on or off (also in the Plugins menu)
  *   custom/head_tracking/center   make the current head pose the neutral one
  *   custom/head_tracking/active   dataref, 1 while a pose is being applied
@@ -45,7 +48,7 @@
 #define SHM_NAME "/facetracknoir-wine-shm" /* the "opentrackclient" output of opentrack */
 #define OPENTRACK_ID "com.github.opentrack"
 #define RETRY_S 1.0f                       /* how often to look for opentrack */
-#define STALE_S 0.5f                       /* same pose for this long: opentrack stopped or lost the face */
+#define STALE_S 2.0f                       /* same pose for this long: opentrack stopped or lost the face */
 #define BLEND_S 0.6f                       /* glide in and out */
 #define YIELD_S 0.1f                       /* time for a view command to turn the view */
 #define REWATCH_S 2.0f                     /* time for the scripts of a new aircraft to start */
@@ -53,8 +56,26 @@
 
 enum { X, Y, Z, PSI, THE, PHI, AXES, ANGLES = PSI };
 
-/* Order in opentrack's shared memory: x, y, z in mm, then yaw, pitch, roll in radians. X and roll are mirrored. */
-static const double SCALE[AXES] = {-1e-3, 1e-3, 1e-3, 180.0 / M_PI, 180.0 / M_PI, -180.0 / M_PI};
+/* Order in opentrack's shared memory: x, y, z in mm, then yaw, pitch, roll in radians. */
+static const double SCALE[AXES] = {0.1, 0.1, 0.1, 180.0 / M_PI, 180.0 / M_PI, 180.0 / M_PI}; /* to cm and degrees */
+
+/* Head movement to view movement: the curve for each direction of each axis. Roll has none, so the horizon is level. */
+#define MAX_POINTS 12
+typedef struct {
+    const char *name;
+    int count; /* the first point is the end of the dead zone */
+    double x[MAX_POINTS], y[MAX_POINTS], slope[MAX_POINTS];
+} curve_t;
+enum { YAW, UP, DOWN, SIDEWAYS, VERTICAL, FORWARD, BACK, CURVES };
+static curve_t curves[CURVES] = {[YAW] = {.name = "yaw"},           [UP] = {.name = "up"},
+                                 [DOWN] = {.name = "down"},         [SIDEWAYS] = {.name = "sideways"},
+                                 [VERTICAL] = {.name = "vertical"}, [FORWARD] = {.name = "forward"},
+                                 [BACK] = {.name = "back"}};
+static const struct {
+    int positive, negative;
+    double unit; /* from the curve's unit to X-Plane's; X is mirrored */
+} AXIS[ANGLES + 2] = {{SIDEWAYS, SIDEWAYS, -0.01}, {VERTICAL, VERTICAL, 0.01}, {BACK, FORWARD, 0.01},
+                      {YAW, YAW, 1},               {UP, DOWN, 1}};
 static const char *const HEAD[AXES] = {
     "sim/graphics/view/pilots_head_x",   "sim/graphics/view/pilots_head_y",   "sim/graphics/view/pilots_head_z",
     "sim/graphics/view/pilots_head_psi", "sim/graphics/view/pilots_head_the", "sim/graphics/view/pilots_head_phi"};
@@ -114,6 +135,82 @@ static void check_opener(void) {
     opener = 0;
     if (!WIFEXITED(status) || WEXITSTATUS(status) != 0)
         XPLMDebugString("X-Plane Head Tracking: could not open opentrack; is it installed?\n");
+}
+
+/* Smooth curve through the points that never overshoots them (monotone cubic); level at both ends. */
+static void prepare_curve(curve_t *c) {
+    for (int i = 0; i < c->count; i++) {
+        c->slope[i] = 0;
+        if (i == 0 || i == c->count - 1) continue;
+        double before = (c->y[i] - c->y[i - 1]) / (c->x[i] - c->x[i - 1]);
+        double after = (c->y[i + 1] - c->y[i]) / (c->x[i + 1] - c->x[i]);
+        if (before * after > 0) c->slope[i] = 2 * before * after / (before + after);
+    }
+}
+
+static double curve_at(const curve_t *c, double x) {
+    if (c->count == 0 || x <= c->x[0]) return 0;
+    if (x >= c->x[c->count - 1]) return c->y[c->count - 1];
+    int i = 0;
+    while (x > c->x[i + 1]) i++;
+    double w = c->x[i + 1] - c->x[i], t = (x - c->x[i]) / w, u = 1 - t;
+    return u * u * ((1 + 2 * t) * c->y[i] + t * w * c->slope[i]) +
+           t * t * ((3 - 2 * t) * c->y[i + 1] - u * w * c->slope[i + 1]);
+}
+
+/* A line that makes no sense leaves its movement as it was. */
+static void load_curves(void) {
+    char path[1024] = "", line[512];
+    XPLMGetPluginInfo(XPLMGetMyID(), NULL, path, NULL, NULL);
+    for (int i = 0; i < 2; i++) { /* HeadTracking/mac_x64/HeadTracking.xpl */
+        char *slash = strrchr(path, '/');
+        if (slash) *slash = 0;
+    }
+    strlcat(path, "/curves.txt", sizeof path);
+    FILE *file = fopen(path, "r");
+    if (!file) {
+        XPLMDebugString("X-Plane Head Tracking: curves.txt not found, so the view will not move\n");
+        return;
+    }
+    while (fgets(line, sizeof line, file)) {
+        char *at = line, *word, *end;
+        at[strcspn(at, "#\r\n")] = 0;
+        if (!(word = strsep(&at, " \t")) || !*word) continue;
+        curve_t next = {0}, *into = NULL;
+        for (int i = 0; i < CURVES; i++)
+            if (!strcmp(word, curves[i].name)) into = &curves[i];
+        int ok = into && at;
+        while (ok && at[strspn(at, " \t")]) {
+            int n = next.count;
+            ok = n < MAX_POINTS;
+            if (!ok) break;
+            next.x[n] = strtod(at, &end);
+            ok = end != at;
+            at = end;
+            next.y[n] = strtod(at, &end);
+            ok = ok && end != at && isfinite(next.x[n]) && isfinite(next.y[n]) && next.x[n] >= 0 &&
+                 (n ? next.x[n] > next.x[n - 1] : next.y[n] == 0);
+            at = end;
+            next.count++;
+        }
+        if (ok && next.count >= 2) {
+            next.name = into->name;
+            *into = next;
+            prepare_curve(into);
+        } else {
+            XPLMDebugString("X-Plane Head Tracking: ignored a line in curves.txt: ");
+            XPLMDebugString(word);
+            XPLMDebugString("\n");
+        }
+    }
+    fclose(file);
+}
+
+static double view_offset(int axis) {
+    if (axis >= (int)COUNT(AXIS)) return 0;
+    double moved = pose[axis] - center[axis];
+    const curve_t *c = &curves[moved < 0 ? AXIS[axis].negative : AXIS[axis].positive];
+    return copysign(curve_at(c, fabs(moved)), moved) * AXIS[axis].unit;
 }
 
 static void open_shm(void) {
@@ -189,7 +286,7 @@ static float flight_loop(float since_last, float since_loop, int counter, void *
         return -1.0f;
     }
     float weight = blend * blend * (3 - 2 * blend);
-    for (int i = 0; i < AXES; i++) offset[i] = weight * (float)(pose[i] - center[i]);
+    for (int i = 0; i < AXES; i++) offset[i] = weight * (float)view_offset(i);
 
     if (!tracking) {
         tracking = 1;
@@ -276,7 +373,10 @@ static int on_toggle(XPLMCommandRef cmd, XPLMCommandPhase phase, void *ref) {
     if (phase == xplm_CommandBegin) {
         enabled = !enabled;
         show_state();
-        if (enabled) open_opentrack();
+        if (enabled) {
+            load_curves();
+            open_opentrack();
+        }
     }
     return 0;
 }
@@ -323,6 +423,7 @@ PLUGIN_API int XPluginEnable(void) {
     XPLMScheduleFlightLoop(loop_id, -1.0f, 1);
     XPLMRegisterDrawCallback(window_phase, xplm_Phase_Window, 1, NULL);
     watch_all(1);
+    load_curves();
     if (enabled) open_opentrack();
     return 1;
 }

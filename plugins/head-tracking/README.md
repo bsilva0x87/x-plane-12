@@ -74,13 +74,21 @@ that size. In low light its automatic exposure can lower the real rate, so light
 | Head | View |
 |---|---|
 | Yaw 2° / 10° / 20° / 40° | 0° / 9° / 28° / 90° |
-| Up 2° / 10° / 25° | 0° / 9° / 35° |
-| Down 2° / 8° / 15° / 25° | 0° / 14° / 38° / 62° |
+| Up 2° / 10° / 18° | 0° / 12° / 25°, then it stops |
+| Down 1° / 5° / 10° / 16° / 22° | 0° / 14° / 35° / 55° / 66° |
 | Roll | Ignored, the horizon stays level |
 | Sideways 1 cm / 15 cm | 0 cm / 14 cm |
 | Up or down 1 cm / 10 cm | 0 cm / 6 cm |
 | Forward 2 cm / 20 cm | 0 cm / 33 cm |
 | Back 2 cm / 20 cm | 0 cm / 40 cm |
+
+These curves are in `HeadTracking/curves.txt`, in the X-Plane plugins folder, and not under **Mapping** in opentrack: the
+profile turns opentrack's own curves off. opentrack applies them around the pose it saw when it started, so `W` could
+center the view and still leave the head in the steep part of a curve. The plugin applies them around the pose that `W`
+sets. Edit the file, then turn the tracking off and on to load it.
+
+The view stops at 25° up because a camera below the face loses it when the head tilts back. A pose that stops changing is
+held for 2 seconds before the view glides back.
 
 The NaturalMovement filter runs at a responsiveness of 7 for rotation and 6 for position, with a drift speed of 1.5. Its
 defaults hold slow movements back and then let them go at once, which looks like a jump. **Output** has to be
@@ -89,7 +97,7 @@ defaults hold slow movements back and then let them go at once, which looks like
 macOS slows down apps whose window is covered, and X-Plane in full screen covers opentrack: the view then updates about 9
 times per second. `build.sh app` turns that off for opentrack (`NSAppSleepDisabled`).
 
-The first few degrees do nothing, so the panel stays still while you read it. Change the curves under **Mapping** and
-the smoothing under the **NaturalMovement** filter in opentrack; it saves them in the profile.
+The first degrees do nothing, so the panel stays still while you read it. Change the smoothing under the
+**NaturalMovement** filter in opentrack; it saves it in the profile.
 
 To remove it, delete the `HeadTracking` folder, `/Applications/opentrack.app` and the profile folder.

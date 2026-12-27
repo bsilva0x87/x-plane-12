@@ -98,6 +98,8 @@ build_plugin() {
   "${CC:-clang}" -bundle -std=c11 -O2 -Wall -Wextra -fvisibility=hidden -DAPL=1 -DIBM=0 -DLIN=0 \
     -arch arm64 -arch x86_64 -mmacosx-version-min=12.0 -I"$WORK/SDK/CHeaders/XPLM" \
     -F"$PLUGINS" -framework XPLM -framework ApplicationServices "$HERE/head_tracking.c" -o "$out/HeadTracking.xpl"
+  # Keep curves that are already there: the pilot may have tuned them.
+  cp -n "$HERE/curves.txt" "$PLUGINS/HeadTracking/" || true
   echo "Installed: $out/HeadTracking.xpl"
 }
 
