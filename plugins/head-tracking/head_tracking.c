@@ -11,7 +11,8 @@
  *              in between. So the plugin stops writing while something else turns the view (a view command, or the
  *              right mouse button), and then takes the result as the new base.
  *
- * It starts by itself when opentrack starts and glides back to the base when opentrack stops.
+ * It opens opentrack when it is turned on, starts by itself when a pose arrives and glides back to the base when
+ * opentrack stops.
  *
  *   custom/head_tracking/toggle   turn it on or off (also in the Plugins menu)
  *   custom/head_tracking/center   make the current head pose the neutral one
@@ -19,9 +20,13 @@
  */
 #include <fcntl.h>
 #include <math.h>
+#include <spawn.h>
+#include <stdio.h>
+#include <stdlib.h>
 #include <string.h>
 #include <sys/mman.h>
 #include <sys/stat.h>
+#include <sys/wait.h>
 #include <unistd.h>
 
 #include <ApplicationServices/ApplicationServices.h>
@@ -38,6 +43,7 @@
 #include "XPLMUtilities.h"
 
 #define SHM_NAME "/facetracknoir-wine-shm" /* the "opentrackclient" output of opentrack */
+#define OPENTRACK_ID "com.github.opentrack"
 #define RETRY_S 1.0f                       /* how often to look for opentrack */
 #define STALE_S 0.5f                       /* same pose for this long: opentrack stopped or lost the face */
 #define BLEND_S 0.6f                       /* glide in and out */
@@ -83,7 +89,32 @@ static float next_try, last_change, blend;
 static double seen[AXES], center[AXES], pose[AXES];
 static float base[AXES], written[AXES];
 static int enabled = 1, applied, stale = 1, tracking, turning, turned, view_set;
+static pid_t opener;
 static float yield_until, rewatch_at = -1, held[AXES];
+
+/* Open opentrack behind X-Plane. If it is already open, nothing changes. It starts tracking on its own, because
+ * build.sh adds X-Plane to its list of programs to watch. */
+static void open_opentrack(void) {
+    if (opener > 0) return;
+    /* A clean environment: `open` hands its own to the app, and Steam puts its overlay library in X-Plane's. */
+    char home[1024];
+    const char *dir = getenv("HOME");
+    snprintf(home, sizeof home, "HOME=%s", dir ? dir : "/");
+    char *const args[] = {"open", "-g", "-b", OPENTRACK_ID, NULL};
+    char *const env[] = {home, "PATH=/usr/bin:/bin", NULL};
+    if (posix_spawn(&opener, "/usr/bin/open", NULL, NULL, args, env) != 0) {
+        opener = 0;
+        XPLMDebugString("X-Plane Head Tracking: could not run /usr/bin/open\n");
+    }
+}
+
+static void check_opener(void) {
+    int status;
+    if (opener <= 0 || waitpid(opener, &status, WNOHANG) == 0) return;
+    opener = 0;
+    if (!WIFEXITED(status) || WEXITSTATUS(status) != 0)
+        XPLMDebugString("X-Plane Head Tracking: could not open opentrack; is it installed?\n");
+}
 
 static void open_shm(void) {
     int fd = shm_open(SHM_NAME, O_RDONLY, 0);
@@ -142,6 +173,7 @@ static float flight_loop(float since_last, float since_loop, int counter, void *
     float now = XPLMGetElapsedTime(), offset[AXES];
     restore_position(); /* only if the last frame drew no window phase */
     read_pose(now);
+    check_opener();
     if (rewatch_at >= 0 && now >= rewatch_at) {
         rewatch_at = -1;
         watch_all(0);
@@ -244,6 +276,7 @@ static int on_toggle(XPLMCommandRef cmd, XPLMCommandPhase phase, void *ref) {
     if (phase == xplm_CommandBegin) {
         enabled = !enabled;
         show_state();
+        if (enabled) open_opentrack();
     }
     return 0;
 }
@@ -290,6 +323,7 @@ PLUGIN_API int XPluginEnable(void) {
     XPLMScheduleFlightLoop(loop_id, -1.0f, 1);
     XPLMRegisterDrawCallback(window_phase, xplm_Phase_Window, 1, NULL);
     watch_all(1);
+    if (enabled) open_opentrack();
     return 1;
 }
 

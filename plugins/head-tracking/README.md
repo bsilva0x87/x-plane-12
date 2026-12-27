@@ -45,10 +45,16 @@ profile, but without the patches below.
 
 ## Use
 
-1. Open opentrack, pick the profile **X-Plane Head Tracking** and press **Start**. The first time, macOS asks for the camera:
-   choose **Allow**, then quit and reopen opentrack.
-2. Sit as you fly, look straight ahead and press **Cmd + Option + C** to center. It works with X-Plane in front.
-3. Open X-Plane. **Plugins → X-Plane Head Tracking → Enabled** turns the tracking on and off.
+Once, before the first flight: open opentrack, pick the profile **X-Plane Head Tracking** and press **Start**. macOS asks
+for the camera: choose **Allow**, then quit opentrack.
+
+1. Open X-Plane. The plugin opens opentrack behind it, and opentrack turns the camera on and starts tracking.
+2. Sit as you fly, look straight ahead and press **W** to center.
+3. **Plugins → X-Plane Head Tracking → Enabled** turns the tracking on and off. Turning it on opens opentrack again if it
+   was closed. Turning it off stops the view, but the camera stays on until X-Plane or opentrack closes.
+
+opentrack stops tracking when X-Plane closes, and its window stays open. The list of programs it watches is under
+**Options → Game detection**; `build.sh app` adds X-Plane if the list is empty.
 
 | Command | Action |
 |---|---|
