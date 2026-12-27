@@ -51,7 +51,7 @@ for the camera: choose **Allow**, then quit opentrack.
 1. Open X-Plane. The plugin opens opentrack behind it, and opentrack turns the camera on and starts tracking.
 2. A notice asks you to look straight ahead. Sit as you fly and hold still for 2 seconds: that pose becomes the neutral
    one and the view starts to follow. It appears again each time the tracking is turned on. Press **W** to center at any
-   time.
+   time. The notice is in Portuguese when that is one of the preferred languages in macOS, and in English otherwise.
 3. **Plugins → X-Plane Head Tracking → Enabled** turns the tracking on and off. Turning it on opens opentrack again if it
    was closed. Turning it off stops the view, but the camera stays on until X-Plane or opentrack closes.
 

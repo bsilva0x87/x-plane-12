@@ -35,7 +35,9 @@
 #include <sys/wait.h>
 #include <unistd.h>
 
+#define GL_SILENCE_DEPRECATION
 #include <ApplicationServices/ApplicationServices.h>
+#include <OpenGL/gl.h>
 
 #define XPLM200
 #define XPLM210
@@ -60,8 +62,13 @@
 #define STILL_DEG 2.0                      /* and within these limits */
 #define STILL_CM 2.0
 #define LOST_S 10.0f                       /* hide the notice when there is no face for this long */
-#define NOTICE_W 360
-#define NOTICE_H 70
+#define DONE_S 6.0f                        /* leave the notice up after centering, long enough to read the tip */
+#define VERSION "1.1.0"
+#define NOTICE_W 520 /* pixels, before X-Plane's own interface scale */
+#define NOTICE_PAD 20
+#define NOTICE_SHARP 2 /* image pixels per pixel, for scaled screens */
+#define TITLE_PX 18
+#define TEXT_PX 16
 #define VIEW_3D_COCKPIT 1026
 
 enum { X, Y, Z, PSI, THE, PHI, AXES, ANGLES = PSI };
@@ -125,6 +132,7 @@ static int calibrating = 1; /* waiting for a still head */
 static float still_for, last_face = -LOST_S;
 static double still[AXES];
 static XPLMWindowID notice;
+static float done_until;
 static float yield_until, rewatch_at = -1, held[AXES];
 
 /* Open opentrack behind X-Plane. If it is already open, nothing changes. It starts tracking on its own, because
@@ -272,26 +280,152 @@ static void restore_position(void) {
 
 static void take_center(void) {
     memcpy(center, pose, sizeof center);
+    if (calibrating) done_until = XPLMGetElapsedTime() + DONE_S;
     calibrating = 0;
+}
+
+/* The notice is drawn with the system font into an image, because X-Plane's own text has one size and no bold. */
+enum { LOOKING, DONE, COUNTING }; /* COUNTING + seconds left */
+static struct {
+    int state, height, uploaded, texture;
+    void *pixels;
+} image = {.state = -1};
+
+static int speaks_portuguese(void) {
+    int found = 0;
+    CFArrayRef languages = CFLocaleCopyPreferredLanguages();
+    for (CFIndex i = 0; languages && i < CFArrayGetCount(languages); i++)
+        found |= CFStringHasPrefix(CFArrayGetValueAtIndex(languages, i), CFSTR("pt"));
+    if (languages) CFRelease(languages);
+    return found;
+}
+
+/* Only the keyboard profiles of the two Cessnas have the H key. */
+static int has_key(void) {
+    char icao[41] = "";
+    XPLMDataRef ref = XPLMFindDataRef("sim/aircraft/view/acf_ICAO");
+    if (ref) XPLMGetDatab(ref, icao, 0, sizeof icao - 1);
+    return !strcmp(icao, "C152") || !strcmp(icao, "C172");
+}
+
+static void add_text(CFMutableAttributedStringRef text, CFStringRef part, CTFontUIFontType type, double size) {
+    CTFontRef font = CTFontCreateUIFontForLanguage(type, size, NULL);
+    CGFloat white[] = {1, 1, 1, 1};
+    CGColorSpaceRef rgb = CGColorSpaceCreateDeviceRGB();
+    CGColorRef color = CGColorCreate(rgb, white);
+    CFIndex start = CFAttributedStringGetLength(text);
+    CFAttributedStringReplaceString(text, CFRangeMake(start, 0), part);
+    CFRange range = CFRangeMake(start, CFStringGetLength(part));
+    CFAttributedStringSetAttribute(text, range, kCTFontAttributeName, font);
+    CFAttributedStringSetAttribute(text, range, kCTForegroundColorAttributeName, color);
+    CGColorRelease(color);
+    CGColorSpaceRelease(rgb);
+    CFRelease(font);
+}
+
+static void render_notice(int state) {
+    int pt = speaks_portuguese();
+    CFMutableAttributedStringRef text = CFAttributedStringCreateMutable(NULL, 0);
+    add_text(text, CFSTR("X-Plane Head Tracking " VERSION "\n"), kCTFontUIFontEmphasizedSystem, TITLE_PX);
+    if (state == DONE)
+        add_text(text, pt ? CFSTR("Pronto, a vista está centralizada.\nAperte W para centralizar de novo.\n")
+                          : CFSTR("Done, the view is centered.\nPress W to center it again.\n"),
+                 kCTFontUIFontSystem, TEXT_PX);
+    else {
+        add_text(text, pt ? CFSTR("Olhe para a frente e fique parado.\n") : CFSTR("Look straight ahead and hold still.\n"),
+                 kCTFontUIFontSystem, TEXT_PX);
+        CFStringRef line = state == LOOKING
+                               ? CFStringCreateCopy(NULL, pt ? CFSTR("Procurando seu rosto...\n")
+                                                             : CFSTR("Looking for your face...\n"))
+                               : CFStringCreateWithFormat(NULL, NULL, pt ? CFSTR("Centralizando em %d...\n")
+                                                                         : CFSTR("Centering in %d...\n"),
+                                                          state - COUNTING);
+        add_text(text, line, kCTFontUIFontSystem, TEXT_PX);
+        CFRelease(line);
+    }
+    add_text(text, pt ? CFSTR("Dica: ") : CFSTR("Tip: "), kCTFontUIFontEmphasizedSystem, TEXT_PX);
+    if (has_key())
+        add_text(text, pt ? CFSTR("A tecla H para o movimento da vista, mas a câmera continua ligada até você fechar o "
+                                  "X-Plane ou o OpenTrack.")
+                          : CFSTR("The H key stops the view, but the camera stays on until you close X-Plane or "
+                                  "OpenTrack."),
+                 kCTFontUIFontSystem, TEXT_PX);
+    else
+        add_text(text, pt ? CFSTR("O menu Plugins para o movimento da vista, mas a câmera continua ligada até você "
+                                  "fechar o X-Plane ou o OpenTrack.")
+                          : CFSTR("The Plugins menu stops the view, but the camera stays on until you close X-Plane or "
+                                  "OpenTrack."),
+                 kCTFontUIFontSystem, TEXT_PX);
+
+    CTTextAlignment align = kCTTextAlignmentCenter;
+    CGFloat space = 6;
+    CTParagraphStyleSetting settings[] = {{kCTParagraphStyleSpecifierAlignment, sizeof align, &align},
+                                          {kCTParagraphStyleSpecifierParagraphSpacing, sizeof space, &space}};
+    CTParagraphStyleRef style = CTParagraphStyleCreate(settings, 2);
+    CFAttributedStringSetAttribute(text, CFRangeMake(0, CFAttributedStringGetLength(text)),
+                                   kCTParagraphStyleAttributeName, style);
+
+    CTFramesetterRef setter = CTFramesetterCreateWithAttributedString(text);
+    CGSize room = {NOTICE_W - 2 * NOTICE_PAD, 1000};
+    CGSize size = CTFramesetterSuggestFrameSizeWithConstraints(setter, CFRangeMake(0, 0), NULL, room, NULL);
+    int height = (int)ceil(size.height) + 2 * NOTICE_PAD, w = NOTICE_W * NOTICE_SHARP, h = height * NOTICE_SHARP;
+    void *pixels = calloc((size_t)w * h, 4);
+    CGColorSpaceRef rgb = CGColorSpaceCreateDeviceRGB();
+    CGContextRef draw = pixels ? CGBitmapContextCreate(pixels, w, h, 8, (size_t)w * 4, rgb,
+                                                       (CGBitmapInfo)kCGImageAlphaPremultipliedLast)
+                               : NULL;
+    if (draw) {
+        CGContextScaleCTM(draw, NOTICE_SHARP, NOTICE_SHARP);
+        CGPathRef box = CGPathCreateWithRoundedRect(CGRectMake(0, 0, NOTICE_W, height), 10, 10, NULL);
+        CGContextSetRGBFillColor(draw, 0.05, 0.07, 0.1, 0.8);
+        CGContextAddPath(draw, box);
+        CGContextFillPath(draw);
+        CGPathRef area = CGPathCreateWithRect(CGRectMake(NOTICE_PAD, NOTICE_PAD, room.width, height - 2 * NOTICE_PAD),
+                                              NULL);
+        CTFrameRef frame = CTFramesetterCreateFrame(setter, CFRangeMake(0, 0), area, NULL);
+        CTFrameDraw(frame, draw);
+        CFRelease(frame);
+        CGPathRelease(area);
+        CGPathRelease(box);
+        CGContextRelease(draw);
+        free(image.pixels);
+        image.pixels = pixels;
+        image.height = height;
+        image.uploaded = 0;
+    } else {
+        free(pixels);
+    }
+    image.state = state;
+    CGColorSpaceRelease(rgb);
+    CFRelease(setter);
+    CFRelease(style);
+    CFRelease(text);
 }
 
 static void draw_notice(XPLMWindowID window, void *ref) {
     (void)ref;
+    if (!image.pixels) return;
     int left, top, right, bottom;
-    float color[] = {1, 1, 1};
-    char text[64] = "Looking for your face...";
     XPLMGetWindowGeometry(window, &left, &top, &right, &bottom);
-    XPLMDrawTranslucentDarkBox(left, top, right, bottom);
-    if (!stale) {
-        float left_s = STILL_S - still_for;
-        snprintf(text, sizeof text, "Hold still, centering in %d...", left_s > 1 ? (int)ceilf(left_s) : 1);
+    XPLMSetGraphicsState(0, 1, 0, 0, 1, 0, 0);
+    if (!image.texture) XPLMGenerateTextureNumbers(&image.texture, 1);
+    XPLMBindTexture2d(image.texture, 0);
+    if (!image.uploaded) {
+        glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, GL_LINEAR);
+        glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_LINEAR);
+        glTexImage2D(GL_TEXTURE_2D, 0, GL_RGBA8, NOTICE_W * NOTICE_SHARP, image.height * NOTICE_SHARP, 0, GL_RGBA,
+                     GL_UNSIGNED_BYTE, image.pixels);
+        image.uploaded = 1;
     }
-    const char *lines[] = {"Head tracking: look straight ahead", text};
-    for (int i = 0; i < 2; i++) {
-        int width = (int)XPLMMeasureString(xplmFont_Proportional, lines[i], (int)strlen(lines[i]));
-        XPLMDrawString(color, (left + right - width) / 2, top - 28 - 24 * i, (char *)lines[i], NULL,
-                       xplmFont_Proportional);
-    }
+    glBlendFunc(GL_ONE, GL_ONE_MINUS_SRC_ALPHA); /* the image has its transparency multiplied in */
+    glColor4f(1, 1, 1, 1);
+    glBegin(GL_QUADS);
+    glTexCoord2f(0, 0), glVertex2i(left, top);
+    glTexCoord2f(1, 0), glVertex2i(right, top);
+    glTexCoord2f(1, 1), glVertex2i(right, top - image.height);
+    glTexCoord2f(0, 1), glVertex2i(left, top - image.height);
+    glEnd();
+    glBlendFunc(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA);
 }
 
 static int pass_click(XPLMWindowID w, int x, int y, XPLMMouseStatus status, void *ref) {
@@ -325,7 +459,7 @@ static void create_notice(void) {
                             .handleRightClickFunc = pass_click,
                             .decorateAsFloatingWindow = xplm_WindowDecorationNone,
                             .layer = xplm_WindowLayerFlightOverlay};
-    w.right = NOTICE_W, w.top = NOTICE_H;
+    w.right = NOTICE_W, w.top = 100;
     notice = XPLMCreateWindowEx(&w);
 }
 
@@ -336,7 +470,7 @@ static void show_notice(int on) {
         XPLMGetScreenBoundsGlobal(&box[0], &box[1], &box[2], &box[3]);
         XPLMGetAllMonitorBoundsGlobal(first_monitor, box); /* only monitors in full screen */
         int left = (box[0] + box[2] - NOTICE_W) / 2, top = box[1] - (box[1] - box[3]) / 5;
-        XPLMSetWindowGeometry(notice, left, top, left + NOTICE_W, top - NOTICE_H);
+        XPLMSetWindowGeometry(notice, left, top, left + NOTICE_W, top - image.height);
     }
     XPLMSetWindowIsVisible(notice, on);
 }
@@ -354,7 +488,14 @@ static void calibrate(float now, float since_last, int cockpit) {
         still_for += since_last < 0.1f ? since_last : 0.1f; /* a frame that hangs says nothing about the head */
         if (still_for >= STILL_S) take_center();
     }
-    show_notice(ready && calibrating && now - last_face < LOST_S);
+    int asking = ready && calibrating && now - last_face < LOST_S;
+    int done = enabled && !calibrating && cockpit && now < done_until;
+    if (asking || done) {
+        float left_s = STILL_S - still_for;
+        int state = done ? DONE : stale ? LOOKING : COUNTING + (left_s > 1 ? (int)ceilf(left_s) : 1);
+        if (state != image.state) render_notice(state);
+    }
+    show_notice(asking || done);
 }
 
 static void stop_tracking(void) {
@@ -542,6 +683,10 @@ PLUGIN_API void XPluginDisable(void) {
     XPLMDestroyFlightLoop(loop_id);
     if (notice) XPLMDestroyWindow(notice);
     notice = NULL;
+    if (image.texture) glDeleteTextures(1, (GLuint *)&image.texture);
+    free(image.pixels);
+    memset(&image, 0, sizeof image);
+    image.state = -1;
     blend = 0;
 }
 
