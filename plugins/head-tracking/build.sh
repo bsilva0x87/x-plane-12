@@ -74,6 +74,8 @@ build_app() {
 
   rm -rf "$APPS/opentrack.app"
   ditto "$app" "$APPS/opentrack.app"
+  # macOS slows down apps with a covered window, and X-Plane in full screen covers this one.
+  defaults write com.github.opentrack NSAppSleepDisabled -bool YES
   mkdir -p "$PROFILES"
   # Keep a profile that is already there: opentrack saves changes to it.
   cp -n "$HERE/X-Plane Head Tracking.ini" "$PROFILES/" || true

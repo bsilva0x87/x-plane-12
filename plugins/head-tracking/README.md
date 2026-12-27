@@ -55,26 +55,34 @@ profile, but without the patches below.
 | `custom/head_tracking/toggle` | Tracking on or off |
 | `custom/head_tracking/center` | Make the current head pose the neutral one |
 
+Looking straight ahead with the W key, Ctrl + W or the center of the yoke mode dial also centers the tracking.
+
 Neither is bound to a key or button; bind them in **Settings → Keyboard** or **Joystick**.
 
 ## Profile
 
-The camera is set to **1280×720 at 60 fps** with a 78° diagonal field of view, the C922's. The C922 gives 60 fps only at
+The camera is set to **1280×720 at 60 fps** with a 90° diagonal field of view. The C922 gives 60 fps only at
 that size. In low light its automatic exposure can lower the real rate, so light the face from the front.
 
 | Head | View |
 |---|---|
-| Yaw 3° / 10° / 20° / 35° | 0° / 14° / 55° / 130° |
-| Pitch 3° / 10° / 25° | 0° / 16° / 60° |
+| Yaw 2° / 10° / 20° / 40° | 0° / 9° / 28° / 90° |
+| Up 2° / 10° / 25° | 0° / 9° / 35° |
+| Down 2° / 8° / 15° / 25° | 0° / 14° / 38° / 62° |
 | Roll | Ignored, the horizon stays level |
 | Sideways 1 cm / 15 cm | 0 cm / 14 cm |
 | Up or down 1 cm / 10 cm | 0 cm / 6 cm |
-| Forward or back 2 cm / 20 cm | 0 cm / 22 cm |
+| Forward 2 cm / 20 cm | 0 cm / 33 cm |
+| Back 2 cm / 20 cm | 0 cm / 40 cm |
 
-The Accela filter smooths rotation at 1.0 and position at 0.75, below its defaults of 1.5 and 1.0, so the view follows
-the head with less delay. A lower value responds faster and shakes more. **Output** has to be **opentrackclient 1.0**.
+The NaturalMovement filter runs at a responsiveness of 7 for rotation and 6 for position, with a drift speed of 1.5. Its
+defaults hold slow movements back and then let them go at once, which looks like a jump. **Output** has to be
+**opentrackclient 1.0**.
+
+macOS slows down apps whose window is covered, and X-Plane in full screen covers opentrack: the view then updates about 9
+times per second. `build.sh app` turns that off for opentrack (`NSAppSleepDisabled`).
 
 The first few degrees do nothing, so the panel stays still while you read it. Change the curves under **Mapping** and
-the smoothing under the **Accela** filter in opentrack; it saves them in the profile.
+the smoothing under the **NaturalMovement** filter in opentrack; it saves them in the profile.
 
 To remove it, delete the `HeadTracking` folder, `/Applications/opentrack.app` and the profile folder.

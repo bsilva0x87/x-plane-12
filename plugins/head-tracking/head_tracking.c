@@ -57,6 +57,9 @@ static const char *const HEAD[AXES] = {
 static const char *const SET_VIEW[] = {
     "sim/view/default_view", "sim/view/3d_cockpit_cmnd_look", "sim/view/forward_with_nothing",
     "custom/view/dial_left", "custom/view/dial_center",       "custom/view/dial_right"};
+/* The ones that look straight ahead also make the current head pose the neutral one. */
+static const char *const FORWARD_VIEW[] = {"sim/view/default_view", "sim/view/forward_with_nothing",
+                                           "custom/view/dial_center"};
 /* ...and commands that turn the view for as long as they are held. */
 static const char *const TURN_VIEW[] = {
     "sim/general/hat_switch_left",    "sim/general/hat_switch_right",    "sim/general/hat_switch_up",
@@ -202,6 +205,12 @@ static int on_set_view(XPLMCommandRef cmd, XPLMCommandPhase phase, void *ref) {
     return 1;
 }
 
+static int on_forward_view(XPLMCommandRef cmd, XPLMCommandPhase phase, void *ref) {
+    (void)cmd, (void)ref;
+    if (phase == xplm_CommandBegin && !stale) memcpy(center, pose, sizeof center);
+    return 1;
+}
+
 static int on_turn_view(XPLMCommandRef cmd, XPLMCommandPhase phase, void *ref) {
     (void)cmd, (void)ref;
     if (phase == xplm_CommandBegin) turning++;
@@ -222,6 +231,7 @@ static void watch(const char *const *names, size_t count, XPLMCommandCallback_f 
 
 static void watch_all(int on) {
     watch(SET_VIEW, COUNT(SET_VIEW), on_set_view, on);
+    watch(FORWARD_VIEW, COUNT(FORWARD_VIEW), on_forward_view, on);
     watch(TURN_VIEW, COUNT(TURN_VIEW), on_turn_view, on);
 }
 
