@@ -14,6 +14,9 @@
  * It opens opentrack when it is turned on, starts by itself when a pose arrives and glides back to the base when
  * opentrack stops.
  *
+ * When it is turned on, a notice asks the pilot to look straight ahead. The view waits until the head has been still
+ * for a moment, and that pose becomes the neutral one.
+ *
  * opentrack sends the head pose without its own mapping curves. The curves are in curves.txt and are applied here, after
  * the neutral pose is taken out, so centering also brings the dead zone and the gentle part of the curves along.
  *
@@ -40,6 +43,7 @@
 #define XPLM301
 #include "XPLMDataAccess.h"
 #include "XPLMDisplay.h"
+#include "XPLMGraphics.h"
 #include "XPLMMenus.h"
 #include "XPLMPlugin.h"
 #include "XPLMProcessing.h"
@@ -52,6 +56,12 @@
 #define BLEND_S 0.6f                       /* glide in and out */
 #define YIELD_S 0.1f                       /* time for a view command to turn the view */
 #define REWATCH_S 2.0f                     /* time for the scripts of a new aircraft to start */
+#define STILL_S 2.0f                       /* hold the head still for this long to center */
+#define STILL_DEG 2.0                      /* and within these limits */
+#define STILL_CM 2.0
+#define LOST_S 10.0f                       /* hide the notice when there is no face for this long */
+#define NOTICE_W 360
+#define NOTICE_H 70
 #define VIEW_3D_COCKPIT 1026
 
 enum { X, Y, Z, PSI, THE, PHI, AXES, ANGLES = PSI };
@@ -111,6 +121,10 @@ static double seen[AXES], center[AXES], pose[AXES];
 static float base[AXES], written[AXES];
 static int enabled = 1, applied, stale = 1, tracking, turning, turned, view_set;
 static pid_t opener;
+static int calibrating = 1; /* waiting for a still head */
+static float still_for, last_face = -LOST_S;
+static double still[AXES];
+static XPLMWindowID notice;
 static float yield_until, rewatch_at = -1, held[AXES];
 
 /* Open opentrack behind X-Plane. If it is already open, nothing changes. It starts tracking on its own, because
@@ -256,6 +270,93 @@ static void restore_position(void) {
     for (int i = 0; i < ANGLES; i++) XPLMSetDataf(head[i], base[i] + (XPLMGetDataf(head[i]) - written[i]));
 }
 
+static void take_center(void) {
+    memcpy(center, pose, sizeof center);
+    calibrating = 0;
+}
+
+static void draw_notice(XPLMWindowID window, void *ref) {
+    (void)ref;
+    int left, top, right, bottom;
+    float color[] = {1, 1, 1};
+    char text[64] = "Looking for your face...";
+    XPLMGetWindowGeometry(window, &left, &top, &right, &bottom);
+    XPLMDrawTranslucentDarkBox(left, top, right, bottom);
+    if (!stale) {
+        float left_s = STILL_S - still_for;
+        snprintf(text, sizeof text, "Hold still, centering in %d...", left_s > 1 ? (int)ceilf(left_s) : 1);
+    }
+    const char *lines[] = {"Head tracking: look straight ahead", text};
+    for (int i = 0; i < 2; i++) {
+        int width = (int)XPLMMeasureString(xplmFont_Proportional, lines[i], (int)strlen(lines[i]));
+        XPLMDrawString(color, (left + right - width) / 2, top - 28 - 24 * i, (char *)lines[i], NULL,
+                       xplmFont_Proportional);
+    }
+}
+
+static int pass_click(XPLMWindowID w, int x, int y, XPLMMouseStatus status, void *ref) {
+    (void)w, (void)x, (void)y, (void)status, (void)ref;
+    return 0;
+}
+static int pass_wheel(XPLMWindowID w, int x, int y, int wheel, int clicks, void *ref) {
+    (void)w, (void)x, (void)y, (void)wheel, (void)clicks, (void)ref;
+    return 0;
+}
+static XPLMCursorStatus pass_cursor(XPLMWindowID w, int x, int y, void *ref) {
+    (void)w, (void)x, (void)y, (void)ref;
+    return xplm_CursorDefault;
+}
+static void no_key(XPLMWindowID w, char key, XPLMKeyFlags flags, char vkey, void *ref, int losing) {
+    (void)w, (void)key, (void)flags, (void)vkey, (void)ref, (void)losing;
+}
+
+static void first_monitor(int index, int left, int top, int right, int bottom, void *ref) {
+    int *box = ref;
+    if (index == 0) box[0] = left, box[1] = top, box[2] = right, box[3] = bottom;
+}
+
+static void create_notice(void) {
+    XPLMCreateWindow_t w = {.structSize = sizeof w,
+                            .drawWindowFunc = draw_notice,
+                            .handleMouseClickFunc = pass_click,
+                            .handleKeyFunc = no_key,
+                            .handleCursorFunc = pass_cursor,
+                            .handleMouseWheelFunc = pass_wheel,
+                            .handleRightClickFunc = pass_click,
+                            .decorateAsFloatingWindow = xplm_WindowDecorationNone,
+                            .layer = xplm_WindowLayerFlightOverlay};
+    w.right = NOTICE_W, w.top = NOTICE_H;
+    notice = XPLMCreateWindowEx(&w);
+}
+
+static void show_notice(int on) {
+    if (!notice || XPLMGetWindowIsVisible(notice) == on) return;
+    if (on) {
+        int box[4];
+        XPLMGetScreenBoundsGlobal(&box[0], &box[1], &box[2], &box[3]);
+        XPLMGetAllMonitorBoundsGlobal(first_monitor, box); /* only monitors in full screen */
+        int left = (box[0] + box[2] - NOTICE_W) / 2, top = box[1] - (box[1] - box[3]) / 5;
+        XPLMSetWindowGeometry(notice, left, top, left + NOTICE_W, top - NOTICE_H);
+    }
+    XPLMSetWindowIsVisible(notice, on);
+}
+
+/* Center once the head has been still for a moment. */
+static void calibrate(float now, float since_last, int cockpit) {
+    if (!stale) last_face = now;
+    int ready = enabled && calibrating && cockpit && rewatch_at < 0;
+    int moved = !ready || stale;
+    for (int i = 0; i < AXES && !moved; i++) moved = fabs(pose[i] - still[i]) > (i < ANGLES ? STILL_CM : STILL_DEG);
+    if (moved) {
+        memcpy(still, pose, sizeof still);
+        still_for = 0;
+    } else {
+        still_for += since_last < 0.1f ? since_last : 0.1f; /* a frame that hangs says nothing about the head */
+        if (still_for >= STILL_S) take_center();
+    }
+    show_notice(ready && calibrating && now - last_face < LOST_S);
+}
+
 static void stop_tracking(void) {
     restore_position();
     if (tracking && !turned)
@@ -278,10 +379,13 @@ static float flight_loop(float since_last, float since_loop, int counter, void *
         turning = 0;
     }
 
+    int cockpit = XPLMGetDatai(view_type) == VIEW_3D_COCKPIT;
+    calibrate(now, since_last, cockpit);
+
     float step = since_last / BLEND_S;
-    blend += enabled && !stale ? step : -step;
+    blend += enabled && !stale && !calibrating ? step : -step;
     blend = blend < 0 ? 0 : blend > 1 ? 1 : blend;
-    if (blend == 0 || XPLMGetDatai(view_type) != VIEW_3D_COCKPIT) {
+    if (blend == 0 || !cockpit) {
         stop_tracking();
         return -1.0f;
     }
@@ -336,7 +440,7 @@ static int on_set_view(XPLMCommandRef cmd, XPLMCommandPhase phase, void *ref) {
 
 static int on_forward_view(XPLMCommandRef cmd, XPLMCommandPhase phase, void *ref) {
     (void)cmd, (void)ref;
-    if (phase == xplm_CommandBegin && !stale) memcpy(center, pose, sizeof center);
+    if (phase == xplm_CommandBegin && !stale) take_center();
     return 1;
 }
 
@@ -374,6 +478,7 @@ static int on_toggle(XPLMCommandRef cmd, XPLMCommandPhase phase, void *ref) {
         enabled = !enabled;
         show_state();
         if (enabled) {
+            calibrating = 1;
             load_curves();
             open_opentrack();
         }
@@ -383,13 +488,13 @@ static int on_toggle(XPLMCommandRef cmd, XPLMCommandPhase phase, void *ref) {
 
 static int on_center(XPLMCommandRef cmd, XPLMCommandPhase phase, void *ref) {
     (void)cmd, (void)ref;
-    if (phase == xplm_CommandBegin) memcpy(center, pose, sizeof center);
+    if (phase == xplm_CommandBegin && !stale) take_center();
     return 0;
 }
 
 static int get_active(void *ref) {
     (void)ref;
-    return enabled && !stale;
+    return enabled && !stale && !calibrating;
 }
 
 PLUGIN_API int XPluginStart(char *name, char *sig, char *desc) {
@@ -423,6 +528,7 @@ PLUGIN_API int XPluginEnable(void) {
     XPLMScheduleFlightLoop(loop_id, -1.0f, 1);
     XPLMRegisterDrawCallback(window_phase, xplm_Phase_Window, 1, NULL);
     watch_all(1);
+    create_notice();
     load_curves();
     if (enabled) open_opentrack();
     return 1;
@@ -434,6 +540,8 @@ PLUGIN_API void XPluginDisable(void) {
     turning = 0;
     XPLMUnregisterDrawCallback(window_phase, xplm_Phase_Window, 1, NULL);
     XPLMDestroyFlightLoop(loop_id);
+    if (notice) XPLMDestroyWindow(notice);
+    notice = NULL;
     blend = 0;
 }
 
