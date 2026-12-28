@@ -46,7 +46,7 @@ Slots 0–3 hold other controllers from the reference setup; their identifiers a
 | `x-plane/aircraft/be9l_default_view/` | the same King Air folder (default view 6 cm higher; delete `pilot_eye_up/` from it if it is there) |
 | `x-plane/aircraft/b58_switch_steps/`, `b58_default_view/` | `X-Plane 12/Aircraft/Laminar Research/Beechcraft Baron 58/plugins/xlua/scripts/` (see the Baron 58 profile below) |
 | `x-plane/aircraft/pilot_eye_up/` | the `plugins/xlua/scripts/` folder of `Cirrus SR22` and `Lancair Evolution` (eye raised three steps so the nose shows) |
-| `x-plane/aircraft/c172_default_view/` | `X-Plane 12/Aircraft/Laminar Research/Cessna 172 SP/plugins/xlua/scripts/` (172SP and G1000: default view 8.8 cm higher; delete `pilot_eye_up/` from this folder if it is there) |
+| `x-plane/aircraft/c172_default_view/` | `X-Plane 12/Aircraft/Laminar Research/Cessna 172 SP/plugins/xlua/scripts/` (172SP and G1000: default view 8 cm higher, 4.5° down, 78° wide; delete `pilot_eye_up/` from this folder if it is there) |
 | `x-plane/aircraft/cockpit_defaults/` | `X-Plane 12/Aircraft/Laminar Research/Cessna 172 SP/plugins/xlua/scripts/` (172SP and G1000: local time, °C and a 110 kg pilot at the start of a flight) |
 | `x-plane/aircraft/yoke_view_dial/` | the `plugins/xlua/scripts/` folders of the same two aircraft and of `Cessna 172 SP`, `Beechcraft King Air C90B` and `Beechcraft Baron 58` (absolute views for the mode dial) |
 
@@ -379,11 +379,14 @@ panel, flight instruments still in view) and 8 cm in the Baron (the nose shows, 
   eye by three `sim/general/up` steps (about 2 cm in all) once the flight starts and after every
   default view command (`W` and the centre of the mode dial), so the nose shows over the panel. Default view
   resets the head first, so the raise never adds up.
-- C172SP and G1000 default view: `c172_default_view.lua` sets the eye 8.8 cm above the model's eye point at the same
-  moments, which matches the default view plus three real taps of the up arrow. `sim/general/up` moves the head for
+- C172SP and G1000 default view: `c172_default_view.lua` sets the eye 8 cm above the model's eye point, 4.5° down,
+  at the same moments, close to the default view plus three real taps of the up arrow. `sim/general/up` moves the head for
   as long as it is held, so a command sent and released at once gives about 7 mm, against about 22 mm for a tap on
   the key. The script writes `sim/graphics/view/pilots_head_y` instead, so the height does not depend on the frame
-  rate and never adds up. Change `EYE_RAISE_M` to tune it; X-Plane stops the head at about 9.2 cm.
+  rate and never adds up. Change `EYE_RAISE_M` to tune it; X-Plane stops the head at about 9.2 cm. The
+  script also widens the field of view to 78° (about 49° vertical at 16:9). X-Plane keeps one value for every aircraft,
+  so the script gives the old one back when the aircraft is unloaded and when X-Plane quits by its own command. Quitting
+  from outside, such as from the Dock, can leave 78° saved for the other aircraft.
 - C172SP and G1000 start-up defaults: `cockpit_defaults.lua` puts the clock on local time and the outside air temperature
   in °C, and sets a 110 kg pilot, one second after the flight starts. The clock buttons and the weight and balance screen
   still change them in flight. The pilot is only replaced while the seat is empty or holds X-Plane's own 41.79 kg,
