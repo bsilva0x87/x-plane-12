@@ -70,14 +70,14 @@ aircraft, bind them in **Settings → Keyboard** or **Joystick**.
 
 ## Profile
 
-The camera is set to **1280×720 at 60 fps** with a 90° diagonal field of view. The C922 gives 60 fps only at
+The camera is set to **1280×720 at 60 fps** with a 78° diagonal field of view. The C922 gives 60 fps only at
 that size. In low light its automatic exposure can lower the real rate, so light the face from the front.
 
 | Head | View |
 |---|---|
-| Yaw 2° / 10° / 20° / 40° | 0° / 9° / 28° / 90° |
-| Up 2° / 10° / 18° | 0° / 12° / 25°, then it stops |
-| Down 1° / 5° / 10° / 16° / 22° | 0° / 14° / 35° / 55° / 66° |
+| Yaw 2° / 10° / 20° / 40° | 0° / 10° / 30° / 90° |
+| Up 2° / 10° / 20° / 30° | 0° / 8° / 20° / 28°, then it stops |
+| Down 2° / 6° / 12° / 20° / 28° | 0° / 6° / 24° / 48° / 66° |
 | Roll | Ignored, the horizon stays level |
 | Sideways 1 cm / 15 cm | 0 cm / 14 cm |
 | Up or down 1 cm / 10 cm | 0 cm / 6 cm |
@@ -89,17 +89,18 @@ profile turns opentrack's own curves off. opentrack applies them around the pose
 center the view and still leave the head in the steep part of a curve. The plugin applies them around the pose that `W`
 sets. Edit the file, then turn the tracking off and on to load it.
 
-The view stops at 25° up because a camera below the face loses it when the head tilts back. A pose that stops changing is
+The view stops at 28° up because a camera below the face loses it when the head tilts back. A pose that stops changing is
 held for 2 seconds before the view glides back.
 
-The NaturalMovement filter runs at a responsiveness of 7 for rotation and 6 for position, with a drift speed of 1.5. Its
-defaults hold slow movements back and then let them go at once, which looks like a jump. **Output** has to be
-**opentrackclient 1.0**.
+The profile uses no opentrack filter: the plugin smooths the pose itself. It holds back slow changes, which are mostly
+camera noise, and lets fast ones through. On a recording of a real head this cut the delay from about 0.12 to 0.07 s when
+looking down and from 0.14 to 0.05 s sideways, next to opentrack's NaturalMovement filter, with a similar amount of shake.
+**Output** has to be **opentrackclient 1.0**.
 
 macOS slows down apps whose window is covered, and X-Plane in full screen covers opentrack: the view then updates about 9
 times per second. `build.sh app` turns that off for opentrack (`NSAppSleepDisabled`).
 
-The first degrees do nothing, so the panel stays still while you read it. Change the smoothing under the
-**NaturalMovement** filter in opentrack; it saves it in the profile.
+The first degrees do nothing, so the panel stays still while you read it. Change the smoothing with the `smoothing` line of
+`curves.txt`: higher is steadier and slower. Leave the filter in opentrack empty, or the two add up.
 
 To remove it, delete the `HeadTracking` folder, `/Applications/opentrack.app` and the profile folder.

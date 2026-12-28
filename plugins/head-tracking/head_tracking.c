@@ -20,6 +20,9 @@
  * opentrack sends the head pose without its own mapping curves. The curves are in curves.txt and are applied here, after
  * the neutral pose is taken out, so centering also brings the dead zone and the gentle part of the curves along.
  *
+ * The pose is also smoothed here and not in opentrack: slow changes, which are mostly noise from the webcam, are held
+ * back, and fast ones go through (a One Euro filter).
+ *
  *   custom/head_tracking/toggle   turn it on or off (also in the Plugins menu)
  *   custom/head_tracking/center   make the current head pose the neutral one
  *   custom/head_tracking/active   dataref, 1 while a pose is being applied
@@ -55,6 +58,7 @@
 #define OPENTRACK_ID "com.github.opentrack"
 #define RETRY_S 1.0f                       /* how often to look for opentrack */
 #define STALE_S 2.0f                       /* same pose for this long: opentrack stopped or lost the face */
+#define SPEED_HZ 1.0                       /* smoothing of the speed that opens the filter */
 #define BLEND_S 0.6f                       /* glide in and out */
 #define YIELD_S 0.1f                       /* time for a view command to turn the view */
 #define REWATCH_S 2.0f                     /* time for the scripts of a new aircraft to start */
@@ -63,7 +67,7 @@
 #define STILL_CM 2.0
 #define LOST_S 10.0f                       /* hide the notice when there is no face for this long */
 #define DONE_S 6.0f                        /* leave the notice up after centering, long enough to read the tip */
-#define VERSION "1.1.0"
+#define VERSION "1.2.0"
 #define NOTICE_W 520 /* pixels, before X-Plane's own interface scale */
 #define NOTICE_PAD 20
 #define NOTICE_SHARP 2 /* image pixels per pixel, for scaled screens */
@@ -75,6 +79,13 @@ enum { X, Y, Z, PSI, THE, PHI, AXES, ANGLES = PSI };
 
 /* Order in opentrack's shared memory: x, y, z in mm, then yaw, pitch, roll in radians. */
 static const double SCALE[AXES] = {0.1, 0.1, 0.1, 180.0 / M_PI, 180.0 / M_PI, 180.0 / M_PI}; /* to cm and degrees */
+
+/* Smoothing for each axis: the cutoff in Hz while the head is still, and how much each unit of speed (cm/s or degrees/s)
+ * adds to it. Tuned on a recording of a real head with the C922. Pitch is the noisiest axis of the face tracker. */
+static const struct {
+    double still, speed;
+} FILTER[AXES] = {{0.4, 0.08}, {0.4, 0.08}, {0.4, 0.08}, {0.4, 0.08}, {0.28, 0.08}, {0.4, 0.08}};
+static double smoothing = 1; /* from curves.txt: higher is steadier and slower */
 
 /* Head movement to view movement: the curve for each direction of each axis. Roll has none, so the horizon is level. */
 #define MAX_POINTS 12
@@ -124,7 +135,8 @@ static int menu_slot, toggle_item;
 
 static const volatile double *shm;
 static float next_try, last_change, blend;
-static double seen[AXES], center[AXES], pose[AXES];
+static double seen[AXES], center[AXES], pose[AXES], raw_pose[AXES], last_raw[AXES], speed[AXES];
+static int filtering;
 static float base[AXES], written[AXES];
 static int enabled = 1, applied, stale = 1, tracking, turning, turned, view_set;
 static pid_t opener;
@@ -198,6 +210,11 @@ static void load_curves(void) {
         char *at = line, *word, *end;
         at[strcspn(at, "#\r\n")] = 0;
         if (!(word = strsep(&at, " \t")) || !*word) continue;
+        if (!strcmp(word, "smoothing")) {
+            double value = at ? strtod(at, NULL) : 0;
+            if (value >= 0.2 && value <= 5) smoothing = value;
+            continue;
+        }
         curve_t next = {0}, *into = NULL;
         for (int i = 0; i < CURVES; i++)
             if (!strcmp(word, curves[i].name)) into = &curves[i];
@@ -246,7 +263,25 @@ static void open_shm(void) {
     close(fd);
 }
 
-static void read_pose(float now) {
+static void smooth_pose(double dt) {
+    if (!filtering) {
+        filtering = 1;
+        memcpy(pose, raw_pose, sizeof pose);
+        memcpy(last_raw, raw_pose, sizeof last_raw);
+        memset(speed, 0, sizeof speed);
+        return;
+    }
+    if (dt <= 0) return;
+    for (int i = 0; i < AXES; i++) {
+        double now = (raw_pose[i] - last_raw[i]) / dt;
+        speed[i] += (1 - exp(-2 * M_PI * SPEED_HZ * dt)) * (now - speed[i]);
+        double cutoff = (FILTER[i].still + FILTER[i].speed * fabs(speed[i])) / smoothing;
+        pose[i] += (1 - exp(-2 * M_PI * cutoff * dt)) * (raw_pose[i] - pose[i]);
+    }
+    memcpy(last_raw, raw_pose, sizeof last_raw);
+}
+
+static void read_pose(float now, float since_last) {
     if (!shm) {
         if (now < next_try) return;
         next_try = now + RETRY_S;
@@ -268,7 +303,10 @@ static void read_pose(float now) {
     }
     stale = now - last_change >= STALE_S;
     if (!stale)
-        for (int i = 0; i < AXES; i++) pose[i] = raw[i] * SCALE[i];
+    {
+        for (int i = 0; i < AXES; i++) raw_pose[i] = raw[i] * SCALE[i];
+        smooth_pose(since_last);
+    }
 }
 
 /* Give the position back as the pilot left it. A script that moved the head during the frame keeps its change. */
@@ -511,7 +549,7 @@ static float flight_loop(float since_last, float since_loop, int counter, void *
     (void)since_loop, (void)counter, (void)ref;
     float now = XPLMGetElapsedTime(), offset[AXES];
     restore_position(); /* only if the last frame drew no window phase */
-    read_pose(now);
+    read_pose(now, since_last);
     check_opener();
     if (rewatch_at >= 0 && now >= rewatch_at) {
         rewatch_at = -1;
