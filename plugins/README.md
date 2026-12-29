@@ -7,11 +7,12 @@ download each one from its official source, or build it from the source here (Re
 
 | Plugin | Version | Source | Used for |
 |---|---|---|---|
-| LiveTraffic | 4.7.0 | forums.x-plane.org (TwinFan) | Real-world AI traffic; CSL models: Bluebell |
+| LiveTraffic | 4.8.1 | forums.x-plane.org (TwinFan) | Real-world AI traffic; CSL models: Bluebell |
 | openSAM | 5.5.2 | github.com/hotbso/openSAM | Jetways and docking guidance (replaces SAM) |
 | xPilot | 3.0.2 | xpilot-project.org | VATSIM client (app in `/Applications/xPilot`, plugin in `plugins/xPilot`) |
 | Little Xpconnect | 1.2.2 (Little Navmap 3.0.18) | albar965.github.io | Live position in Little Navmap |
 | HeadShake | — | forums.x-plane.org | Camera movement |
+| [BLU-fx](#blu-fx) | 2.1.0 | forums.x-plane.org, github.com/slgoldberg/BLU-fx | Color, shadows, highlights and sharpening of the final image |
 | [Reset Flight](reset-flight/README.md) | — | Built from this repo | Restart an approach without reloading the flight (Option + Enter) |
 | [X-Plane Head Tracking](head-tracking/README.md) | opentrack 2026.1.1 | Built from this repo and github.com/matatata/opentrack | Look around by moving the head, with a webcam (C922, 1280×720 at 60 fps) |
 
@@ -48,24 +49,28 @@ airport loads empty. Point the RescueX exports to an empty object instead of ins
    `EXPORT_BACKUP RescueX/lights/flood_helipad.obj objects/blank.obj`
 3. Check `Log.txt` after loading SBCT: no `DSF canceled` lines should remain.
 
-## Visual enhancements under evaluation
+## Visual enhancements
 
-Downloaded for testing, not part of the reference setup yet. A visual add-on is worth adding only if it improves flying
-in southern Brazil; one that mainly benefits other regions is left out. Test one at a time, at SBBI, with the same
-weather, time and view, and compare the frame rate before and after.
-
-| Add-on | Version | Source | What it does |
-|---|---|---|---|
-| BLU-fx | 2.1.0 | [forums.x-plane.org](https://forums.x-plane.org/files/file/96492-blu-fx-a-simple-cross-platform-alternative-to-reshade-for-x-plane/), [github.com/slgoldberg/BLU-fx](https://github.com/slgoldberg/BLU-fx) (GPL-2.0) | Color, shadows, highlights and sharpening over the final image, in any region |
-| Bay's Lighting Mod | 2.40 | [forums.x-plane.org](https://forums.x-plane.org/files/file/97497-bays-lighting-mod/) | Replaces the simulator's light definitions and distant city lights, and changes haze, bloom and color by day and night, in any region |
+A visual add-on is worth adding only if it improves flying in southern Brazil; one that mainly benefits other regions is
+left out. Test one at a time, at SBBI, with the same weather, time and view, and compare the frame rate before and after.
 
 ### BLU-fx
+
+Part of the reference setup. It adjusts the final image, so it works in any region. Downloads:
+[forums.x-plane.org](https://forums.x-plane.org/files/file/96492-blu-fx-a-simple-cross-platform-alternative-to-reshade-for-x-plane/)
+or [github.com/slgoldberg/BLU-fx](https://github.com/slgoldberg/BLU-fx) (GPL-2.0).
 
 1. With X-Plane closed, copy the `blu_fx` folder into `Resources/plugins/`. The macOS plugin is a universal binary.
 2. Open **Plugins → BLU-fx → Settings window**. The `XP12 Cockpit Lift` preset is a good start for dark cockpits.
 3. To remove it, delete `Resources/plugins/blu_fx/`.
 
-### Bay's Lighting Mod
+### Under evaluation: Bay's Lighting Mod
+
+Downloaded for testing, not part of the reference setup yet.
+
+| Add-on | Version | Source | What it does |
+|---|---|---|---|
+| Bay's Lighting Mod | 2.40 | [forums.x-plane.org](https://forums.x-plane.org/files/file/97497-bays-lighting-mod/) | Replaces the simulator's light definitions and distant city lights, and changes haze, bloom and color by day and night, in any region |
 
 - Needs [FlyWithLua NG+](https://forums.x-plane.org/files/file/82888-flywithlua-ng-next-generation-plus-edition-for-x-plane-12-win-lin-mac/),
   which is not in the reference setup.
