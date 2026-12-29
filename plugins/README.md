@@ -48,6 +48,36 @@ airport loads empty. Point the RescueX exports to an empty object instead of ins
    `EXPORT_BACKUP RescueX/lights/flood_helipad.obj objects/blank.obj`
 3. Check `Log.txt` after loading SBCT: no `DSF canceled` lines should remain.
 
+## Visual enhancements under evaluation
+
+Downloaded for testing, not part of the reference setup yet. A visual add-on is worth adding only if it improves flying
+in southern Brazil; one that mainly benefits other regions is left out. Test one at a time, at SBBI, with the same
+weather, time and view, and compare the frame rate before and after.
+
+| Add-on | Version | Source | What it does |
+|---|---|---|---|
+| BLU-fx | 2.1.0 | [forums.x-plane.org](https://forums.x-plane.org/files/file/96492-blu-fx-a-simple-cross-platform-alternative-to-reshade-for-x-plane/), [github.com/slgoldberg/BLU-fx](https://github.com/slgoldberg/BLU-fx) (GPL-2.0) | Color, shadows, highlights and sharpening over the final image, in any region |
+| Bay's Lighting Mod | 2.40 | [forums.x-plane.org](https://forums.x-plane.org/files/file/97497-bays-lighting-mod/) | Replaces the simulator's light definitions and distant city lights, and changes haze, bloom and color by day and night, in any region |
+
+### BLU-fx
+
+1. With X-Plane closed, copy the `blu_fx` folder into `Resources/plugins/`. The macOS plugin is a universal binary.
+2. Open **Plugins → BLU-fx → Settings window**. The `XP12 Cockpit Lift` preset is a good start for dark cockpits.
+3. To remove it, delete `Resources/plugins/blu_fx/`.
+
+### Bay's Lighting Mod
+
+- Needs [FlyWithLua NG+](https://forums.x-plane.org/files/file/82888-flywithlua-ng-next-generation-plus-edition-for-x-plane-12-win-lin-mac/),
+  which is not in the reference setup.
+- It overwrites `lights.txt`, `1000_lights_close.png` and nine `urban_FAR` textures under `Resources/`. Before
+  installing, save those files from the current X-Plane version: the originals bundled with the mod may come from
+  another version. An X-Plane update or a Steam file check can restore the default files, so the mod must be
+  installed again afterwards.
+- `Bays_Lighting.lua` goes in `Resources/plugins/FlyWithLua/Scripts/`. To remove the mod, restore the saved files and
+  delete the script.
+- Distant city lights are never drawn over orthophotos, with or without the mod. Its author recommends turning
+  orthophotos off at night, which affects the Curitiba, Ponta Grossa, Paranaguá, Joinville and Foz do Iguaçu tiles.
+
 ## Base setup
 
 1. **Install** each plugin folder into `Resources/plugins/` and each scenery package into `Custom Scenery/`.
@@ -88,7 +118,7 @@ Some downloads and services need an account. Examples in this repo always use th
 | Service | Needed for | Sign up with |
 |---|---|---|
 | VATSIM | xPilot (CID + password), online ATC | `my-personal-email@gmail.com` |
-| X-Plane.org forums | LiveTraffic, HeadShake and Bluebell CSL downloads | `my-personal-email@gmail.com` |
+| X-Plane.org forums | LiveTraffic, HeadShake, Bluebell CSL, BLU-fx and Bay's Lighting Mod downloads | `my-personal-email@gmail.com` |
 | flightsim.to | REA/REH routes for Little Navmap | `my-personal-email@gmail.com` |
 | Navigraph (optional) | Updated navigation data and charts (paid) | `my-personal-email@gmail.com` |
 | GitHub | Contributing to this repo | `my-personal-email@gmail.com` (keep it private; commit with the GitHub `noreply` address) |
@@ -119,3 +149,6 @@ Curitiba TMA points. It is not redistributed here. For simulator VFR planning on
 
 - **AviTab**: removed from the reference setup; checklists are read as PDFs from `outputs/checklists/`.
 - **SayIntentions.AI**: paid subscription and Windows-only; Portuguese ATC is done on VATSIM via xPilot instead.
+- **[X-Plane Map Enhancement](https://github.com/derekhe/xplane-map-enhancement-release)**: streams satellite images in
+  flight. The region already has Ortho4XP tiles, it needs FUSE-T on macOS, and
+  [freezes on Apple Silicon](https://github.com/derekhe/xplane-map-enhancement-release/issues/679) have been reported.
