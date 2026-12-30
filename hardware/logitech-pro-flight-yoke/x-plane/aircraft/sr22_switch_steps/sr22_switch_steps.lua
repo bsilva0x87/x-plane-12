@@ -16,6 +16,7 @@
 --                                   (half a second or more) it turns to START and springs back to BOTH on release
 --   custom/sr22/fuel_left         : fuel selector to LEFT (turns the cockpit selector one notch at a time)
 --   custom/sr22/fuel_right        : fuel selector to RIGHT
+--   custom/sr22/ap_toggle         : autopilot ON; or, when it is ON, A/P DISC
 --   custom/sr22/boost_pump_toggle : BOOST PUMP: OFF/PRIME -> BOOST, BOOST -> OFF
 --
 
@@ -178,6 +179,26 @@ function fuel_right_CMDhandler(phase, duration)
 	if phase == 0 then fuel_selector_to(2) end
 end
 
+-- D button: one press engages the autopilot, the next one disconnects it. On the ground it engages only with the airplane
+-- stopped, for the preflight test, so an extra press on the landing roll does nothing.
+simDR_ap_servos   = find_dataref("sim/cockpit2/autopilot/servos_on")
+simDR_on_ground   = find_dataref("sim/flightmodel/failures/onground_any")
+simDR_groundspeed = find_dataref("sim/flightmodel/position/groundspeed")
+simCMD_ap_on      = find_command("sim/autopilot/servos_on")
+simCMD_ap_off     = find_command("sim/autopilot/servos_off_any")
+
+local STOPPED_MS = 0.5
+
+function ap_toggle_CMDhandler(phase, duration)
+	if phase == 0 then
+		if simDR_ap_servos > 0 then
+			simCMD_ap_off:once()
+		elseif simDR_on_ground == 0 or simDR_groundspeed < STOPPED_MS then
+			simCMD_ap_on:once()
+		end
+	end
+end
+
 -- X-Plane key values: 0 = OFF, 1 = LEFT, 2 = RIGHT, 3 = BOTH, 4 = START.
 local KEY_HOLD_TO_START = 0.5
 local starter_engaged = false
@@ -227,4 +248,5 @@ create_command("custom/sr22/lights_step_off",   "SR22 lights: next OFF (landing,
 create_command("custom/sr22/ignition_key",      "SR22 ignition key: LEFT, RIGHT, BOTH, hold for START", ignition_key_CMDhandler)
 create_command("custom/sr22/fuel_left",         "SR22 fuel selector LEFT",                   fuel_left_CMDhandler)
 create_command("custom/sr22/fuel_right",        "SR22 fuel selector RIGHT",                  fuel_right_CMDhandler)
+create_command("custom/sr22/ap_toggle",         "SR22 autopilot on / A/P disconnect",        ap_toggle_CMDhandler)
 create_command("custom/sr22/boost_pump_toggle", "SR22 boost pump: boost / off",              boost_pump_toggle_CMDhandler)

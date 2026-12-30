@@ -1,5 +1,6 @@
 --
--- Faster roll (aileron) trim for the Laminar Cirrus SR22 trim hat, without touching the aircraft trim rate.
+-- Faster trim hat for the Laminar Cirrus SR22: pitch trim from stop to stop in 5 s instead of 10 s, and roll trim twice
+-- as fast as the aircraft trim rate.
 --
 --   custom/sr22/aileron_trim_left_fast  : roll trim left, FACTOR times the native rate
 --   custom/sr22/aileron_trim_right_fast : roll trim right, FACTOR times the native rate
@@ -13,6 +14,14 @@
 --
 
 local FACTOR = 2.0
+
+-- The pitch trim rate is an aircraft setting, so it also applies to the keyboard and to the trim wheel commands.
+local ELEV_TRIM_TIME_S = 5
+simDR_elev_trim_time = find_dataref("sim/aircraft/controls/acf_elev_trim_time")
+
+function flight_start()
+	simDR_elev_trim_time = ELEV_TRIM_TIME_S
+end
 
 simDR_aileron_trim  = find_dataref("sim/cockpit2/controls/aileron_trim")
 simDR_min_trim_ailn = find_dataref("sim/aircraft/controls/acf_min_trim_ailn")

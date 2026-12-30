@@ -40,7 +40,7 @@ Slots 0–3 hold other controllers from the reference setup; their identifiers a
 | `x-plane/aircraft/c152_switch_steps/`, `c152_trim_speed/` | nothing to copy: `aircraft/cessna-152-aeroclube-pr/install.sh` puts them in the aircraft it builds |
 | `x-plane/aircraft/dr401_switch_steps/` and `yoke_view_dial/` | `X-Plane 12/Aircraft/Robin DR401/plugins/xlua/scripts/` (see the Robin DR401 profile below) |
 | `x-plane/aircraft/sr22_switch_steps/` | `X-Plane 12/Aircraft/Laminar Research/Cirrus SR22/plugins/xlua/scripts/` (SR22 master, avionics, oxygen, ignition key and fuel selector commands) |
-| `x-plane/aircraft/sr22_trim_speed/` | `X-Plane 12/Aircraft/Laminar Research/Cirrus SR22/plugins/xlua/scripts/` (roll trim on the hat twice as fast) |
+| `x-plane/aircraft/sr22_trim_speed/` | `X-Plane 12/Aircraft/Laminar Research/Cirrus SR22/plugins/xlua/scripts/` (pitch and roll trim on the hat twice as fast) |
 | `x-plane/aircraft/sr22_arrow_hat/` | `X-Plane 12/Aircraft/Laminar Research/Cirrus SR22/plugins/xlua/scripts/` (arrow keys as the view hat, diagonals included) |
 | `x-plane/aircraft/evot_switch_steps/` | `X-Plane 12/Aircraft/Laminar Research/Lancair Evolution/plugins/xlua/scripts/` (Evolution steps and beta) |
 | `x-plane/aircraft/be9l_switch_steps/` | `X-Plane 12/Aircraft/Laminar Research/Beechcraft King Air C90B/plugins/xlua/scripts/` (King Air steps, starts, beta, reverse, feather and fuel cutoff) |
@@ -224,14 +224,15 @@ and the airplane's own response is in its `.acf`.
 ## Cirrus SR22 profile
 
 `Cirrus SR22 - Joysticks.prf` keeps the same axes and yoke buttons as the C172 profile, with the previous yoke curves and no function on
-the middle lever (the flaps are on T5/T6), and changes
+the middle lever (the flaps are on B1/B2), and changes
 what follows to match the SR22 POH and the Laminar model (two batteries, two alternators, one avionics switch, no
 beacon or taxi light, a parking brake valve and a fuel-injected engine with a boost pump).
 
 | Index | Control | Command |
 |---|---|---|
-| 650 / 651 | A1 / A2 | Autopilot on (`sim/autopilot/servos_on`) / off (`sim/autopilot/servos_off_any`) |
-| 652 / 653 | B1 / B2 | None |
+| 649 | D | `custom/sr22/ap_toggle`: autopilot on; when it is on, A/P DISC. On the ground it engages only with the airplane stopped |
+| 650 / 651 | A1 / A2 | Control wheel steering / go-around, as in the DA62 profile |
+| 652 / 653 | B1 / B2 | Flaps up / down one notch (`sim/flight_controls/flaps_up` / `flaps_down`): 0, 50 and 100 %, stopping at each end |
 | 654 / 655 | C1 / C2 | Fuel selector LEFT / RIGHT (`custom/sr22/fuel_left` / `fuel_right`), turning the cockpit selector |
 | 660 | Start/Stop | `custom/sr22/ignition_key`: 1st press LEFT, 2nd RIGHT, 3rd BOTH; held in BOTH it turns to START and springs back to BOTH on release |
 | 661 | Reset | Magnetos BOTH (`sim/magnetos/magnetos_both_1`) |
@@ -242,7 +243,7 @@ beacon or taxi light, a parking brake valve and a fuel-injected engine with a bo
 | 663 | T2 | `custom/sr22/master_off`: ALT 2, ALT 1, BAT 2 and BAT 1 off in one press |
 | 664 / 665 | T3 / T4 | `custom/sr22/avionics_on` / `custom/sr22/avionics_off`: AVIONICS switch, which powers the MFD and the radios |
 | Axis 103 | Middle lever (blue) | None |
-| 666 / 667 | T5 / T6 | Flaps up / down one notch (`sim/flight_controls/flaps_up` / `flaps_down`): 0, 50 and 100 %, stopping at each end |
+| 666 / 667 | T5 / T6 | `custom/sr22/lights_step_on`: strobe → nav → landing / `lights_step_off`: the reverse |
 | 668 | Throttle lever detent | Parking brake valve toggle (`sim/flight_controls/park_brake_valve_toggle`) |
 | 669 | Middle lever detent | None (no carb heat on the fuel-injected engine) |
 | 670 | Mixture lever detent | None: the boost pump is switched with the mouse in the cockpit |
@@ -251,8 +252,7 @@ T1 and T2 switch the whole master (both batteries and both alternators) in one p
 alternators off during engine start; the step commands `custom/sr22/master_step_on` / `master_step_off` (one switch
 per press) are still in the script for anyone who wants that flow on a button. The real SR22 has no PFD or
 MFD switch: the PFD comes on with the battery (essential bus) and the MFD with the AVIONICS switch on T3/T4. The
-built-in oxygen is switched with the mouse on the cockpit OXYGEN switch. The lights
-are switched with the mouse on the cockpit panel; the `lights_step_on` / `lights_step_off` commands stay in the script. The strobes are the SR22's anti-collision lights and the landing light is used for taxi. The
+built-in oxygen is switched with the mouse on the cockpit OXYGEN switch. The strobes are the SR22's anti-collision lights and the landing light is used for taxi. The
 space bar toggles the parking brake valve in the **Cirrus SR22** keys profile. `sr22_switch_steps.lua` looks up the
 boost pump switch of the Laminar `SR22.systems.lua` on first use, so script load order does not matter.
 
@@ -260,8 +260,9 @@ In the real SR22 the hat on the yoke is the 4-way trim switch: forward is nose-d
 and right move the roll trim. The SR22 profile copies that, and the diagonals do nothing since the real switch has four
 positions. The native roll trim runs from stop to stop in 10 s (`acf/_ailn_trim_time 10`), which felt slow on the hat, so
 `sr22_trim_speed.lua` holds the native command and adds as much again every frame: about 5 s from stop to stop, still
-electric and still limited by the native stops (`FACTOR` at the top of the script sets the speed). A1 engages the autopilot (the same as AP on the autopilot controller, and it never toggles it off) and A2
-disengages it; D stays A/P DISC. B1/B2 have no function: pitch trim is on the hat and the lights are switched with the mouse in the cockpit. C1/C2 turn
+electric and still limited by the native stops (`FACTOR` at the top of the script sets the speed). The same script sets the
+pitch trim to 5 s from stop to stop instead of 10 s. A1, A2, B1, B2, C1, C2, D and T5/T6 follow the DA62 profile, so both airplanes
+share the same buttons. Go-around disconnects the autopilot here and leaves the flight director on. C1/C2 turn
 the fuel selector to LEFT / RIGHT one notch at a time through the Laminar `laminar/sr22/fuel_sel_left` /
 `fuel_sel_right` commands, so the cockpit selector moves (positions OFF, LEFT, RIGHT, OFF).
 

@@ -5865,11 +5865,12 @@ _joy_BUTN_use645 sim/none/none
 _joy_BUTN_use646 custom/sr22/aileron_trim_left_fast
 _joy_BUTN_use647 sim/none/none
 _joy_BUTN_use648 sim/operation/contact_atc_ptt
-_joy_BUTN_use649 sim/autopilot/servos_off_any
-_joy_BUTN_use650 sim/autopilot/servos_on
-_joy_BUTN_use651 sim/autopilot/servos_off_any
-_joy_BUTN_use652 sim/none/none
-_joy_BUTN_use653 sim/none/none
+_joy_BUTN_use649 custom/sr22/ap_toggle
+_joy_BUTN_use_desc649 SR22 autopilot on / A/P disconnect
+_joy_BUTN_use650 sim/autopilot/control_wheel_steer
+_joy_BUTN_use651 sim/autopilot/take_off_go_around
+_joy_BUTN_use652 sim/flight_controls/flaps_up
+_joy_BUTN_use653 sim/flight_controls/flaps_down
 _joy_BUTN_use654 custom/sr22/fuel_left
 _joy_BUTN_use655 custom/sr22/fuel_right
 _joy_BUTN_use656 custom/view/dial_left
@@ -5883,8 +5884,10 @@ _joy_BUTN_use662 custom/sr22/master_on
 _joy_BUTN_use663 custom/sr22/master_off
 _joy_BUTN_use664 custom/sr22/avionics_on
 _joy_BUTN_use665 custom/sr22/avionics_off
-_joy_BUTN_use666 sim/flight_controls/flaps_up
-_joy_BUTN_use667 sim/flight_controls/flaps_down
+_joy_BUTN_use666 custom/sr22/lights_step_on
+_joy_BUTN_use_desc666 SR22 lights: next ON (strobe, nav, landing)
+_joy_BUTN_use667 custom/sr22/lights_step_off
+_joy_BUTN_use_desc667 SR22 lights: next OFF (landing, nav, strobe)
 _joy_BUTN_use668 sim/flight_controls/park_brake_valve_toggle
 _joy_BUTN_use669 sim/none/none
 _joy_BUTN_use670 sim/none/none
