@@ -444,7 +444,8 @@ These values are a starting point chosen from the model's data, not yet tuned in
 
 **View:** `da62_default_view.lua` puts the eye 0.5 cm above, 6.5 cm behind and 11.5 cm to the right of the model's eye point, 4.5° down, with the 78°
 field of view of the C172SP, so the landing gear lever shows. With 65° the seat back covers the bottom of the screen
-before the lever appears.
+before the lever appears. The script also turns on the G-loaded camera (`Shift+C` turns it off), and gives the old setting back
+to the other aircraft.
 
 ### Related settings
 
