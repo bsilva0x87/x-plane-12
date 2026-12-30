@@ -279,7 +279,8 @@ together (Up + Left = hat up-left). The arrows used to move the head (`sim/gener
 Shift or Ctrl they still do, fast or slow.
 
 **View:** `sr22_default_view.lua` puts the eye 1.6 cm above and 12.5 cm behind the model's eye point, so the PFD and the MFD
-show down to their bottom edge. The field of view stays at the global 65°.
+show down to their bottom edge. The field of view stays at the global 65°. The script also turns on the G-loaded camera
+(`Shift+C` turns it off), and gives the old setting back to the other aircraft.
 
 ## Lancair Evolution profile
 
