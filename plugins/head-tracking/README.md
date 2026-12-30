@@ -18,7 +18,7 @@ here keeps the view those controls set and adds the pose on top of it:
 
 - `W`, the dial, the hat and the arrow keys keep working, and the head moves around wherever they leave the view.
 - While the hat is held or the right mouse button is down, head rotation pauses, then carries on from the new view.
-- Tracking starts by itself when opentrack starts, and glides back when opentrack stops or loses the face.
+- Tracking is off until you turn it on, and the view glides back when opentrack stops or loses the face.
 - It acts only in the 3-D cockpit view.
 
 ## Install
@@ -48,14 +48,16 @@ profile, but without the patches below.
 Once, before the first flight: open opentrack, pick the profile **X-Plane Head Tracking** and press **Start**. macOS asks
 for the camera: choose **Allow**, then quit opentrack.
 
-1. Open X-Plane. The plugin opens opentrack behind it, and opentrack turns the camera on and starts tracking.
+1. X-Plane always starts with the tracking and the camera off, in every aircraft. Choose **Plugins → X-Plane Head
+   Tracking → Enabled**: the plugin opens opentrack behind X-Plane, and opentrack turns the camera on and starts tracking.
 2. A notice asks you to look straight ahead. Sit as you fly and hold still for 2 seconds: that pose becomes the neutral
    one and the view starts to follow. It appears again each time the tracking is turned on. Press **W** to center at any
    time. The notice is in Portuguese when that is one of the preferred languages in macOS, and in English otherwise.
-3. **Plugins → X-Plane Head Tracking → Enabled** turns the tracking on and off. Turning it on opens opentrack again if it
-   was closed. Turning it off stops the view, but the camera stays on until X-Plane or opentrack closes.
+3. Choose **Enabled** again to turn the tracking off. That closes opentrack, so the camera goes off too. Closing X-Plane
+   with the tracking on does the same.
 
-opentrack stops tracking when X-Plane closes, and its window stays open. The list of programs it watches is under
+X-Plane also closes an opentrack that was left open when it starts. If you open opentrack yourself while X-Plane runs, it
+turns the camera on. The list of programs it watches is under
 **Options → Game detection**; `build.sh app` adds X-Plane if the list is empty.
 
 | Command | Action |
@@ -65,8 +67,8 @@ opentrack stops tracking when X-Plane closes, and its window stays open. The lis
 
 Looking straight ahead with the W key, Ctrl + W or the center of the yoke mode dial also centers the tracking.
 
-The Cessna 152 and Cessna 172SP keyboard profiles bind **H** to the toggle and **Option + H** to the center. For other
-aircraft, bind them in **Settings → Keyboard** or **Joystick**.
+The keyboard profiles of this repository bind **Option + H** to the toggle, in every aircraft. Command + H is not used,
+because macOS hides the app with it. **W** already centers, so the center command has no key of its own.
 
 ## Profile
 

@@ -76,7 +76,7 @@ build_app() {
   ditto "$app" "$APPS/opentrack.app"
   # macOS slows down apps with a covered window, and X-Plane in full screen covers this one.
   defaults write com.github.opentrack NSAppSleepDisabled -bool YES
-  # Start tracking when X-Plane opens and stop when it closes. Leave a list that is already there alone.
+  # Start tracking as soon as opentrack opens with X-Plane running; the plugin opens it only when it is turned on. Leave a list that is already there alone.
   if [[ -z "$(defaults read com.opentrack-2-3 executable-list 2>/dev/null)" ]]; then
     defaults write com.opentrack-2-3 executable-list -string $'\x1eX-Plane\x1fX-Plane Head Tracking.ini'
     defaults write com.opentrack-2-3 executable-detector-enabled -bool YES
