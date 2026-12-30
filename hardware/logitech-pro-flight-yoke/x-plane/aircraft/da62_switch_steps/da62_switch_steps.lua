@@ -9,7 +9,7 @@
 --   custom/da62/lights_step_on    : next light ON: STROBE -> NAV -> TAXI -> LANDING
 --   custom/da62/lights_step_off   : next light OFF: LANDING -> TAXI -> NAV -> STROBE
 --   custom/da62/start_both        : START LEFT and START RIGHT together while held; an engine already running is left alone
---   custom/da62/ap_toggle         : autopilot ON; or, when it is ON, AP DISC with the yaw damper off
+--   custom/da62/ap_toggle         : autopilot ON, in flight with the yaw damper; or, when it is ON, AP DISC with the yaw damper off
 --   custom/da62/ecu_test_detent   : ECU TEST of both engines while held, only on the ground with the parking brake set
 --   custom/da62/fuel_left_on      : left FUEL SELECTOR ON with its red lock closed
 --   custom/da62/fuel_right_on     : the same for the right engine
@@ -291,6 +291,7 @@ wrap_command("sim/autopilot/ap_disc_trim_interrupt", ap_disc_before_CMDhandler, 
 -- set, for the test in the checklist, so an extra press on the landing roll does nothing.
 simDR_ap_servos  = find_dataref("sim/cockpit2/autopilot/servos_on")
 simCMD_ap_on     = find_command("sim/autopilot/servos_on")
+simCMD_yaw_damper_on = find_command("sim/systems/yaw_damper_on")
 simCMD_ap_disc   = find_command("sim/autopilot/ap_disc_trim_interrupt")
 
 local ap_disc_held = false
@@ -302,6 +303,7 @@ function ap_toggle_CMDhandler(phase, duration)
 			ap_disc_held = true
 		elseif simDR_on_ground == 0 or simDR_park_brake > 0.5 then
 			simCMD_ap_on:once()
+			if simDR_on_ground == 0 then simCMD_yaw_damper_on:once() end
 		end
 	elseif phase == 2 and ap_disc_held then
 		simCMD_ap_disc:stop()
