@@ -305,6 +305,21 @@ create_command("custom/da62/start_both",        "DA62 START LEFT and START RIGHT
 create_command("custom/da62/lights_step_on",    "DA62 lights: next ON (strobe, nav, taxi, landing)",  lights_step_on_CMDhandler)
 create_command("custom/da62/lights_step_off",   "DA62 lights: next OFF (landing, taxi, nav, strobe)", lights_step_off_CMDhandler)
 
+-- X-Plane fills the transponder's flight ID before the livery sets its registration, so it keeps the default one. Copy the
+-- registration whenever it changes; a flight ID typed by hand stays until then.
+simDR_tailnum   = find_dataref("sim/aircraft/view/acf_tailnum")
+simDR_flight_id = find_dataref("sim/cockpit2/radios/actuators/flight_id")
+
+local registration = ""
+
+function update_flight_id()
+	if simDR_tailnum ~= registration then
+		registration = simDR_tailnum
+		simDR_flight_id = registration
+	end
+end
+
 function after_physics()
 	update_fuel_selectors()
+	update_flight_id()
 end
