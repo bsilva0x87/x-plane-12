@@ -5892,9 +5892,9 @@ _joy_BUTN_use_desc666 DA62 lights: next ON (strobe, nav, taxi, landing)
 _joy_BUTN_use667 custom/da62/lights_step_off
 _joy_BUTN_use_desc667 DA62 lights: next OFF (landing, taxi, nav, strobe)
 _joy_BUTN_use668 custom/da62/fuel_left_detent
-_joy_BUTN_use_desc668 DA62 left fuel selector: OFF in the detent, ON out of it
+_joy_BUTN_use_desc668 DA62 left fuel selector: OFF in the detent
 _joy_BUTN_use669 custom/da62/fuel_right_detent
-_joy_BUTN_use_desc669 DA62 right fuel selector: OFF in the detent, ON out of it
+_joy_BUTN_use_desc669 DA62 right fuel selector: OFF in the detent
 _joy_BUTN_use670 custom/da62/ecu_test_detent
 _joy_BUTN_use_desc670 DA62 ECU TEST both engines while held, parking brake set
 _joy_BUTN_use671 sim/none/none

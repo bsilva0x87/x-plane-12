@@ -401,8 +401,8 @@ The real airplane has one power lever per engine (FADEC, no propeller or mixture
 | 665 | T4 | `custom/da62/avionics_step_off`: both FUEL PUMPS → AVIONIC MASTER (the master on the ground only) |
 | 666 / 667 | T5 / T6 | `lights_step_on`: strobe → nav → taxi → landing / `lights_step_off`: the reverse |
 | 656 / 657 / 658 | Mode dial | Left window / default view / right window |
-| 668 | Black lever detent | `custom/da62/fuel_left_detent`: left FUEL SELECTOR, ON when the lever leaves the detent |
-| 669 | Blue lever detent | `custom/da62/fuel_right_detent`: right FUEL SELECTOR, ON when the lever leaves the detent |
+| 668 | Black lever detent | `custom/da62/fuel_left_detent`: left FUEL SELECTOR OFF; out of the detent, ON from 75 % of the lever travel and CROSSFEED below |
+| 669 | Blue lever detent | `custom/da62/fuel_right_detent`: right FUEL SELECTOR, the same way |
 | 670 | Red lever detent | `custom/da62/ecu_test_detent`: ECU TEST while held, only on the ground with the parking brake set |
 
 Do not use `sim/autopilot/servos_yawd_trim_off_any` for AP DISC here: it leaves the electric trim switch off, and the DA62
@@ -410,9 +410,11 @@ cockpit has no switch to turn it back on, so A1/A2 stop working. The script also
 
 An ENGINE MASTER stops its engine and feathers the propeller, so T2 does nothing in flight; use the cockpit switch for an
 engine-out exercise. The space bar toggles the parking brake (`aerobask/parkbrake_tog`). From cold and dark the FUEL
-SELECTORS are OFF: pull the black and blue levers into their detents and out again to set each one to ON, or the engines
-only crank. Going into the detent sets that selector to OFF, but only on the ground with its own engine stopped, because the
-detents can be reached by accident on landing. CROSSFEED stays on the mouse.
+SELECTORS are OFF: pull the black and blue levers into their detents and out again to open each one, or the engines only
+crank. Going into the detent sets that selector to OFF, but only on the ground with its own engine stopped, because the
+detents can be reached by accident on landing. Out of the detent the power lever chooses the position, as the owner asked: ON
+from 75 % of its travel and CROSSFEED below. The aircraft checklist prohibits CROSSFEED on both engines except for the taxi
+test, so for the real procedure set `FUEL_ON_FROM = 0` in the script: the selectors are then always ON.
 
 | Axis | Null zone | Response curve |
 |---|---|---|

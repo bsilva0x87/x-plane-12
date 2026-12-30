@@ -10,7 +10,8 @@
 --   custom/da62/lights_step_off   : next light OFF: LANDING -> TAXI -> NAV -> STROBE
 --   custom/da62/start_both        : START LEFT and START RIGHT together while held; an engine already running is left alone
 --   custom/da62/ecu_test_detent   : ECU TEST of both engines while held, only on the ground with the parking brake set
---   custom/da62/fuel_left_detent  : left FUEL SELECTOR, OFF in the detent of its power lever and ON out of it
+--   custom/da62/fuel_left_detent  : left FUEL SELECTOR, OFF in the detent of its power lever. Out of it the lever position
+--                                   selects: ON from 75 %, CROSSFEED below
 --   custom/da62/fuel_right_detent : the same for the right engine
 --
 -- The last three are on the lever detents, which can be reached by accident on landing. So a FUEL SELECTOR goes OFF only
@@ -196,23 +197,77 @@ function ecu_test_detent_CMDhandler(phase, duration)
 	end
 end
 
--- Selector positions: 0 = OFF, 1 = ON, 2 = CROSSFEED. A selector in CROSSFEED is left where it is.
-function fuel_left_detent_CMDhandler(phase, duration)
-	find_aerobask()
-	if phase == 0 and simDR_on_ground == 1 and simDR_engine_running[0] == 0 and da62DR_fuel_L > 0.5 and da62DR_fuel_L < 1.5 then
-		da62CMD_fuel_L_dn:once()
-	elseif phase == 2 and da62DR_fuel_L < 0.5 then
-		da62CMD_fuel_L_up:once()
+-- Selector positions in the model: 0 = OFF, 1 = CROSSFEED, 2 = ON.
+-- The owner wants the power lever to choose: ON from 75 %, CROSSFEED below. The checklist allows CROSSFEED on both engines
+-- only for the taxi test; with FUEL_ON_FROM = 0 the selectors are always ON out of the detent.
+local FUEL_ON_FROM = 0.75
+local FUEL_BAND    = 0.02		-- back to CROSSFEED this much lower, so a lever resting at 75 % does not chatter
+local FUEL_STEP_S  = 0.3		-- time for the model to move a selector by one position
+
+simDR_throttle = find_dataref("sim/cockpit2/engine/actuators/throttle_ratio")
+
+local fuel = { {wait = 0}, {wait = 0} }		-- per engine: target = position to reach, zone = last one the lever chose
+
+local function fuel_position(n)
+	if n == 1 then return da62DR_fuel_L else return da62DR_fuel_R end
+end
+
+local function fuel_step(n, up)
+	if n == 1 then
+		if up then da62CMD_fuel_L_up:once() else da62CMD_fuel_L_dn:once() end
+	else
+		if up then da62CMD_fuel_R_up:once() else da62CMD_fuel_R_dn:once() end
 	end
 end
 
-function fuel_right_detent_CMDhandler(phase, duration)
+local function fuel_zone(n)
+	local on_from = FUEL_ON_FROM
+	if fuel[n].zone == 2 then on_from = on_from - FUEL_BAND end
+	if simDR_throttle[n - 1] >= on_from then return 2 else return 1 end
+end
+
+-- The selector moves only when the lever crosses the limit or leaves the detent, so the mouse can still change it. An OFF
+-- selector stays OFF until its lever goes through the detent.
+function update_fuel_selectors()
 	find_aerobask()
-	if phase == 0 and simDR_on_ground == 1 and simDR_engine_running[1] == 0 and da62DR_fuel_R > 0.5 and da62DR_fuel_R < 1.5 then
-		da62CMD_fuel_R_dn:once()
-	elseif phase == 2 and da62DR_fuel_R < 0.5 then
-		da62CMD_fuel_R_up:once()
+	for n = 1, 2 do
+		local f = fuel[n]
+		local position = fuel_position(n)
+		local zone = fuel_zone(n)
+		if zone ~= f.zone then
+			f.zone = zone
+			if not f.in_detent and (position > 0.5 or f.target) then f.target = zone end
+		end
+		f.wait = f.wait - SIM_PERIOD
+		if f.target and f.wait <= 0 then
+			if math.abs(position - f.target) < 0.5 then
+				f.target = nil
+			else
+				fuel_step(n, position < f.target)
+				f.wait = FUEL_STEP_S
+			end
+		end
 	end
+end
+
+local function fuel_detent(n, phase)
+	local f = fuel[n]
+	if phase == 0 then
+		f.in_detent = true
+		if simDR_on_ground == 1 and simDR_engine_running[n - 1] == 0 then f.target = 0 end
+	elseif phase == 2 then
+		f.in_detent = false
+		f.zone = fuel_zone(n)
+		f.target = f.zone
+	end
+end
+
+function fuel_left_detent_CMDhandler(phase, duration)
+	fuel_detent(1, phase)
+end
+
+function fuel_right_detent_CMDhandler(phase, duration)
+	fuel_detent(2, phase)
 end
 
 -- AP DISC, the red button on the stick: X-Plane's command disconnects the autopilot and interrupts the electric trim
@@ -239,8 +294,8 @@ function flight_start()
 end
 
 create_command("custom/da62/ecu_test_detent",   "DA62 ECU TEST both engines while held, parking brake set", ecu_test_detent_CMDhandler)
-create_command("custom/da62/fuel_left_detent",  "DA62 left fuel selector: OFF in the detent, ON out of it",  fuel_left_detent_CMDhandler)
-create_command("custom/da62/fuel_right_detent", "DA62 right fuel selector: OFF in the detent, ON out of it", fuel_right_detent_CMDhandler)
+create_command("custom/da62/fuel_left_detent",  "DA62 left fuel selector: OFF in the detent",  fuel_left_detent_CMDhandler)
+create_command("custom/da62/fuel_right_detent", "DA62 right fuel selector: OFF in the detent", fuel_right_detent_CMDhandler)
 create_command("custom/da62/master_step_on",    "DA62 master: ELECT, ENGINE L, ENGINE R",            master_step_on_CMDhandler)
 create_command("custom/da62/master_step_off",   "DA62 master: ENGINE R, ENGINE L, ELECT (ground)",   master_step_off_CMDhandler)
 create_command("custom/da62/avionics_step_on",  "DA62 avionic master on, then fuel pumps on",        avionics_step_on_CMDhandler)
@@ -248,3 +303,7 @@ create_command("custom/da62/avionics_step_off", "DA62 fuel pumps off, then avion
 create_command("custom/da62/start_both",        "DA62 START LEFT and START RIGHT together, hold",  start_both_CMDhandler)
 create_command("custom/da62/lights_step_on",    "DA62 lights: next ON (strobe, nav, taxi, landing)",  lights_step_on_CMDhandler)
 create_command("custom/da62/lights_step_off",   "DA62 lights: next OFF (landing, taxi, nav, strobe)", lights_step_off_CMDhandler)
+
+function after_physics()
+	update_fuel_selectors()
+end
