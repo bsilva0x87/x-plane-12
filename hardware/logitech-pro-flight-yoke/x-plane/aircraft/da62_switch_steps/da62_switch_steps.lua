@@ -11,11 +11,13 @@
 --   custom/da62/start_both        : START LEFT and START RIGHT together while held; an engine already running is left alone
 --   custom/da62/ap_toggle         : autopilot ON; or, when it is ON, AP DISC with the yaw damper off
 --   custom/da62/ecu_test_detent   : ECU TEST of both engines while held, only on the ground with the parking brake set
---   custom/da62/fuel_left_detent  : left FUEL SELECTOR, OFF in the detent of its power lever and ON out of it
+--   custom/da62/fuel_left_on      : left FUEL SELECTOR ON with its red lock closed
+--   custom/da62/fuel_right_on     : the same for the right engine
+--   custom/da62/fuel_left_detent  : left FUEL SELECTOR in CROSSFEED while its power lever is in the detent, ON out of it
 --   custom/da62/fuel_right_detent : the same for the right engine
 --
--- The last three are on the lever detents, which can be reached by accident on landing. So a FUEL SELECTOR goes OFF only
--- on the ground and with its own engine stopped.
+-- The last two are on the lever detents, which can be reached by accident on landing, so they never select OFF. That takes
+-- the mouse: open the red lock, then pull the selector back.
 --
 -- An ENGINE MASTER stops its engine and feathers the propeller, so the buttons never turn one off in flight, and
 -- neither the electric nor the avionic master. For an engine-out exercise use the switch in the cockpit.
@@ -75,6 +77,8 @@ local function find_aerobask()
 		da62CMD_fuel_L_dn  = find_command("aerobask/eng/fuel_lever1_dn")
 		da62CMD_fuel_R_up  = find_command("aerobask/eng/fuel_lever2_up")
 		da62CMD_fuel_R_dn  = find_command("aerobask/eng/fuel_lever2_dn")
+		da62CMD_lock_L_on  = find_command("aerobask/eng/xfeed_lock1_on")
+		da62CMD_lock_R_on  = find_command("aerobask/eng/xfeed_lock2_on")
 		da62CMD_ecu_test   = find_command("aerobask/eng/ecu_test_both")
 	end
 end
@@ -214,6 +218,10 @@ local function fuel_step(n, up)
 	end
 end
 
+local function fuel_lock(n)
+	if n == 1 then da62CMD_lock_L_on:once() else da62CMD_lock_R_on:once() end
+end
+
 -- The selectors move only when a lever enters or leaves its detent, so CROSSFEED stays available with the mouse.
 function update_fuel_selectors()
 	find_aerobask()
@@ -224,6 +232,8 @@ function update_fuel_selectors()
 		if f.target and f.wait <= 0 then
 			if math.abs(position - f.target) < 0.5 then
 				f.target = nil
+				if f.lock and position > 1.5 then fuel_lock(n) end
+				f.lock = false
 			else
 				fuel_step(n, position < f.target)
 				f.wait = FUEL_STEP_S
@@ -233,8 +243,8 @@ function update_fuel_selectors()
 end
 
 local function fuel_detent(n, phase)
-	if phase == 0 and simDR_on_ground == 1 and simDR_engine_running[n - 1] == 0 then
-		fuel[n].target = 0
+	if phase == 0 then
+		fuel[n].target = 1
 	elseif phase == 2 then
 		fuel[n].target = 2
 	end
@@ -246,6 +256,22 @@ end
 
 function fuel_right_detent_CMDhandler(phase, duration)
 	fuel_detent(2, phase)
+end
+
+-- The closed red lock keeps a selector from going back past CROSSFEED to OFF. The model only closes it with the selector
+-- out of OFF, so it waits until the selector is ON.
+function fuel_left_on_CMDhandler(phase, duration)
+	if phase == 0 then
+		fuel[1].target = 2
+		fuel[1].lock = true
+	end
+end
+
+function fuel_right_on_CMDhandler(phase, duration)
+	if phase == 0 then
+		fuel[2].target = 2
+		fuel[2].lock = true
+	end
 end
 
 -- AP DISC, the red button on the stick: X-Plane's command disconnects the autopilot and interrupts the electric trim
@@ -295,8 +321,10 @@ end
 
 create_command("custom/da62/ap_toggle",         "DA62 autopilot on / AP DISC with yaw damper off", ap_toggle_CMDhandler)
 create_command("custom/da62/ecu_test_detent",   "DA62 ECU TEST both engines while held, parking brake set", ecu_test_detent_CMDhandler)
-create_command("custom/da62/fuel_left_detent",  "DA62 left fuel selector: OFF in the detent",  fuel_left_detent_CMDhandler)
-create_command("custom/da62/fuel_right_detent", "DA62 right fuel selector: OFF in the detent", fuel_right_detent_CMDhandler)
+create_command("custom/da62/fuel_left_on", "DA62 left fuel selector ON, red lock closed", fuel_left_on_CMDhandler)
+create_command("custom/da62/fuel_left_detent", "DA62 left fuel selector: CROSSFEED in the detent", fuel_left_detent_CMDhandler)
+create_command("custom/da62/fuel_right_on", "DA62 right fuel selector ON, red lock closed", fuel_right_on_CMDhandler)
+create_command("custom/da62/fuel_right_detent", "DA62 right fuel selector: CROSSFEED in the detent", fuel_right_detent_CMDhandler)
 create_command("custom/da62/master_step_on",    "DA62 master: ELECT, ENGINE L, ENGINE R",            master_step_on_CMDhandler)
 create_command("custom/da62/master_step_off",   "DA62 master: ENGINE R, ENGINE L, ELECT (ground)",   master_step_off_CMDhandler)
 create_command("custom/da62/avionics_step_on",  "DA62 avionic master on, then fuel pumps on",        avionics_step_on_CMDhandler)
