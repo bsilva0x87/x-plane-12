@@ -41,13 +41,14 @@ Slots 0–3 hold other controllers from the reference setup; their identifiers a
 | `x-plane/aircraft/dr401_switch_steps/` and `yoke_view_dial/` | `X-Plane 12/Aircraft/Robin DR401/plugins/xlua/scripts/` (see the Robin DR401 profile below) |
 | `x-plane/aircraft/sr22_switch_steps/` | `X-Plane 12/Aircraft/Laminar Research/Cirrus SR22/plugins/xlua/scripts/` (SR22 master, avionics, oxygen, ignition key and fuel selector commands) |
 | `x-plane/aircraft/sr22_trim_speed/` | `X-Plane 12/Aircraft/Laminar Research/Cirrus SR22/plugins/xlua/scripts/` (pitch and roll trim on the hat twice as fast) |
+| `x-plane/aircraft/sr22_default_view/` | the same SR22 folder (default view further back, PFD and MFD in full; delete `pilot_eye_up/` from it if it is there) |
 | `x-plane/aircraft/sr22_arrow_hat/` | `X-Plane 12/Aircraft/Laminar Research/Cirrus SR22/plugins/xlua/scripts/` (arrow keys as the view hat, diagonals included) |
 | `x-plane/aircraft/evot_switch_steps/` | `X-Plane 12/Aircraft/Laminar Research/Lancair Evolution/plugins/xlua/scripts/` (Evolution steps and beta) |
 | `x-plane/aircraft/be9l_switch_steps/` | `X-Plane 12/Aircraft/Laminar Research/Beechcraft King Air C90B/plugins/xlua/scripts/` (King Air steps, starts, beta, reverse, feather and fuel cutoff) |
 | `x-plane/aircraft/be9l_default_view/` | the same King Air folder (default view 6 cm higher; delete `pilot_eye_up/` from it if it is there) |
 | `x-plane/aircraft/b58_switch_steps/`, `b58_default_view/` | `X-Plane 12/Aircraft/Laminar Research/Beechcraft Baron 58/plugins/xlua/scripts/` (see the Baron 58 profile below) |
 | `x-plane/aircraft/da62_switch_steps/`, `da62_default_view/`, `yoke_view_dial/` | `X-Plane 12/Aircraft/Aerobask/Diamond DA62/plugins/xlua/scripts/` (see the Diamond DA62 profile below, which adds xlua to the aircraft) |
-| `x-plane/aircraft/pilot_eye_up/` | the `plugins/xlua/scripts/` folder of `Cirrus SR22` and `Lancair Evolution` (eye raised three steps so the nose shows) |
+| `x-plane/aircraft/pilot_eye_up/` | the `plugins/xlua/scripts/` folder of `Lancair Evolution` (eye raised three steps so the nose shows) |
 | `x-plane/aircraft/c172_default_view/` | `X-Plane 12/Aircraft/Laminar Research/Cessna 172 SP/plugins/xlua/scripts/` (172SP and G1000: default view 8 cm higher, 4.5° down, 78° wide; delete `pilot_eye_up/` from this folder if it is there) |
 | `x-plane/aircraft/cockpit_defaults/` | `X-Plane 12/Aircraft/Laminar Research/Cessna 172 SP/plugins/xlua/scripts/` (172SP and G1000: local time, °C and a 110 kg pilot at the start of a flight) |
 | `x-plane/aircraft/yoke_view_dial/` | the `plugins/xlua/scripts/` folders of the same two aircraft and of `Cessna 172 SP`, `Beechcraft King Air C90B` and `Beechcraft Baron 58` (absolute views for the mode dial) |
@@ -275,8 +276,10 @@ Looking around moves to the keyboard: in the **Cirrus SR22** keys profile
 the Up, Down, Left and Right arrows run `custom/sr22/view_hat_up` / `_down` / `_left` / `_right` from
 `sr22_arrow_hat.lua`, which hold the X-Plane view hat while pressed and give the diagonal when two arrows are held
 together (Up + Left = hat up-left). The arrows used to move the head (`sim/general/up`, `down`, `left`, `right`); with
-Shift or Ctrl they still do, fast or slow. `pilot_eye_up.lua` calls `sim/general/up` directly, not through the key,
-so it is unaffected.
+Shift or Ctrl they still do, fast or slow.
+
+**View:** `sr22_default_view.lua` puts the eye 1.6 cm above and 12.5 cm behind the model's eye point, so the PFD and the MFD
+show down to their bottom edge. The field of view stays at the global 65°.
 
 ## Lancair Evolution profile
 
@@ -445,7 +448,7 @@ before the lever appears.
   `X-Plane Window Positions.prf`): default view (`W`) forward with the 3-D cockpit, lateral FOV 65°
   (`monitor/0/proj/FOVx_renopt`; vertical 39.43° derived), vertical rotation offset −4.5°
   (`monitor/0/proj/off_vrt_deg`) so the nose shows over the panel, lateral and roll offsets 0°. No aircraft
-  script overrides the FOV. In the SR22 and Evolution, `pilot_eye_up.lua` raises the
+  script overrides the FOV. In the Evolution, `pilot_eye_up.lua` raises the
   eye by three `sim/general/up` steps (about 2 cm in all) once the flight starts and after every
   default view command (`W` and the centre of the mode dial), so the nose shows over the panel. Default view
   resets the head first, so the raise never adds up.
