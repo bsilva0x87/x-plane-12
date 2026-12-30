@@ -1,6 +1,6 @@
 # Logitech (Saitek) Pro Flight Yoke
 
-X-Plane 12 configuration for the Pro Flight Yoke with throttle quadrant, tuned for the Cessna 172SP, the Cessna 152 (Aeroclube), the Robin DR401 (Aerobask), the Cirrus SR22, the Lancair Evolution, the King Air C90B and the Baron 58.
+X-Plane 12 configuration for the Pro Flight Yoke with throttle quadrant, tuned for the Cessna 172SP, the Cessna 152 (Aeroclube), the Robin DR401 (Aerobask), the Cirrus SR22, the Lancair Evolution, the King Air C90B, the Baron 58 and the Diamond DA62 (Aerobask).
 
 ## Hardware
 
@@ -31,6 +31,7 @@ Slots 0–3 hold other controllers from the reference setup; their identifiers a
 | `x-plane/control profiles/Lancair Evolution - Joysticks.prf` / `- Keys.prf` | `X-Plane 12/Output/preferences/control profiles/` |
 | `x-plane/control profiles/King Air C90B - Joysticks.prf` / `- Keys.prf` | `X-Plane 12/Output/preferences/control profiles/` |
 | `x-plane/control profiles/Baron 58 - Joysticks.prf` / `- Keys.prf` | `X-Plane 12/Output/preferences/control profiles/` |
+| `x-plane/control profiles/Diamond DA62 - Joysticks.prf` / `- Keys.prf` | `X-Plane 12/Output/preferences/control profiles/` |
 | `x-plane/X-Plane Keys.prf` | `X-Plane 12/Output/preferences/` |
 | `x-plane/aircraft/c172_switch_steps/` | `X-Plane 12/Aircraft/Laminar Research/Cessna 172 SP/plugins/xlua/scripts/` (T1–T6 step-by-step switches and lights) |
 | `x-plane/aircraft/c172_park_brake/` | `X-Plane 12/Aircraft/Laminar Research/Cessna 172 SP/plugins/xlua/scripts/` (toe brakes no longer release the parking brake) |
@@ -45,6 +46,7 @@ Slots 0–3 hold other controllers from the reference setup; their identifiers a
 | `x-plane/aircraft/be9l_switch_steps/` | `X-Plane 12/Aircraft/Laminar Research/Beechcraft King Air C90B/plugins/xlua/scripts/` (King Air steps, starts, beta, reverse, feather and fuel cutoff) |
 | `x-plane/aircraft/be9l_default_view/` | the same King Air folder (default view 6 cm higher; delete `pilot_eye_up/` from it if it is there) |
 | `x-plane/aircraft/b58_switch_steps/`, `b58_default_view/` | `X-Plane 12/Aircraft/Laminar Research/Beechcraft Baron 58/plugins/xlua/scripts/` (see the Baron 58 profile below) |
+| `x-plane/aircraft/da62_switch_steps/`, `da62_default_view/`, `yoke_view_dial/` | `X-Plane 12/Aircraft/Aerobask/Diamond DA62/plugins/xlua/scripts/` (see the Diamond DA62 profile below, which adds xlua to the aircraft) |
 | `x-plane/aircraft/pilot_eye_up/` | the `plugins/xlua/scripts/` folder of `Cirrus SR22` and `Lancair Evolution` (eye raised three steps so the nose shows) |
 | `x-plane/aircraft/c172_default_view/` | `X-Plane 12/Aircraft/Laminar Research/Cessna 172 SP/plugins/xlua/scripts/` (172SP and G1000: default view 8 cm higher, 4.5° down, 78° wide; delete `pilot_eye_up/` from this folder if it is there) |
 | `x-plane/aircraft/cockpit_defaults/` | `X-Plane 12/Aircraft/Laminar Research/Cessna 172 SP/plugins/xlua/scripts/` (172SP and G1000: local time, °C and a 110 kg pilot at the start of a flight) |
@@ -368,6 +370,69 @@ ones.
 **View:** `be9l_default_view.lua` and `b58_default_view.lua` are the C172SP default view script with their own
 `EYE_RAISE_M`, 6 cm in the King Air (runway over the
 panel, flight instruments still in view) and 8 cm in the Baron (the nose shows, as in the C172SP).
+
+## Diamond DA62 profile (Aerobask)
+
+For the payware [Aerobask DA62](https://www.aerobask.com) 12.2r1, installed as `X-Plane 12/Aircraft/Aerobask/Diamond DA62`.
+It ships only a SASL plugin, so the scripts need xlua next to it: copy `init.lua` and `mac_x64/` from
+`Aircraft/Laminar Research/Beechcraft Baron 58/plugins/xlua/` to `Diamond DA62/plugins/xlua/`, then the three script
+folders to `plugins/xlua/scripts/`. No file of the aircraft changes. Link the profile in **Settings → Joystick →
+profile** with the DA62 loaded.
+
+The real airplane has one power lever per engine (FADEC, no propeller or mixture lever), so the quadrant has too:
+
+| Index | Control | Command |
+|---|---|---|
+| Axis 102 | Left lever (black) | Left POWER lever (throttle 1) |
+| Axis 103 | Middle lever (blue) | Right POWER lever (throttle 2) |
+| Axis 104 | Right lever (red) | FLAPS selector, three fixed positions: forward quarter UP, middle half T/O, rear quarter LDG |
+| 640–647 | Hat | Look around |
+| 648 | E | ATC push-to-talk |
+| 649 | D | AP DISC (`sim/autopilot/ap_disc_trim_interrupt`): autopilot off, electric trim interrupted while held; the script also turns the yaw damper off |
+| 650 / 651 | A1 / A2 | Electric pitch trim, nose down / up, 5 s stop to stop: three times the model's rate, set by `da62_switch_steps.lua` |
+| 652 / 653 | B1 / B2 | Rudder trim left / right (the trim on the centre console) |
+| 654 / 655 | C1 / C2 | Control wheel steering / go-around (on the left power lever in the real airplane) |
+| 659 | Function | Landing gear lever |
+| 660 | Start/Stop | `custom/da62/start_both`: START LEFT and START RIGHT together, hold until both engines run (the checklist starts them one at a time) |
+| 661 | Reset | PITOT HEAT on / off (`sim/ice/pitot_heat0_tog`) |
+| 662 | T1 | `custom/da62/master_step_on`: ELECT. MASTER → ENGINE MASTER L → ENGINE MASTER R |
+| 663 | T2 | `custom/da62/master_step_off`: ENGINE MASTER R → L → ELECT. MASTER, on the ground only |
+| 664 | T3 | `custom/da62/avionics_step_on`: AVIONIC MASTER → both FUEL PUMPS (before take-off) |
+| 665 | T4 | `custom/da62/avionics_step_off`: both FUEL PUMPS → AVIONIC MASTER (the master on the ground only) |
+| 666 / 667 | T5 / T6 | `lights_step_on`: strobe → nav → taxi → landing / `lights_step_off`: the reverse |
+| 656 / 657 / 658 | Mode dial | Left window / default view / right window |
+| 668 | Black lever detent | `custom/da62/park_brake_detent`: parking brake on / off, only when stopped on the ground |
+| 669 | Blue lever detent | `custom/da62/ecu_test_detent`: ECU TEST while held, only on the ground with the parking brake set |
+| 670 | Red lever detent | `custom/da62/fuel_selectors_toggle`: both FUEL SELECTORS ON; or OFF, only with both engines stopped |
+
+Do not use `sim/autopilot/servos_yawd_trim_off_any` for AP DISC here: it leaves the electric trim switch off, and the DA62
+cockpit has no switch to turn it back on, so A1/A2 stop working. The script also turns that switch on at every flight start.
+
+An ENGINE MASTER stops its engine and feathers the propeller, so T2 does nothing in flight; use the cockpit switch for an
+engine-out exercise. The space bar toggles the parking brake (`aerobask/parkbrake_tog`). From cold and dark the FUEL
+SELECTORS are OFF: pull the red lever once through its detent to set both to ON, as the checklist asks, or the engines only
+crank. CROSSFEED stays on the mouse. The detents can be reached by accident on landing, hence their conditions.
+
+| Axis | Null zone | Response curve |
+|---|---|---|
+| Roll (100) | 2 % | 0.15 → 0.06, 0.50 → 0.30, 0.85 → 0.72, 1 → 1 |
+| Pitch (101) | 2 % | 0.15 → 0.04, 0.30 → 0.10, 0.50 → 0.22, 0.75 → 0.50, 1 → 1 |
+| Power levers (102, 103) | none | Linear, flat over the first and last 3 % |
+| Toe brakes (125, 126) | 5 % | The C172SP curve |
+| Rudder (127) | 3 % | 0.15 → 0.06, 0.50 → 0.28, 0.85 → 0.74, 1 → 1 |
+
+- **Yoke:** the C172SP curves, slightly softer around the centre. The control travel is close to the C172SP one (elevator
+  27° up / 22° down, ailerons 25° / 15°), but the DA62 cruises much faster, and this yoke's spring does not get heavier with
+  speed as the real stick does.
+- **Power levers:** the flat ends make idle and MAX exact and equal on both levers, whatever the potentiometers read.
+- **Rudder:** softer around the centre, because the model steers the nosewheel up to 30° at low speed (10° in the C172SP).
+  The stops still give the full 30° of rudder for an engine failure.
+
+These values are a starting point chosen from the model's data, not yet tuned in flight.
+
+**View:** `da62_default_view.lua` puts the eye 0.5 cm above, 6.5 cm behind and 11.5 cm to the right of the model's eye point, 4.5° down, with the 78°
+field of view of the C172SP, so the landing gear lever shows. With 65° the seat back covers the bottom of the screen
+before the lever appears.
 
 ### Related settings
 
