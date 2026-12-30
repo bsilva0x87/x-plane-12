@@ -11,8 +11,7 @@
 --   custom/da62/start_both        : START LEFT and START RIGHT together while held; an engine already running is left alone
 --   custom/da62/ap_toggle         : autopilot ON; or, when it is ON, AP DISC with the yaw damper off
 --   custom/da62/ecu_test_detent   : ECU TEST of both engines while held, only on the ground with the parking brake set
---   custom/da62/fuel_left_detent  : left FUEL SELECTOR, OFF in the detent of its power lever. Out of it the lever position
---                                   selects: ON from 75 %, CROSSFEED below
+--   custom/da62/fuel_left_detent  : left FUEL SELECTOR, OFF in the detent of its power lever and ON out of it
 --   custom/da62/fuel_right_detent : the same for the right engine
 --
 -- The last three are on the lever detents, which can be reached by accident on landing. So a FUEL SELECTOR goes OFF only
@@ -199,15 +198,9 @@ function ecu_test_detent_CMDhandler(phase, duration)
 end
 
 -- Selector positions in the model: 0 = OFF, 1 = CROSSFEED, 2 = ON.
--- The owner wants the power lever to choose: ON from 75 %, CROSSFEED below. The checklist allows CROSSFEED on both engines
--- only for the taxi test; with FUEL_ON_FROM = 0 the selectors are always ON out of the detent.
-local FUEL_ON_FROM = 0.75
-local FUEL_BAND    = 0.02		-- back to CROSSFEED this much lower, so a lever resting at 75 % does not chatter
-local FUEL_STEP_S  = 0.3		-- time for the model to move a selector by one position
+local FUEL_STEP_S = 0.3		-- time for the model to move a selector by one position
 
-simDR_throttle = find_dataref("sim/cockpit2/engine/actuators/throttle_ratio")
-
-local fuel = { {wait = 0}, {wait = 0} }		-- per engine: target = position to reach, zone = last one the lever chose
+local fuel = { {wait = 0}, {wait = 0} }		-- per engine: target = position to reach
 
 local function fuel_position(n)
 	if n == 1 then return da62DR_fuel_L else return da62DR_fuel_R end
@@ -221,24 +214,12 @@ local function fuel_step(n, up)
 	end
 end
 
-local function fuel_zone(n)
-	local on_from = FUEL_ON_FROM
-	if fuel[n].zone == 2 then on_from = on_from - FUEL_BAND end
-	if simDR_throttle[n - 1] >= on_from then return 2 else return 1 end
-end
-
--- The selector moves only when the lever crosses the limit or leaves the detent, so the mouse can still change it. An OFF
--- selector stays OFF until its lever goes through the detent.
+-- The selectors move only when a lever enters or leaves its detent, so CROSSFEED stays available with the mouse.
 function update_fuel_selectors()
 	find_aerobask()
 	for n = 1, 2 do
 		local f = fuel[n]
 		local position = fuel_position(n)
-		local zone = fuel_zone(n)
-		if zone ~= f.zone then
-			f.zone = zone
-			if not f.in_detent and (position > 0.5 or f.target) then f.target = zone end
-		end
 		f.wait = f.wait - SIM_PERIOD
 		if f.target and f.wait <= 0 then
 			if math.abs(position - f.target) < 0.5 then
@@ -252,14 +233,10 @@ function update_fuel_selectors()
 end
 
 local function fuel_detent(n, phase)
-	local f = fuel[n]
-	if phase == 0 then
-		f.in_detent = true
-		if simDR_on_ground == 1 and simDR_engine_running[n - 1] == 0 then f.target = 0 end
+	if phase == 0 and simDR_on_ground == 1 and simDR_engine_running[n - 1] == 0 then
+		fuel[n].target = 0
 	elseif phase == 2 then
-		f.in_detent = false
-		f.zone = fuel_zone(n)
-		f.target = f.zone
+		fuel[n].target = 2
 	end
 end
 
