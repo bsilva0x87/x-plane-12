@@ -388,7 +388,7 @@ The real airplane has one power lever per engine (FADEC, no propeller or mixture
 | Axis 104 | Right lever (red) | FLAPS selector, three fixed positions: forward quarter UP, middle half T/O, rear quarter LDG |
 | 640–647 | Hat | Look around |
 | 648 | E | ATC push-to-talk |
-| 649 | D | AP DISC (`sim/autopilot/ap_disc_trim_interrupt`): autopilot off, electric trim interrupted while held; the script also turns the yaw damper off |
+| 649 | D | `custom/da62/ap_toggle`: autopilot on; when it is on, AP DISC (autopilot and yaw damper off, electric trim interrupted while held). On the ground it engages only with the parking brake set |
 | 650 / 651 | A1 / A2 | Electric pitch trim, nose down / up, 5 s stop to stop: three times the model's rate, set by `da62_switch_steps.lua` |
 | 652 / 653 | B1 / B2 | Rudder trim left / right (the trim on the centre console) |
 | 654 / 655 | C1 / C2 | Control wheel steering / go-around (on the left power lever in the real airplane) |
@@ -401,8 +401,8 @@ The real airplane has one power lever per engine (FADEC, no propeller or mixture
 | 665 | T4 | `custom/da62/avionics_step_off`: both FUEL PUMPS → AVIONIC MASTER (the master on the ground only) |
 | 666 / 667 | T5 / T6 | `lights_step_on`: strobe → nav → taxi → landing / `lights_step_off`: the reverse |
 | 656 / 657 / 658 | Mode dial | Left window / default view / right window |
-| 668 | Black lever detent | `custom/da62/fuel_left_detent`: left FUEL SELECTOR, ON when the lever leaves the detent |
-| 669 | Blue lever detent | `custom/da62/fuel_right_detent`: right FUEL SELECTOR, ON when the lever leaves the detent |
+| 668 | Black lever detent | `custom/da62/fuel_left_detent`: left FUEL SELECTOR, OFF in the detent and ON out of it |
+| 669 | Blue lever detent | `custom/da62/fuel_right_detent`: right FUEL SELECTOR, the same way |
 | 670 | Red lever detent | `custom/da62/ecu_test_detent`: ECU TEST while held, only on the ground with the parking brake set |
 
 Do not use `sim/autopilot/servos_yawd_trim_off_any` for AP DISC here: it leaves the electric trim switch off, and the DA62
@@ -412,7 +412,7 @@ An ENGINE MASTER stops its engine and feathers the propeller, so T2 does nothing
 engine-out exercise. The space bar toggles the parking brake (`aerobask/parkbrake_tog`). From cold and dark the FUEL
 SELECTORS are OFF: pull the black and blue levers into their detents and out again to set each one to ON, or the engines
 only crank. Going into the detent sets that selector to OFF, but only on the ground with its own engine stopped, because the
-detents can be reached by accident on landing. CROSSFEED stays on the mouse.
+detents can be reached by accident on landing. CROSSFEED stays on the mouse, for the taxi test and single engine operation.
 
 | Axis | Null zone | Response curve |
 |---|---|---|

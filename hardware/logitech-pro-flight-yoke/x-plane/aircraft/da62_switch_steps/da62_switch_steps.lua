@@ -9,6 +9,7 @@
 --   custom/da62/lights_step_on    : next light ON: STROBE -> NAV -> TAXI -> LANDING
 --   custom/da62/lights_step_off   : next light OFF: LANDING -> TAXI -> NAV -> STROBE
 --   custom/da62/start_both        : START LEFT and START RIGHT together while held; an engine already running is left alone
+--   custom/da62/ap_toggle         : autopilot ON; or, when it is ON, AP DISC with the yaw damper off
 --   custom/da62/ecu_test_detent   : ECU TEST of both engines while held, only on the ground with the parking brake set
 --   custom/da62/fuel_left_detent  : left FUEL SELECTOR, OFF in the detent of its power lever and ON out of it
 --   custom/da62/fuel_right_detent : the same for the right engine
@@ -196,23 +197,55 @@ function ecu_test_detent_CMDhandler(phase, duration)
 	end
 end
 
--- Selector positions: 0 = OFF, 1 = ON, 2 = CROSSFEED. A selector in CROSSFEED is left where it is.
-function fuel_left_detent_CMDhandler(phase, duration)
-	find_aerobask()
-	if phase == 0 and simDR_on_ground == 1 and simDR_engine_running[0] == 0 and da62DR_fuel_L > 0.5 and da62DR_fuel_L < 1.5 then
-		da62CMD_fuel_L_dn:once()
-	elseif phase == 2 and da62DR_fuel_L < 0.5 then
-		da62CMD_fuel_L_up:once()
+-- Selector positions in the model: 0 = OFF, 1 = CROSSFEED, 2 = ON.
+local FUEL_STEP_S = 0.3		-- time for the model to move a selector by one position
+
+local fuel = { {wait = 0}, {wait = 0} }		-- per engine: target = position to reach
+
+local function fuel_position(n)
+	if n == 1 then return da62DR_fuel_L else return da62DR_fuel_R end
+end
+
+local function fuel_step(n, up)
+	if n == 1 then
+		if up then da62CMD_fuel_L_up:once() else da62CMD_fuel_L_dn:once() end
+	else
+		if up then da62CMD_fuel_R_up:once() else da62CMD_fuel_R_dn:once() end
 	end
 end
 
-function fuel_right_detent_CMDhandler(phase, duration)
+-- The selectors move only when a lever enters or leaves its detent, so CROSSFEED stays available with the mouse.
+function update_fuel_selectors()
 	find_aerobask()
-	if phase == 0 and simDR_on_ground == 1 and simDR_engine_running[1] == 0 and da62DR_fuel_R > 0.5 and da62DR_fuel_R < 1.5 then
-		da62CMD_fuel_R_dn:once()
-	elseif phase == 2 and da62DR_fuel_R < 0.5 then
-		da62CMD_fuel_R_up:once()
+	for n = 1, 2 do
+		local f = fuel[n]
+		local position = fuel_position(n)
+		f.wait = f.wait - SIM_PERIOD
+		if f.target and f.wait <= 0 then
+			if math.abs(position - f.target) < 0.5 then
+				f.target = nil
+			else
+				fuel_step(n, position < f.target)
+				f.wait = FUEL_STEP_S
+			end
+		end
 	end
+end
+
+local function fuel_detent(n, phase)
+	if phase == 0 and simDR_on_ground == 1 and simDR_engine_running[n - 1] == 0 then
+		fuel[n].target = 0
+	elseif phase == 2 then
+		fuel[n].target = 2
+	end
+end
+
+function fuel_left_detent_CMDhandler(phase, duration)
+	fuel_detent(1, phase)
+end
+
+function fuel_right_detent_CMDhandler(phase, duration)
+	fuel_detent(2, phase)
 end
 
 -- AP DISC, the red button on the stick: X-Plane's command disconnects the autopilot and interrupts the electric trim
@@ -228,6 +261,28 @@ function ap_disc_after_CMDhandler(phase, duration) end
 
 wrap_command("sim/autopilot/ap_disc_trim_interrupt", ap_disc_before_CMDhandler, ap_disc_after_CMDhandler)
 
+-- D button: one press engages the autopilot, the next one is AP DISC. On the ground it engages only with the parking brake
+-- set, for the test in the checklist, so an extra press on the landing roll does nothing.
+simDR_ap_servos  = find_dataref("sim/cockpit2/autopilot/servos_on")
+simCMD_ap_on     = find_command("sim/autopilot/servos_on")
+simCMD_ap_disc   = find_command("sim/autopilot/ap_disc_trim_interrupt")
+
+local ap_disc_held = false
+
+function ap_toggle_CMDhandler(phase, duration)
+	if phase == 0 then
+		if simDR_ap_servos > 0 then
+			simCMD_ap_disc:start()
+			ap_disc_held = true
+		elseif simDR_on_ground == 0 or simDR_park_brake > 0.5 then
+			simCMD_ap_on:once()
+		end
+	elseif phase == 2 and ap_disc_held then
+		simCMD_ap_disc:stop()
+		ap_disc_held = false
+	end
+end
+
 -- The pitch trim runs at three times the model's rate: 5 s from stop to stop instead of 15 s, the owner's preference.
 local ELEV_TRIM_TIME_S = 5
 simDR_elev_trim_time = find_dataref("sim/aircraft/controls/acf_elev_trim_time")
@@ -238,9 +293,10 @@ function flight_start()
 	simDR_elev_trim_time = ELEV_TRIM_TIME_S
 end
 
+create_command("custom/da62/ap_toggle",         "DA62 autopilot on / AP DISC with yaw damper off", ap_toggle_CMDhandler)
 create_command("custom/da62/ecu_test_detent",   "DA62 ECU TEST both engines while held, parking brake set", ecu_test_detent_CMDhandler)
-create_command("custom/da62/fuel_left_detent",  "DA62 left fuel selector: OFF in the detent, ON out of it",  fuel_left_detent_CMDhandler)
-create_command("custom/da62/fuel_right_detent", "DA62 right fuel selector: OFF in the detent, ON out of it", fuel_right_detent_CMDhandler)
+create_command("custom/da62/fuel_left_detent",  "DA62 left fuel selector: OFF in the detent",  fuel_left_detent_CMDhandler)
+create_command("custom/da62/fuel_right_detent", "DA62 right fuel selector: OFF in the detent", fuel_right_detent_CMDhandler)
 create_command("custom/da62/master_step_on",    "DA62 master: ELECT, ENGINE L, ENGINE R",            master_step_on_CMDhandler)
 create_command("custom/da62/master_step_off",   "DA62 master: ENGINE R, ENGINE L, ELECT (ground)",   master_step_off_CMDhandler)
 create_command("custom/da62/avionics_step_on",  "DA62 avionic master on, then fuel pumps on",        avionics_step_on_CMDhandler)
@@ -248,3 +304,7 @@ create_command("custom/da62/avionics_step_off", "DA62 fuel pumps off, then avion
 create_command("custom/da62/start_both",        "DA62 START LEFT and START RIGHT together, hold",  start_both_CMDhandler)
 create_command("custom/da62/lights_step_on",    "DA62 lights: next ON (strobe, nav, taxi, landing)",  lights_step_on_CMDhandler)
 create_command("custom/da62/lights_step_off",   "DA62 lights: next OFF (landing, taxi, nav, strobe)", lights_step_off_CMDhandler)
+
+function after_physics()
+	update_fuel_selectors()
+end
