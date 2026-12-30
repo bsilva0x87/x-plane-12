@@ -1,12 +1,16 @@
 """Render the aircraft-picker icons in the same style as the stock X-Plane icons.
 
 Run headless after painting:
-  blender -b --factory-startup --python blender_icon.py -- "<aircraft folder>" [--livery "<name>"]
+  blender -b --factory-startup --python blender_icon.py -- "<aircraft folder>" [--livery "<name>"] [--materials]
 
 Front-right three-quarter view from slightly above, transparent background and a faded mirror
 reflection under the aircraft, written to <acf>_icon11.png (800 x 450) and <acf>_icon11_thumb.png
 (174 x 107), both RGBA like the stock icons. With --livery, the livery's textures are used and the
 icons go into the livery folder, where X-Plane looks for them.
+
+With --materials, the exterior takes metalness and gloss per texel from ext_NML.png (the livery's copy,
+else the aircraft's) instead of one constant for the whole surface: blue is metalness and alpha is gloss
+(roughness = 1 - alpha, at least 0.2). The normal map itself is not applied.
 """
 
 import math
@@ -25,6 +29,7 @@ argv = sys.argv[sys.argv.index("--") + 1:]
 aircraft = Path(argv[0])
 acf = next(aircraft.glob("*.acf"))
 LIVERY = argv[argv.index("--livery") + 1] if "--livery" in argv else None
+MATERIALS = "--materials" in argv
 
 
 def texture(obj_path, tex_name):
@@ -43,7 +48,27 @@ bpy.ops.wm.read_factory_settings(use_empty=True)
 scene = bpy.context.scene
 
 
-def load(obj_path, metallic, roughness):
+def material_map(nt, bsdf, path):
+    """Drive Metallic and Roughness from an X-Plane NORMAL_METALNESS map (blue metalness, alpha gloss)."""
+    node = nt.nodes.new("ShaderNodeTexImage")
+    node.image = bpy.data.images.load(str(path))
+    node.image.colorspace_settings.name = "Non-Color"
+    node.image.alpha_mode = "CHANNEL_PACKED"  # alpha is data: keep it from premultiplying blue
+    split = nt.nodes.new("ShaderNodeSeparateColor")
+    nt.links.new(node.outputs["Color"], split.inputs["Color"])
+    nt.links.new(split.outputs["Blue"], bsdf.inputs["Metallic"])
+    rough = nt.nodes.new("ShaderNodeMath")
+    rough.operation = "SUBTRACT"
+    rough.inputs[0].default_value = 1.0
+    nt.links.new(node.outputs["Alpha"], rough.inputs[1])
+    floor = nt.nodes.new("ShaderNodeMath")
+    floor.operation = "MAXIMUM"
+    floor.inputs[1].default_value = 0.2
+    nt.links.new(rough.outputs["Value"], floor.inputs[0])
+    nt.links.new(floor.outputs["Value"], bsdf.inputs["Roughness"])
+
+
+def load(obj_path, metallic, roughness, materials=False):
     tex_name = None
     with open(obj_path, encoding="latin-1") as fh:
         for line in fh:
@@ -71,11 +96,16 @@ def load(obj_path, metallic, roughness):
         mat.node_tree.links.new(tex.outputs["Color"], bsdf.inputs["Base Color"])
     bsdf.inputs["Metallic"].default_value = metallic
     bsdf.inputs["Roughness"].default_value = roughness
+    if materials:
+        nml = texture(obj_path, "ext_NML.png")
+        if not nml:
+            sys.exit(f"--materials: ext_NML.png not found for {obj_path.name}")
+        material_map(mat.node_tree, bsdf, nml)
     ob.data.materials.append(mat)
     return ob
 
 
-parts = [load(aircraft / "objects" / "SR22_exterior.obj", 0.55, 0.38)]
+parts = [load(aircraft / "objects" / "SR22_exterior.obj", 0.55, 0.38, MATERIALS)]
 for name in ("SR22_int1.obj", "SR22_int2.obj"):
     if (aircraft / "objects" / name).exists():
         parts.append(load(aircraft / "objects" / name, 0.0, 0.6))

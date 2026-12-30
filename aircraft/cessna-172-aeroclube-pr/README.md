@@ -1,0 +1,135 @@
+# Cessna 172 Aeroclube do Paraná liveries (PR-JSS and PR-BBE)
+
+Two liveries for the Laminar Research Cessna 172 SP that ships with X-Plane 12, after the training aircraft of the
+Aeroclube do Paraná. They work on all its variants (steam gauges, G1000 and seaplane); flight model, systems and yoke
+scripts stay the stock ones. The club's Cessna 152, with its analog panel, is a separate aircraft in
+[`../cessna-152-aeroclube-pr`](../cessna-152-aeroclube-pr/README.md).
+
+| Livery | Tail | Scheme |
+| --- | --- | --- |
+| **Aeroclube PR-JSS** | PR-JSS | white, blue and yellow, club eagle across a yellow fin |
+| **Aeroclube PR-BBE** | PR-BBE | two greens and white, club name along the fin |
+
+This folder holds **no aircraft files and no textures**: only the scripts that build everything from files already on
+your disk, plus this documentation. See [Copyright and license](#copyright-and-license) below.
+
+## Color schemes
+
+The colors are the paint itself, estimated from photos: sunlit and shaded areas of the same color were compared, so
+they are close matches and not the club's paint codes.
+
+### PR-JSS
+
+| Color | Hex | Where |
+|---|---|---|
+| White | `#FAFAFA` | fuselage, wings, stabilizer |
+| Yellow | `#FAB812` | spinner, top of the cowling, dorsal fin, fin and rudder, wing tip panel, line on the wheel fairings |
+| Blue | `#14347C` | chin, eagle and feathers, band from the belly to the fin, front of the wing tips and wheel fairings |
+| Gold | `#DE9A16` | registration, `INSTRUÇÃO` |
+| Black | `#161416` | club eagle, `AEROCLUBE DO PARANÁ` (outlined in white) and `Cessna` on the tail, `cessna` on the wing tips |
+
+### PR-BBE
+
+| Color | Hex | Where |
+|---|---|---|
+| White | `#FAFAFA` | cabin, eagle panel, feathers, band, wings, all lettering |
+| Green | `#008E32` | chin, doors, rear deck, eagle outline, top of the wheel fairings |
+| Dark green | `#093623` | spinner, top of the cowling, aft fuselage, fin and rudder, wing tips, bottom of the wheel fairings |
+| Yellow | `#E2BE1E` | small warning placard ahead of the registration |
+
+Both share one design: an outlined eagle head on the cowling, facing forward on both sides, whose feathers run back
+over the door, and a band that rises from the belly to the fin. On PR-JSS the feathers are blue on white; on PR-BBE
+they are white on green.
+
+## Build
+
+Requirements: X-Plane 12 with the Laminar Cessna 172 SP, Python 3 with Pillow, numpy and scipy, and Blender for the
+picker icons.
+
+```bash
+python3 -m pip install pillow numpy scipy
+XPLANE_ROOT="$HOME/Library/Application Support/Steam/steamapps/common/X-Plane 12" ./install.sh   # both liveries
+./install.sh pr-bbe                                                                              # one: pr-jss or pr-bbe
+```
+
+For each livery `install.sh`:
+
+1. creates `liveries/Aeroclube <tail>` in the stock Cessna 172 SP folder;
+2. runs `paint_livery.py`, which writes `objects/fuselage.png` (4096 px), and `objects/wings.png` for the wing
+   tips and lamps, and `objects/glass_out.png` with its normal map for the windows; `broken.dds` is copied from the stock
+   `full_white` livery;
+3. runs `blender_render.py --icons` for the picker icons of every variant, in the stock style. `BLENDER`
+   overrides the Blender path; without Blender the liveries show the aircraft's own icon.
+
+Running it again repaints from the stock livery; it never paints on top of its own output, and it changes nothing
+outside the two livery folders.
+
+A livery only changes the paint: ATC keeps using the call sign set for the aircraft in X-Plane (**Customize** in the
+aircraft picker). Set it to `PR-JSS` or `PR-BBE` there if you want them to match.
+
+## How the painting works
+
+The stock `full_white` livery holds only shading, rivets, panel lines and grime, so the new paint is multiplied into it
+and all of that stays visible. Tires, vents and placards keep their stock look.
+
+- `shapes.py`: drawing helpers. A canvas is a side view of one side of the aircraft, in meters (`z` aft and `y` up, as
+  in the OBJ files); the right side is mirrored but its text still reads left to right.
+- `schemes.py`: the two schemes. Colors, curves, positions and lettering are the constants of the `JSS` and `BBE`
+  classes: edit them and run the script again to nudge anything.
+- `spinner_finish.py`: matte paint on the propeller spinner, which the stock normal map makes polished metal. Each club
+  livery gets its own `objects/fuselage_NRM.png`. `GLOSS` and `METALNESS` tune it. The stock liveries keep the metal
+  spinner.
+- `chrome_spinner.py`: optional, and not part of `install.sh`. See below.
+- `glass.py`: windows and lamps, the same on both liveries. The panes lose most of the stock gray haze and scratches and
+  reflect a little more; the beacon, navigation, landing, taxi and strobe lenses get deeper color and contrast. `CLEAR`,
+  `REFLECTANCE` and `SCRATCHES` tune the panes. Light output and night textures stay as in the stock aircraft.
+- `paint_livery.py`: finds the 3D point of every texel with `obj8.py` (shared with
+  [`../cirrus-sr22-flyuni`](../cirrus-sr22-flyuni/README.md)) and takes its color from the side view.
+
+## Chrome spinner on `old_style`
+
+The spinner of the stock `old_style` livery is red metal. `chrome_spinner.py` makes it silver chrome, by copying the
+light gray spinner of `full_white` into its texture. Unlike everything else here, it changes a stock file, so keep a copy
+of the original outside the aircraft folder, and run it with X-Plane closed:
+
+```bash
+XP="$HOME/Library/Application Support/Steam/steamapps/common/X-Plane 12"
+python3 chrome_spinner.py "$XP/Aircraft/Laminar Research/Cessna 172 SP" --backup "$HOME/old_style-fuselage.dds"
+```
+
+An X-Plane update, or **Verify integrity of files** in Steam, brings the red spinner back. Run the script again if so.
+
+## Differences from the real aircraft
+
+- The photos show Cessna 150/152s. Every shape was fitted to the longer 172 through common landmarks (spinner,
+  windshield, door, strut, tail), so proportions differ slightly, and the badge on the door reads `CESSNA 172`.
+- The photos show one side of each aircraft: the left of PR-JSS and the right of PR-BBE. The other side is mirrored.
+- The eagle on the fin of PR-JSS was traced from a photo of the tail. The gap in its feathers follows the hinge line of
+  the 172 rudder.
+- The `Cessna` title on the rudder of PR-JSS is an approximation in a system font.
+
+## Review in Blender
+
+```bash
+blender -b --factory-startup --python blender_render.py -- \
+  "$XPLANE_ROOT/Aircraft/Laminar Research/Cessna 172 SP" "Aeroclube PR-JSS" --review /tmp/c172-review
+```
+
+It renders both sides, the three-quarter views, top, belly and close-ups of the cowling, tail, wing tips, windows and lamps. Add
+`--only left,tail_left` to render some of them. On macOS, `blender` is
+`/Applications/Blender.app/Contents/MacOS/Blender`.
+
+## Copyright and license
+
+- **Scripts and documentation in this folder:** © the PP-A contributors, licensed [CC BY-NC-SA 4.0](LICENSE.md). You
+  may share and adapt them with credit, under the same license, and **never for commercial purposes**.
+- **The aircraft** (model, textures, liveries, flight model, sounds, manuals) is © Laminar Research and is not
+  included. A livery built with these scripts is a derivative of the Laminar textures: keep it for personal use and do
+  not redistribute it.
+- **Aeroclube do Paraná name, logo and paint schemes** belong to their owner. The logo is read from
+  `resources/branding/` under the terms described there. The liveries are a non-commercial tribute for flight-simulator
+  use, with no affiliation with or endorsement by the club.
+- **Cessna and Skyhawk** are marks of Textron Aviation; the titles are drawn with generic lettering.
+- **Registrations PR-JSS and PR-BBE** are used only to match the real aircraft the schemes are based on.
+
+Simulation use only: nothing here is valid for real flight operations.

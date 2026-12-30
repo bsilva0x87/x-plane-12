@@ -26,10 +26,10 @@ the Claude Code skills used to maintain it.
 | `resources/SBBI/` | Flight plans (`.fms`) and situations (`.sit`) for SBBI |
 | `resources/ortho4xp/` | Recipe to rebuild the Curitiba, Ponta Grossa and Paranaguá orthophotos with Ortho4XP |
 | `resources/campo-largo-balloons/` | Script that limits hot air balloons to Campo Largo in the morning |
-| `resources/branding/` | Aeroclube do Paraná logo used by the checklists |
-| `plugins/` | Plugins and scenery of the reference setup, plus base setup |
+| `resources/branding/` | Aeroclube do Paraná logo used by the checklists and the C172 liveries |
+| `plugins/` | Plugins and scenery of the reference setup, plus base setup; source of the Reset Flight plugin (`reset-flight/`) |
 | `hardware/` | Controller configs and setup (Logitech/Saitek Pro Flight Yoke) |
-| `aircraft/` | Liveries for stock X-Plane aircraft, painted by script (`cirrus-sr22-flyuni/`: FlyUni PR-LIB and PR-CPD on the SR22) |
+| `aircraft/` | Liveries and a derived aircraft, built by script from stock X-Plane aircraft (`cirrus-sr22-flyuni/`: FlyUni PR-LIB and PR-CPD, plus PP-CPM and PR-BMD, on the SR22; `cessna-172-aeroclube-pr/`: Aeroclube do Paraná PR-JSS and PR-BBE on the C172; `cessna-152-aeroclube-pr/`: a Cessna 152 with analog panel and the PP-PHM and PR-ACP liveries), plus a script that paints PS-RTE on the payware Aerobask DA62 you own (`diamond-da62-ps-rte/`, no aircraft files) |
 | `docs/` | Setup guides (graphics settings for Apple Silicon at 1080p, add-on aircraft in `docs/add-on-aircraft.md`) |
 | `REQUIREMENTS.md` | Minimum and recommended hardware and software |
 | `AGENTS.md` | Project rules for contributors and coding agents (`CLAUDE.md` imports it) |

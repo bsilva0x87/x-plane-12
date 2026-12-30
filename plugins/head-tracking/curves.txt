@@ -1,0 +1,15 @@
+# How far the view moves for each head movement, measured from the pose that W or the center command makes neutral.
+# Each line is a movement, then pairs of head and view values: degrees for turning, centimeters for moving.
+# Before the first pair the view stays still; after the last one it stops there.
+# Turn the head tracking off and on to load changes.
+
+yaw       2  0   10 10   20 30   40 90
+up        2  0   10  8   20 20   30 28
+down      2  0    6  6   12 24   20 48   28 66
+sideways  1  0   15 14
+vertical  1  0   10  6
+forward   2  0   20 33
+back      2  0   20 40
+
+# 1 is the tuned value. Higher is steadier and slower, lower is faster and shakes more (0.2 to 5).
+smoothing 1

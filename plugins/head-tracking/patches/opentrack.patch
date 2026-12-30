@@ -1,0 +1,45 @@
+diff --git a/cmake/opentrack-qt.cmake b/cmake/opentrack-qt.cmake
+index 00a3585..1fc89c1 100644
+--- a/cmake/opentrack-qt.cmake
++++ b/cmake/opentrack-qt.cmake
+@@ -3,10 +3,6 @@ set(qt-required-components Core Network Widgets LinguistTools Gui)
+ set(qt-optional-components SerialPort)
+ set(qt-imported-targets Qt6::Core Qt6::Gui Qt6::Network Qt6::Widgets)
+ set(qt-no-install-imported-targets Qt6::GuiPrivate)
+-if(APPLE)
+-    list(APPEND qt-required-components Multimedia)
+-    list(APPEND qt-imported-targets Qt6::Multimedia)
+-endif()
+ find_package(Qt6 REQUIRED QUIET)
+ if(TRUE OR NOT APPLE AND NOT WINDOWS)
+     set(QT_NO_PRIVATE_MODULE_WARNING ON)
+diff --git a/options/globals.cpp b/options/globals.cpp
+index 39eb601..f018003 100644
+--- a/options/globals.cpp
++++ b/options/globals.cpp
+@@ -169,7 +169,12 @@ fail:   constexpr const char* subdir = "ini";
+     }
+     else
+     {
++#ifdef __APPLE__
++        // Not the Documents folder, which needs its own privacy permission.
++        QString dir = QStandardPaths::writableLocation(QStandardPaths::GenericDataLocation);
++#else
+         QString dir = QStandardPaths::standardLocations(QStandardPaths::DocumentsLocation).value(0, QString());
++#endif
+         if (dir.isEmpty())
+             goto fail;
+         const QString fmt = QStringLiteral("%1/%2");
+diff --git a/tracker-neuralnet/CMakeLists.txt b/tracker-neuralnet/CMakeLists.txt
+index 8347c28..5758423 100644
+--- a/tracker-neuralnet/CMakeLists.txt
++++ b/tracker-neuralnet/CMakeLists.txt
+@@ -35,7 +35,7 @@ if(OpenCV_FOUND AND ONNXRuntime_FOUND AND OpenMP_FOUND)
+         )
+ 
+     # OpenMP::OpenMP_CXX doesn't set up the -fopenmp linking option, so set it up ourselves.
+-    if(NOT MSVC)
++    if(NOT MSVC AND NOT APPLE)
+         target_link_options(${self} PUBLIC ${OpenMP_CXX_FLAGS})
+     endif()
+ 

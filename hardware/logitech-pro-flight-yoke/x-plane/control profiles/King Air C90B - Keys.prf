@@ -75,7 +75,7 @@ X <NONE> sim/flight_controls/smoke_toggle
 ; SHIFT sim/flight_controls/drop_tank
 [ SHIFT sim/weapons/weapon_target_down
 ] SHIFT sim/weapons/weapon_target_up
-Space <NONE> sim/flight_controls/park_brake_valve_toggle
+Space <NONE> custom/be9l/park_brake_toggle
 S CTRL sim/ground_ops/service_plane
 9 CTRL sim/radios/nav1_standy_flip
 0 CTRL sim/radios/nav2_standy_flip
@@ -104,6 +104,8 @@ R OPTION sim/replay/replay_toggle
 Return <NONE> sim/operation/contact_atc
 Y <NONE> sim/operation/toggle_yoke
 ; CTRL sim/operation/reset_flight
+Return OPTION custom/flight/quick_reset Reset Flight, without reloading
+H OPTION custom/head_tracking/toggle Head tracking: on or off
 C <NONE> sim/view/free_camera
 W <NONE> sim/view/default_view
 W OPTION sim/view/forward_with_2d_panel

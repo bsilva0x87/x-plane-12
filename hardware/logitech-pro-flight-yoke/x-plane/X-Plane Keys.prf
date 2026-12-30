@@ -104,6 +104,7 @@ R OPTION sim/replay/replay_toggle
 Return <NONE> sim/operation/contact_atc
 Y <NONE> sim/operation/toggle_yoke
 ; CTRL sim/operation/reset_flight
+Return OPTION custom/flight/quick_reset Reset Flight, without reloading
 C <NONE> sim/view/free_camera
 W <NONE> sim/view/default_view
 W OPTION sim/view/forward_with_2d_panel

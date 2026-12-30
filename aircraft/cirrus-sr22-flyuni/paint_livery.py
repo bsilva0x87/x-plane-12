@@ -20,6 +20,7 @@ the texture through the 3D position of every texel. See README.md for the full p
 from __future__ import annotations
 
 import argparse
+import os
 import shutil
 import subprocess
 import sys
@@ -88,6 +89,17 @@ def clone_texture(src, dst):
                                                    capture_output=True).returncode == 0:
         return
     shutil.copy2(src, dst)
+
+
+def base_objects(aircraft, base_livery):
+    """The objects folder of a stock base livery: in the aircraft's liveries, else in the reserve that
+    gray_only.sh moves the stock liveries to (SR22_RESERVE)."""
+    reserve = Path(os.environ.get("SR22_RESERVE") or Path.home() / "X-Plane 12 Reserva" / "Cirrus SR22")
+    places = [root / "liveries" / base_livery / "objects" for root in (aircraft, reserve)]
+    for place in places:
+        if all((place / name).is_file() for name in ("ext.png", "ext_NML.png", "int1.png")):
+            return place
+    raise SystemExit(f"base livery '{base_livery}' not found in {places[0]} or {places[1]}")
 
 
 def font(path_candidates, style_words, size):
@@ -409,9 +421,7 @@ def paint(aircraft, logo, base_livery, cache=None, livery=None):
     objects = aircraft / "objects"
     out_dir = aircraft / "liveries" / livery / "objects" if livery else objects
     out_dir.mkdir(parents=True, exist_ok=True)
-    base_dir = aircraft / "liveries" / base_livery / "objects"
-    if not base_dir.exists():
-        raise SystemExit(f"base livery not found: {base_dir}")
+    base_dir = base_objects(aircraft, base_livery)
     tex = Image.open(base_dir / "ext.png").convert("RGBA")
     size = tex.width
     print("reading", objects / "SR22_exterior.obj")

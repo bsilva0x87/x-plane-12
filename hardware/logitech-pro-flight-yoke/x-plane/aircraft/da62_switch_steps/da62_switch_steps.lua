@@ -1,0 +1,250 @@
+--
+-- Step-by-step switch commands for the Aerobask Diamond DA62 (two AE330 diesels), for yoke buttons.
+-- Every sequence follows the order of the aircraft's normal checklist (manuals/ folder), one switch per press.
+--
+--   custom/da62/master_step_on    : ELECT. MASTER -> ENGINE MASTER L -> ENGINE MASTER R (next one that is OFF)
+--   custom/da62/master_step_off   : ENGINE MASTER R -> ENGINE MASTER L -> ELECT. MASTER (on the ground only)
+--   custom/da62/avionics_step_on  : AVIONIC MASTER -> both FUEL PUMPS (before take-off)
+--   custom/da62/avionics_step_off : both FUEL PUMPS (after take-off) -> AVIONIC MASTER (on the ground only)
+--   custom/da62/lights_step_on    : next light ON: STROBE -> NAV -> TAXI -> LANDING
+--   custom/da62/lights_step_off   : next light OFF: LANDING -> TAXI -> NAV -> STROBE
+--   custom/da62/start_both        : START LEFT and START RIGHT together while held; an engine already running is left alone
+--   custom/da62/ecu_test_detent   : ECU TEST of both engines while held, only on the ground with the parking brake set
+--   custom/da62/fuel_left_detent  : left FUEL SELECTOR, OFF in the detent of its power lever and ON out of it
+--   custom/da62/fuel_right_detent : the same for the right engine
+--
+-- The last three are on the lever detents, which can be reached by accident on landing. So a FUEL SELECTOR goes OFF only
+-- on the ground and with its own engine stopped.
+--
+-- An ENGINE MASTER stops its engine and feathers the propeller, so the buttons never turn one off in flight, and
+-- neither the electric nor the avionic master. For an engine-out exercise use the switch in the cockpit.
+-- The alternators stay ON in the checklist; the first press of master_step_on also turns on any that is OFF.
+-- The aircraft has no beacon: the strobes are its anti-collision lights.
+--
+
+simDR_battery_on   = find_dataref("sim/cockpit2/electrical/battery_on")
+simDR_generator_on = find_dataref("sim/cockpit2/electrical/generator_on")
+simDR_avionics_on  = find_dataref("sim/cockpit2/switches/avionics_power_on")
+simDR_strobe_on    = find_dataref("sim/cockpit2/switches/strobe_lights_on")
+simDR_nav_on       = find_dataref("sim/cockpit2/switches/navigation_lights_on")
+simDR_taxi_on      = find_dataref("sim/cockpit2/switches/taxi_light_on")
+simDR_landing_on   = find_dataref("sim/cockpit2/switches/landing_lights_on")
+simDR_engine_running = find_dataref("sim/flightmodel/engine/ENGN_running")
+simDR_park_brake   = find_dataref("sim/flightmodel/controls/parkbrake")
+simDR_on_ground    = find_dataref("sim/flightmodel/failures/onground_any")
+
+simCMD_battery_on      = find_command("sim/electrical/battery_1_on")
+simCMD_battery_off     = find_command("sim/electrical/battery_1_off")
+simCMD_generator_1_on  = find_command("sim/electrical/generator_1_on")
+simCMD_generator_2_on  = find_command("sim/electrical/generator_2_on")
+simCMD_avionics_on     = find_command("sim/systems/avionics_on")
+simCMD_avionics_off    = find_command("sim/systems/avionics_off")
+simCMD_strobe_on       = find_command("sim/lights/strobe_lights_on")
+simCMD_strobe_off      = find_command("sim/lights/strobe_lights_off")
+simCMD_nav_on          = find_command("sim/lights/nav_lights_on")
+simCMD_nav_off         = find_command("sim/lights/nav_lights_off")
+simCMD_taxi_on         = find_command("sim/lights/taxi_lights_on")
+simCMD_taxi_off        = find_command("sim/lights/taxi_lights_off")
+simCMD_landing_on      = find_command("sim/lights/landing_lights_on")
+simCMD_landing_off     = find_command("sim/lights/landing_lights_off")
+simCMD_starter_L       = find_command("sim/starters/engage_starter_1")
+simCMD_starter_R       = find_command("sim/starters/engage_starter_2")
+
+-- The engine masters and fuel pumps belong to the aircraft's SASL plugin. They are looked up on first use, so the
+-- load order of the two plugins does not matter.
+da62DR_master_L = nil
+
+local function find_aerobask()
+	if da62DR_master_L == nil then
+		da62DR_master_L    = find_dataref("aerobask/eng/sw_master1")
+		da62DR_master_R    = find_dataref("aerobask/eng/sw_master2")
+		da62DR_pump_L      = find_dataref("aerobask/eng/sw_fuel_pump1")
+		da62DR_pump_R      = find_dataref("aerobask/eng/sw_fuel_pump2")
+		da62CMD_master_L_up = find_command("aerobask/eng/master1_up")
+		da62CMD_master_L_dn = find_command("aerobask/eng/master1_dn")
+		da62CMD_master_R_up = find_command("aerobask/eng/master2_up")
+		da62CMD_master_R_dn = find_command("aerobask/eng/master2_dn")
+		da62CMD_pump_L_on  = find_command("aerobask/eng/fuel_pump1_on")
+		da62CMD_pump_L_off = find_command("aerobask/eng/fuel_pump1_off")
+		da62CMD_pump_R_on  = find_command("aerobask/eng/fuel_pump2_on")
+		da62CMD_pump_R_off = find_command("aerobask/eng/fuel_pump2_off")
+		da62DR_fuel_L      = find_dataref("aerobask/eng/sw_fuel_lever1")
+		da62DR_fuel_R      = find_dataref("aerobask/eng/sw_fuel_lever2")
+		da62CMD_fuel_L_up  = find_command("aerobask/eng/fuel_lever1_up")
+		da62CMD_fuel_L_dn  = find_command("aerobask/eng/fuel_lever1_dn")
+		da62CMD_fuel_R_up  = find_command("aerobask/eng/fuel_lever2_up")
+		da62CMD_fuel_R_dn  = find_command("aerobask/eng/fuel_lever2_dn")
+		da62CMD_ecu_test   = find_command("aerobask/eng/ecu_test_both")
+	end
+end
+
+function master_step_on_CMDhandler(phase, duration)
+	if phase == 0 then
+		find_aerobask()
+		if simDR_battery_on[0] == 0 then
+			if simDR_generator_on[0] == 0 then simCMD_generator_1_on:once() end
+			if simDR_generator_on[1] == 0 then simCMD_generator_2_on:once() end
+			simCMD_battery_on:once()
+		elseif da62DR_master_L < 0.5 then
+			da62CMD_master_L_up:once()
+		elseif da62DR_master_R < 0.5 then
+			da62CMD_master_R_up:once()
+		end
+	end
+end
+
+function master_step_off_CMDhandler(phase, duration)
+	if phase == 0 and simDR_on_ground == 1 then
+		find_aerobask()
+		if da62DR_master_R > 0.5 then
+			da62CMD_master_R_dn:once()
+		elseif da62DR_master_L > 0.5 then
+			da62CMD_master_L_dn:once()
+		elseif simDR_battery_on[0] == 1 then
+			simCMD_battery_off:once()
+		end
+	end
+end
+
+function avionics_step_on_CMDhandler(phase, duration)
+	if phase == 0 then
+		find_aerobask()
+		if simDR_avionics_on == 0 then
+			simCMD_avionics_on:once()
+		elseif da62DR_pump_L < 0.5 or da62DR_pump_R < 0.5 then
+			da62CMD_pump_L_on:once()
+			da62CMD_pump_R_on:once()
+		end
+	end
+end
+
+function avionics_step_off_CMDhandler(phase, duration)
+	if phase == 0 then
+		find_aerobask()
+		if da62DR_pump_L > 0.5 or da62DR_pump_R > 0.5 then
+			da62CMD_pump_L_off:once()
+			da62CMD_pump_R_off:once()
+		elseif simDR_avionics_on == 1 and simDR_on_ground == 1 then
+			simCMD_avionics_off:once()
+		end
+	end
+end
+
+function lights_step_on_CMDhandler(phase, duration)
+	if phase == 0 then
+		if simDR_strobe_on == 0 then
+			simCMD_strobe_on:once()
+		elseif simDR_nav_on == 0 then
+			simCMD_nav_on:once()
+		elseif simDR_taxi_on == 0 then
+			simCMD_taxi_on:once()
+		elseif simDR_landing_on == 0 then
+			simCMD_landing_on:once()
+		end
+	end
+end
+
+function lights_step_off_CMDhandler(phase, duration)
+	if phase == 0 then
+		if simDR_landing_on == 1 then
+			simCMD_landing_off:once()
+		elseif simDR_taxi_on == 1 then
+			simCMD_taxi_off:once()
+		elseif simDR_nav_on == 1 then
+			simCMD_nav_off:once()
+		elseif simDR_strobe_on == 1 then
+			simCMD_strobe_off:once()
+		end
+	end
+end
+
+-- The checklist starts the engines one at a time, left first; starting both together is the owner's choice. Each
+-- starter is released as soon as its own engine runs, or when the button is.
+local cranking_L, cranking_R = false, false
+
+function start_both_CMDhandler(phase, duration)
+	if phase == 0 then
+		if simDR_engine_running[0] == 0 then
+			simCMD_starter_L:start()
+			cranking_L = true
+		end
+		if simDR_engine_running[1] == 0 then
+			simCMD_starter_R:start()
+			cranking_R = true
+		end
+	end
+	if cranking_L and (phase == 2 or simDR_engine_running[0] == 1) then
+		simCMD_starter_L:stop()
+		cranking_L = false
+	end
+	if cranking_R and (phase == 2 or simDR_engine_running[1] == 1) then
+		simCMD_starter_R:stop()
+		cranking_R = false
+	end
+end
+
+local ecu_testing = false
+
+function ecu_test_detent_CMDhandler(phase, duration)
+	if phase == 0 and simDR_on_ground == 1 and simDR_park_brake > 0.5 then
+		find_aerobask()
+		da62CMD_ecu_test:start()
+		ecu_testing = true
+	elseif phase == 2 and ecu_testing then
+		da62CMD_ecu_test:stop()
+		ecu_testing = false
+	end
+end
+
+-- Selector positions: 0 = OFF, 1 = ON, 2 = CROSSFEED. A selector in CROSSFEED is left where it is.
+function fuel_left_detent_CMDhandler(phase, duration)
+	find_aerobask()
+	if phase == 0 and simDR_on_ground == 1 and simDR_engine_running[0] == 0 and da62DR_fuel_L > 0.5 and da62DR_fuel_L < 1.5 then
+		da62CMD_fuel_L_dn:once()
+	elseif phase == 2 and da62DR_fuel_L < 0.5 then
+		da62CMD_fuel_L_up:once()
+	end
+end
+
+function fuel_right_detent_CMDhandler(phase, duration)
+	find_aerobask()
+	if phase == 0 and simDR_on_ground == 1 and simDR_engine_running[1] == 0 and da62DR_fuel_R > 0.5 and da62DR_fuel_R < 1.5 then
+		da62CMD_fuel_R_dn:once()
+	elseif phase == 2 and da62DR_fuel_R < 0.5 then
+		da62CMD_fuel_R_up:once()
+	end
+end
+
+-- AP DISC, the red button on the stick: X-Plane's command disconnects the autopilot and interrupts the electric trim
+-- while held. The yaw damper goes off with it, since the checklist wants both off for take-off and landing.
+simCMD_yaw_damper_off    = find_command("sim/systems/yaw_damper_off")
+simCMD_electric_trim_on  = find_command("sim/autopilot/electric_trim_servo_on")
+
+function ap_disc_before_CMDhandler(phase, duration)
+	if phase == 0 then simCMD_yaw_damper_off:once() end
+end
+
+function ap_disc_after_CMDhandler(phase, duration) end
+
+wrap_command("sim/autopilot/ap_disc_trim_interrupt", ap_disc_before_CMDhandler, ap_disc_after_CMDhandler)
+
+-- The pitch trim runs at three times the model's rate: 5 s from stop to stop instead of 15 s, the owner's preference.
+local ELEV_TRIM_TIME_S = 5
+simDR_elev_trim_time = find_dataref("sim/aircraft/controls/acf_elev_trim_time")
+
+-- The electric trim has no switch in this cockpit. Other commands can leave it off, and the trim buttons then do nothing.
+function flight_start()
+	simCMD_electric_trim_on:once()
+	simDR_elev_trim_time = ELEV_TRIM_TIME_S
+end
+
+create_command("custom/da62/ecu_test_detent",   "DA62 ECU TEST both engines while held, parking brake set", ecu_test_detent_CMDhandler)
+create_command("custom/da62/fuel_left_detent",  "DA62 left fuel selector: OFF in the detent, ON out of it",  fuel_left_detent_CMDhandler)
+create_command("custom/da62/fuel_right_detent", "DA62 right fuel selector: OFF in the detent, ON out of it", fuel_right_detent_CMDhandler)
+create_command("custom/da62/master_step_on",    "DA62 master: ELECT, ENGINE L, ENGINE R",            master_step_on_CMDhandler)
+create_command("custom/da62/master_step_off",   "DA62 master: ENGINE R, ENGINE L, ELECT (ground)",   master_step_off_CMDhandler)
+create_command("custom/da62/avionics_step_on",  "DA62 avionic master on, then fuel pumps on",        avionics_step_on_CMDhandler)
+create_command("custom/da62/avionics_step_off", "DA62 fuel pumps off, then avionic master off (ground)", avionics_step_off_CMDhandler)
+create_command("custom/da62/start_both",        "DA62 START LEFT and START RIGHT together, hold",  start_both_CMDhandler)
+create_command("custom/da62/lights_step_on",    "DA62 lights: next ON (strobe, nav, taxi, landing)",  lights_step_on_CMDhandler)
+create_command("custom/da62/lights_step_off",   "DA62 lights: next OFF (landing, taxi, nav, strobe)", lights_step_off_CMDhandler)
