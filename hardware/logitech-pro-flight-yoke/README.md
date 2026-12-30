@@ -388,7 +388,7 @@ The real airplane has one power lever per engine (FADEC, no propeller or mixture
 | Axis 104 | Right lever (red) | FLAPS selector, three fixed positions: forward quarter UP, middle half T/O, rear quarter LDG |
 | 640–647 | Hat | Look around |
 | 648 | E | ATC push-to-talk |
-| 649 | D | AP DISC (`sim/autopilot/ap_disc_trim_interrupt`): autopilot off, electric trim interrupted while held; the script also turns the yaw damper off |
+| 649 | D | `custom/da62/ap_toggle`: autopilot on; when it is on, AP DISC (autopilot and yaw damper off, electric trim interrupted while held). On the ground it engages only with the parking brake set |
 | 650 / 651 | A1 / A2 | Electric pitch trim, nose down / up, 5 s stop to stop: three times the model's rate, set by `da62_switch_steps.lua` |
 | 652 / 653 | B1 / B2 | Rudder trim left / right (the trim on the centre console) |
 | 654 / 655 | C1 / C2 | Control wheel steering / go-around (on the left power lever in the real airplane) |

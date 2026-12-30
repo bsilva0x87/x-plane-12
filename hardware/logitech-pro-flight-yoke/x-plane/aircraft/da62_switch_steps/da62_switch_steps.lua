@@ -9,6 +9,7 @@
 --   custom/da62/lights_step_on    : next light ON: STROBE -> NAV -> TAXI -> LANDING
 --   custom/da62/lights_step_off   : next light OFF: LANDING -> TAXI -> NAV -> STROBE
 --   custom/da62/start_both        : START LEFT and START RIGHT together while held; an engine already running is left alone
+--   custom/da62/ap_toggle         : autopilot ON; or, when it is ON, AP DISC with the yaw damper off
 --   custom/da62/ecu_test_detent   : ECU TEST of both engines while held, only on the ground with the parking brake set
 --   custom/da62/fuel_left_detent  : left FUEL SELECTOR, OFF in the detent of its power lever. Out of it the lever position
 --                                   selects: ON from 75 %, CROSSFEED below
@@ -283,6 +284,28 @@ function ap_disc_after_CMDhandler(phase, duration) end
 
 wrap_command("sim/autopilot/ap_disc_trim_interrupt", ap_disc_before_CMDhandler, ap_disc_after_CMDhandler)
 
+-- D button: one press engages the autopilot, the next one is AP DISC. On the ground it engages only with the parking brake
+-- set, for the test in the checklist, so an extra press on the landing roll does nothing.
+simDR_ap_servos  = find_dataref("sim/cockpit2/autopilot/servos_on")
+simCMD_ap_on     = find_command("sim/autopilot/servos_on")
+simCMD_ap_disc   = find_command("sim/autopilot/ap_disc_trim_interrupt")
+
+local ap_disc_held = false
+
+function ap_toggle_CMDhandler(phase, duration)
+	if phase == 0 then
+		if simDR_ap_servos > 0 then
+			simCMD_ap_disc:start()
+			ap_disc_held = true
+		elseif simDR_on_ground == 0 or simDR_park_brake > 0.5 then
+			simCMD_ap_on:once()
+		end
+	elseif phase == 2 and ap_disc_held then
+		simCMD_ap_disc:stop()
+		ap_disc_held = false
+	end
+end
+
 -- The pitch trim runs at three times the model's rate: 5 s from stop to stop instead of 15 s, the owner's preference.
 local ELEV_TRIM_TIME_S = 5
 simDR_elev_trim_time = find_dataref("sim/aircraft/controls/acf_elev_trim_time")
@@ -293,6 +316,7 @@ function flight_start()
 	simDR_elev_trim_time = ELEV_TRIM_TIME_S
 end
 
+create_command("custom/da62/ap_toggle",         "DA62 autopilot on / AP DISC with yaw damper off", ap_toggle_CMDhandler)
 create_command("custom/da62/ecu_test_detent",   "DA62 ECU TEST both engines while held, parking brake set", ecu_test_detent_CMDhandler)
 create_command("custom/da62/fuel_left_detent",  "DA62 left fuel selector: OFF in the detent",  fuel_left_detent_CMDhandler)
 create_command("custom/da62/fuel_right_detent", "DA62 right fuel selector: OFF in the detent", fuel_right_detent_CMDhandler)
