@@ -401,17 +401,18 @@ The real airplane has one power lever per engine (FADEC, no propeller or mixture
 | 665 | T4 | `custom/da62/avionics_step_off`: both FUEL PUMPS → AVIONIC MASTER (the master on the ground only) |
 | 666 / 667 | T5 / T6 | `lights_step_on`: strobe → nav → taxi → landing / `lights_step_off`: the reverse |
 | 656 / 657 / 658 | Mode dial | Left window / default view / right window |
-| 668 | Black lever detent | `custom/da62/park_brake_detent`: parking brake on / off, only when stopped on the ground |
-| 669 | Blue lever detent | `custom/da62/ecu_test_detent`: ECU TEST while held, only on the ground with the parking brake set |
-| 670 | Red lever detent | `custom/da62/fuel_selectors_toggle`: both FUEL SELECTORS ON; or OFF, only with both engines stopped |
+| 668 | Black lever detent | `custom/da62/fuel_left_detent`: left FUEL SELECTOR, ON when the lever leaves the detent |
+| 669 | Blue lever detent | `custom/da62/fuel_right_detent`: right FUEL SELECTOR, ON when the lever leaves the detent |
+| 670 | Red lever detent | `custom/da62/ecu_test_detent`: ECU TEST while held, only on the ground with the parking brake set |
 
 Do not use `sim/autopilot/servos_yawd_trim_off_any` for AP DISC here: it leaves the electric trim switch off, and the DA62
 cockpit has no switch to turn it back on, so A1/A2 stop working. The script also turns that switch on at every flight start.
 
 An ENGINE MASTER stops its engine and feathers the propeller, so T2 does nothing in flight; use the cockpit switch for an
 engine-out exercise. The space bar toggles the parking brake (`aerobask/parkbrake_tog`). From cold and dark the FUEL
-SELECTORS are OFF: pull the red lever once through its detent to set both to ON, as the checklist asks, or the engines only
-crank. CROSSFEED stays on the mouse. The detents can be reached by accident on landing, hence their conditions.
+SELECTORS are OFF: pull the black and blue levers into their detents and out again to set each one to ON, or the engines
+only crank. Going into the detent sets that selector to OFF, but only on the ground with its own engine stopped, because the
+detents can be reached by accident on landing. CROSSFEED stays on the mouse.
 
 | Axis | Null zone | Response curve |
 |---|---|---|

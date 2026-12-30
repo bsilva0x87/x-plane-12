@@ -9,11 +9,12 @@
 --   custom/da62/lights_step_on    : next light ON: STROBE -> NAV -> TAXI -> LANDING
 --   custom/da62/lights_step_off   : next light OFF: LANDING -> TAXI -> NAV -> STROBE
 --   custom/da62/start_both        : START LEFT and START RIGHT together while held; an engine already running is left alone
---   custom/da62/park_brake_detent : parking brake set / released, only when stopped on the ground
 --   custom/da62/ecu_test_detent   : ECU TEST of both engines while held, only on the ground with the parking brake set
---   custom/da62/fuel_selectors_toggle : both FUEL SELECTORS ON; or OFF, only with both engines stopped
+--   custom/da62/fuel_left_detent  : left FUEL SELECTOR, OFF in the detent of its power lever and ON out of it
+--   custom/da62/fuel_right_detent : the same for the right engine
 --
--- The last three are on the lever detents, which can be reached by accident on landing, hence their conditions.
+-- The last three are on the lever detents, which can be reached by accident on landing. So a FUEL SELECTOR goes OFF only
+-- on the ground and with its own engine stopped.
 --
 -- An ENGINE MASTER stops its engine and feathers the propeller, so the buttons never turn one off in flight, and
 -- neither the electric nor the avionic master. For an engine-out exercise use the switch in the cockpit.
@@ -29,7 +30,6 @@ simDR_nav_on       = find_dataref("sim/cockpit2/switches/navigation_lights_on")
 simDR_taxi_on      = find_dataref("sim/cockpit2/switches/taxi_light_on")
 simDR_landing_on   = find_dataref("sim/cockpit2/switches/landing_lights_on")
 simDR_engine_running = find_dataref("sim/flightmodel/engine/ENGN_running")
-simDR_groundspeed  = find_dataref("sim/flightmodel/position/groundspeed")
 simDR_park_brake   = find_dataref("sim/flightmodel/controls/parkbrake")
 simDR_on_ground    = find_dataref("sim/flightmodel/failures/onground_any")
 
@@ -75,7 +75,6 @@ local function find_aerobask()
 		da62CMD_fuel_R_up  = find_command("aerobask/eng/fuel_lever2_up")
 		da62CMD_fuel_R_dn  = find_command("aerobask/eng/fuel_lever2_dn")
 		da62CMD_ecu_test   = find_command("aerobask/eng/ecu_test_both")
-		da62CMD_park_brake = find_command("aerobask/parkbrake_tog")
 	end
 end
 
@@ -184,15 +183,6 @@ function start_both_CMDhandler(phase, duration)
 	end
 end
 
-local STOPPED_MS = 0.5
-
-function park_brake_detent_CMDhandler(phase, duration)
-	if phase == 0 and simDR_on_ground == 1 and simDR_groundspeed < STOPPED_MS then
-		find_aerobask()
-		da62CMD_park_brake:once()
-	end
-end
-
 local ecu_testing = false
 
 function ecu_test_detent_CMDhandler(phase, duration)
@@ -207,16 +197,21 @@ function ecu_test_detent_CMDhandler(phase, duration)
 end
 
 -- Selector positions: 0 = OFF, 1 = ON, 2 = CROSSFEED. A selector in CROSSFEED is left where it is.
-function fuel_selectors_toggle_CMDhandler(phase, duration)
-	if phase == 0 then
-		find_aerobask()
-		if da62DR_fuel_L < 0.5 or da62DR_fuel_R < 0.5 then
-			if da62DR_fuel_L < 0.5 then da62CMD_fuel_L_up:once() end
-			if da62DR_fuel_R < 0.5 then da62CMD_fuel_R_up:once() end
-		elseif simDR_engine_running[0] == 0 and simDR_engine_running[1] == 0 and da62DR_fuel_L < 1.5 and da62DR_fuel_R < 1.5 then
-			da62CMD_fuel_L_dn:once()
-			da62CMD_fuel_R_dn:once()
-		end
+function fuel_left_detent_CMDhandler(phase, duration)
+	find_aerobask()
+	if phase == 0 and simDR_on_ground == 1 and simDR_engine_running[0] == 0 and da62DR_fuel_L > 0.5 and da62DR_fuel_L < 1.5 then
+		da62CMD_fuel_L_dn:once()
+	elseif phase == 2 and da62DR_fuel_L < 0.5 then
+		da62CMD_fuel_L_up:once()
+	end
+end
+
+function fuel_right_detent_CMDhandler(phase, duration)
+	find_aerobask()
+	if phase == 0 and simDR_on_ground == 1 and simDR_engine_running[1] == 0 and da62DR_fuel_R > 0.5 and da62DR_fuel_R < 1.5 then
+		da62CMD_fuel_R_dn:once()
+	elseif phase == 2 and da62DR_fuel_R < 0.5 then
+		da62CMD_fuel_R_up:once()
 	end
 end
 
@@ -243,9 +238,9 @@ function flight_start()
 	simDR_elev_trim_time = ELEV_TRIM_TIME_S
 end
 
-create_command("custom/da62/park_brake_detent", "DA62 parking brake on / off, stopped on the ground only", park_brake_detent_CMDhandler)
 create_command("custom/da62/ecu_test_detent",   "DA62 ECU TEST both engines while held, parking brake set", ecu_test_detent_CMDhandler)
-create_command("custom/da62/fuel_selectors_toggle", "DA62 fuel selectors ON / OFF (OFF with the engines stopped)", fuel_selectors_toggle_CMDhandler)
+create_command("custom/da62/fuel_left_detent",  "DA62 left fuel selector: OFF in the detent, ON out of it",  fuel_left_detent_CMDhandler)
+create_command("custom/da62/fuel_right_detent", "DA62 right fuel selector: OFF in the detent, ON out of it", fuel_right_detent_CMDhandler)
 create_command("custom/da62/master_step_on",    "DA62 master: ELECT, ENGINE L, ENGINE R",            master_step_on_CMDhandler)
 create_command("custom/da62/master_step_off",   "DA62 master: ENGINE R, ENGINE L, ELECT (ground)",   master_step_off_CMDhandler)
 create_command("custom/da62/avionics_step_on",  "DA62 avionic master on, then fuel pumps on",        avionics_step_on_CMDhandler)
