@@ -13,7 +13,7 @@
 --   custom/da62/ecu_test_detent   : ECU TEST of both engines while held, only on the ground with the parking brake set
 --   custom/da62/fuel_left_on      : left FUEL SELECTOR ON with its red lock closed
 --   custom/da62/fuel_right_on     : the same for the right engine
---   custom/da62/fuel_left_detent  : left FUEL SELECTOR in CROSSFEED while its power lever is in the detent, ON out of it
+--   custom/da62/fuel_left_detent  : left FUEL SELECTOR in CROSSFEED while its power lever is in the detent, taxiing out only; ON out of it
 --   custom/da62/fuel_right_detent : the same for the right engine
 --
 -- The last two are on the lever detents, which can be reached by accident on landing, so they never select OFF. That takes
@@ -35,6 +35,7 @@ simDR_landing_on   = find_dataref("sim/cockpit2/switches/landing_lights_on")
 simDR_engine_running = find_dataref("sim/flightmodel/engine/ENGN_running")
 simDR_park_brake   = find_dataref("sim/flightmodel/controls/parkbrake")
 simDR_on_ground    = find_dataref("sim/flightmodel/failures/onground_any")
+simDR_groundspeed  = find_dataref("sim/flightmodel/position/groundspeed")
 
 simCMD_battery_on      = find_command("sim/electrical/battery_1_on")
 simCMD_battery_off     = find_command("sim/electrical/battery_1_off")
@@ -242,9 +243,32 @@ function update_fuel_selectors()
 	end
 end
 
+-- The checklist allows CROSSFEED on both engines only for the taxi test before take-off, and asks for ON on landing, so the
+-- detents select it only on the ground, at taxi speed, and not after a flight until the airplane is parked, engines stopped.
+local TAXI_MAX_MS = 15		-- about 30 kt
+local AIRBORNE_S  = 3		-- longer than the airplane takes to settle on its wheels after loading
+local airborne_time = 0
+local flown = false
+
+local function watch_flight()
+	if simDR_on_ground == 0 then
+		airborne_time = airborne_time + SIM_PERIOD
+		if airborne_time > AIRBORNE_S then flown = true end
+	else
+		airborne_time = 0
+		if flown and simDR_groundspeed < 1 and simDR_engine_running[0] == 0 and simDR_engine_running[1] == 0 then
+			flown = false
+		end
+	end
+end
+
+local function taxiing_out()
+	return simDR_on_ground == 1 and simDR_groundspeed < TAXI_MAX_MS and not flown
+end
+
 local function fuel_detent(n, phase)
 	if phase == 0 then
-		fuel[n].target = 1
+		if taxiing_out() then fuel[n].target = 1 end
 	elseif phase == 2 then
 		fuel[n].target = 2
 	end
@@ -317,6 +341,8 @@ simDR_elev_trim_time = find_dataref("sim/aircraft/controls/acf_elev_trim_time")
 
 -- The electric trim has no switch in this cockpit. Other commands can leave it off, and the trim buttons then do nothing.
 function flight_start()
+	airborne_time = 0
+	flown = false
 	simCMD_electric_trim_on:once()
 	simDR_elev_trim_time = ELEV_TRIM_TIME_S
 end
@@ -350,6 +376,7 @@ function update_flight_id()
 end
 
 function after_physics()
+	watch_flight()
 	update_fuel_selectors()
 	update_flight_id()
 end

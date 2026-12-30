@@ -402,7 +402,7 @@ The real airplane has one power lever per engine (FADEC, no propeller or mixture
 | 665 | T4 | `custom/da62/avionics_step_off`: both FUEL PUMPS → AVIONIC MASTER (the master on the ground only) |
 | 666 / 667 | T5 / T6 | `lights_step_on`: strobe → nav → taxi → landing / `lights_step_off`: the reverse |
 | 656 / 657 / 658 | Mode dial | Left window / default view / right window |
-| 668 | Black lever detent | `custom/da62/fuel_left_detent`: left FUEL SELECTOR, CROSSFEED in the detent and ON out of it |
+| 668 | Black lever detent | `custom/da62/fuel_left_detent`: left FUEL SELECTOR, CROSSFEED in the detent while taxiing out, ON out of it |
 | 669 | Blue lever detent | `custom/da62/fuel_right_detent`: right FUEL SELECTOR, the same way |
 | 670 | Red lever detent | `custom/da62/ecu_test_detent`: ECU TEST while held, only on the ground with the parking brake set |
 
@@ -413,7 +413,9 @@ An ENGINE MASTER stops its engine and feathers the propeller, so T2 does nothing
 engine-out exercise. The space bar toggles the parking brake (`aerobask/parkbrake_tog`). From cold and dark the FUEL
 SELECTORS are OFF: press C1 and C2 to set each one to ON, or the engines only crank. The closed red lock then keeps a
 selector from going back past CROSSFEED. OFF takes the mouse: open the lock, then pull the selector back. The checklist
-allows CROSSFEED on both engines only for the taxi test, so do not leave both power levers in their detents.
+allows CROSSFEED on both engines only for the taxi test before take-off and asks for ON on landing. So the detents select it
+only on the ground, below 30 kt, and after a flight not until the airplane is parked with both engines stopped. In flight, for single engine
+operation, CROSSFEED takes the mouse.
 
 The flaps follow whichever moved last, the red lever or B1/B2.
 
