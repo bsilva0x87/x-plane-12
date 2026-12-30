@@ -148,10 +148,10 @@ Numpad-6 CTRL sim/view/quick_look_6_mem
 Numpad-7 CTRL sim/view/quick_look_7_mem
 Numpad-8 CTRL sim/view/quick_look_8_mem
 Numpad-9 CTRL sim/view/quick_look_9_mem
-Left <NONE> sim/general/left
-Right <NONE> sim/general/right
-Up <NONE> sim/general/up
-Down <NONE> sim/general/down
+Left <NONE> custom/da62/view_hat_left DA62 view hat left (arrow key)
+Right <NONE> custom/da62/view_hat_right DA62 view hat right (arrow key)
+Up <NONE> custom/da62/view_hat_up DA62 view hat up (arrow key)
+Down <NONE> custom/da62/view_hat_down DA62 view hat down (arrow key)
 . <NONE> sim/general/forward
 , <NONE> sim/general/backward
 = <NONE> sim/general/zoom_in
