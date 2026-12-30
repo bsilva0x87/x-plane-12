@@ -46,7 +46,7 @@ Slots 0–3 hold other controllers from the reference setup; their identifiers a
 | `x-plane/aircraft/be9l_switch_steps/` | `X-Plane 12/Aircraft/Laminar Research/Beechcraft King Air C90B/plugins/xlua/scripts/` (King Air steps, starts, beta, reverse, feather and fuel cutoff) |
 | `x-plane/aircraft/be9l_default_view/` | the same King Air folder (default view 6 cm higher; delete `pilot_eye_up/` from it if it is there) |
 | `x-plane/aircraft/b58_switch_steps/`, `b58_default_view/` | `X-Plane 12/Aircraft/Laminar Research/Beechcraft Baron 58/plugins/xlua/scripts/` (see the Baron 58 profile below) |
-| `x-plane/aircraft/da62_switch_steps/`, `da62_default_view/`, `yoke_view_dial/` | `X-Plane 12/Aircraft/Aerobask/Diamond DA62/plugins/xlua/scripts/` (see the Diamond DA62 profile below, which adds xlua to the aircraft) |
+| `x-plane/aircraft/da62_switch_steps/`, `da62_arrow_hat/`, `da62_default_view/`, `yoke_view_dial/` | `X-Plane 12/Aircraft/Aerobask/Diamond DA62/plugins/xlua/scripts/` (see the Diamond DA62 profile below, which adds xlua to the aircraft) |
 | `x-plane/aircraft/pilot_eye_up/` | the `plugins/xlua/scripts/` folder of `Cirrus SR22` and `Lancair Evolution` (eye raised three steps so the nose shows) |
 | `x-plane/aircraft/c172_default_view/` | `X-Plane 12/Aircraft/Laminar Research/Cessna 172 SP/plugins/xlua/scripts/` (172SP and G1000: default view 8 cm higher, 4.5° down, 78° wide; delete `pilot_eye_up/` from this folder if it is there) |
 | `x-plane/aircraft/cockpit_defaults/` | `X-Plane 12/Aircraft/Laminar Research/Cessna 172 SP/plugins/xlua/scripts/` (172SP and G1000: local time, °C and a 110 kg pilot at the start of a flight) |
@@ -375,7 +375,7 @@ panel, flight instruments still in view) and 8 cm in the Baron (the nose shows, 
 
 For the payware [Aerobask DA62](https://www.aerobask.com) 12.2r1, installed as `X-Plane 12/Aircraft/Aerobask/Diamond DA62`.
 It ships only a SASL plugin, so the scripts need xlua next to it: copy `init.lua` and `mac_x64/` from
-`Aircraft/Laminar Research/Beechcraft Baron 58/plugins/xlua/` to `Diamond DA62/plugins/xlua/`, then the three script
+`Aircraft/Laminar Research/Beechcraft Baron 58/plugins/xlua/` to `Diamond DA62/plugins/xlua/`, then the four script
 folders to `plugins/xlua/scripts/`. No file of the aircraft changes. Link the profile in **Settings → Joystick →
 profile** with the DA62 loaded.
 
@@ -386,12 +386,13 @@ The real airplane has one power lever per engine (FADEC, no propeller or mixture
 | Axis 102 | Left lever (black) | Left POWER lever (throttle 1) |
 | Axis 103 | Middle lever (blue) | Right POWER lever (throttle 2) |
 | Axis 104 | Right lever (red) | FLAPS selector, three fixed positions: forward quarter UP, middle half T/O, rear quarter LDG |
-| 640–647 | Hat | Look around |
+| 640 / 644 | Hat up / down | Electric pitch trim, nose down / up, 5 s stop to stop: three times the model's rate, set by `da62_switch_steps.lua` |
+| 646 / 642 | Hat left / right | Rudder trim left / right (the trim on the centre console) |
 | 648 | E | ATC push-to-talk |
-| 649 | D | `custom/da62/ap_toggle`: autopilot on; when it is on, AP DISC (autopilot and yaw damper off, electric trim interrupted while held). On the ground it engages only with the parking brake set |
-| 650 / 651 | A1 / A2 | Electric pitch trim, nose down / up, 5 s stop to stop: three times the model's rate, set by `da62_switch_steps.lua` |
-| 652 / 653 | B1 / B2 | Rudder trim left / right (the trim on the centre console) |
-| 654 / 655 | C1 / C2 | Control wheel steering / go-around (on the left power lever in the real airplane) |
+| 649 | D | `custom/da62/ap_toggle`: autopilot on, in flight with the yaw damper; when it is on, AP DISC (autopilot and yaw damper off, electric trim interrupted while held). On the ground it engages only with the parking brake set |
+| 650 / 651 | A1 / A2 | Control wheel steering / go-around (on the left power lever in the real airplane) |
+| 652 / 653 | B1 / B2 | Flaps one position up / down: UP, T/O, LDG |
+| 654 / 655 | C1 / C2 | `custom/da62/fuel_left_on` / `fuel_right_on`: left / right FUEL SELECTOR ON with its red lock closed |
 | 659 | Function | Landing gear lever |
 | 660 | Start/Stop | `custom/da62/start_both`: START LEFT and START RIGHT together, hold until both engines run (the checklist starts them one at a time) |
 | 661 | Reset | PITOT HEAT on / off (`sim/ice/pitot_heat0_tog`) |
@@ -401,18 +402,25 @@ The real airplane has one power lever per engine (FADEC, no propeller or mixture
 | 665 | T4 | `custom/da62/avionics_step_off`: both FUEL PUMPS → AVIONIC MASTER (the master on the ground only) |
 | 666 / 667 | T5 / T6 | `lights_step_on`: strobe → nav → taxi → landing / `lights_step_off`: the reverse |
 | 656 / 657 / 658 | Mode dial | Left window / default view / right window |
-| 668 | Black lever detent | `custom/da62/fuel_left_detent`: left FUEL SELECTOR, OFF in the detent and ON out of it |
+| 668 | Black lever detent | `custom/da62/fuel_left_detent`: left FUEL SELECTOR, CROSSFEED in the detent while taxiing out, ON out of it |
 | 669 | Blue lever detent | `custom/da62/fuel_right_detent`: right FUEL SELECTOR, the same way |
 | 670 | Red lever detent | `custom/da62/ecu_test_detent`: ECU TEST while held, only on the ground with the parking brake set |
 
 Do not use `sim/autopilot/servos_yawd_trim_off_any` for AP DISC here: it leaves the electric trim switch off, and the DA62
-cockpit has no switch to turn it back on, so A1/A2 stop working. The script also turns that switch on at every flight start.
+cockpit has no switch to turn it back on, so the hat stops trimming. The script also turns that switch on at every flight start.
 
 An ENGINE MASTER stops its engine and feathers the propeller, so T2 does nothing in flight; use the cockpit switch for an
 engine-out exercise. The space bar toggles the parking brake (`aerobask/parkbrake_tog`). From cold and dark the FUEL
-SELECTORS are OFF: pull the black and blue levers into their detents and out again to set each one to ON, or the engines
-only crank. Going into the detent sets that selector to OFF, but only on the ground with its own engine stopped, because the
-detents can be reached by accident on landing. CROSSFEED stays on the mouse, for the taxi test and single engine operation.
+SELECTORS are OFF: press C1 and C2 to set each one to ON, or the engines only crank. The closed red lock then keeps a
+selector from going back past CROSSFEED. OFF takes the mouse: open the lock, then pull the selector back. The checklist
+allows CROSSFEED on both engines only for the taxi test before take-off and asks for ON on landing. So the detents select it
+only on the ground, below 30 kt, and after a flight not until the airplane is parked with both engines stopped. In flight, for single engine
+operation, CROSSFEED takes the mouse.
+
+The flaps follow whichever moved last, the red lever or B1/B2.
+
+As in the SR22 profile, looking around moves to the arrow keys (`da62_arrow_hat.lua`), and the hat diagonals do nothing. With
+Shift or Ctrl the arrows still move the head.
 
 The script also copies the registration of the livery to the flight ID of the transponder, which X-Plane leaves at the
 default one.
@@ -436,7 +444,8 @@ These values are a starting point chosen from the model's data, not yet tuned in
 
 **View:** `da62_default_view.lua` puts the eye 0.5 cm above, 6.5 cm behind and 11.5 cm to the right of the model's eye point, 4.5° down, with the 78°
 field of view of the C172SP, so the landing gear lever shows. With 65° the seat back covers the bottom of the screen
-before the lever appears.
+before the lever appears. The script also turns on the G-loaded camera (`Shift+C` turns it off), and gives the old setting back
+to the other aircraft.
 
 ### Related settings
 

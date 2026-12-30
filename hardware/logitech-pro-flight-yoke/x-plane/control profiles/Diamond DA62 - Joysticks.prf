@@ -5856,22 +5856,24 @@ _joy_BUTN_use636 sim/none/none
 _joy_BUTN_use637 sim/none/none
 _joy_BUTN_use638 sim/none/none
 _joy_BUTN_use639 sim/none/none
-_joy_BUTN_use640 sim/general/hat_switch_up
-_joy_BUTN_use641 sim/general/hat_switch_up_right
-_joy_BUTN_use642 sim/general/hat_switch_right
-_joy_BUTN_use643 sim/general/hat_switch_down_right
-_joy_BUTN_use644 sim/general/hat_switch_down
-_joy_BUTN_use645 sim/general/hat_switch_down_left
-_joy_BUTN_use646 sim/general/hat_switch_left
-_joy_BUTN_use647 sim/general/hat_switch_up_left
+_joy_BUTN_use640 sim/flight_controls/pitch_trim_down
+_joy_BUTN_use641 sim/none/none
+_joy_BUTN_use642 sim/flight_controls/rudder_trim_right
+_joy_BUTN_use643 sim/none/none
+_joy_BUTN_use644 sim/flight_controls/pitch_trim_up
+_joy_BUTN_use645 sim/none/none
+_joy_BUTN_use646 sim/flight_controls/rudder_trim_left
+_joy_BUTN_use647 sim/none/none
 _joy_BUTN_use648 sim/operation/contact_atc_ptt
 _joy_BUTN_use649 custom/da62/ap_toggle
-_joy_BUTN_use650 sim/flight_controls/pitch_trim_down
-_joy_BUTN_use651 sim/flight_controls/pitch_trim_up
-_joy_BUTN_use652 sim/flight_controls/rudder_trim_left
-_joy_BUTN_use653 sim/flight_controls/rudder_trim_right
-_joy_BUTN_use654 sim/autopilot/control_wheel_steer
-_joy_BUTN_use655 sim/autopilot/take_off_go_around
+_joy_BUTN_use650 sim/autopilot/control_wheel_steer
+_joy_BUTN_use651 sim/autopilot/take_off_go_around
+_joy_BUTN_use652 sim/flight_controls/flaps_up
+_joy_BUTN_use653 sim/flight_controls/flaps_down
+_joy_BUTN_use654 custom/da62/fuel_left_on
+_joy_BUTN_use_desc654 DA62 left fuel selector ON, red lock closed
+_joy_BUTN_use655 custom/da62/fuel_right_on
+_joy_BUTN_use_desc655 DA62 right fuel selector ON, red lock closed
 _joy_BUTN_use656 custom/view/dial_left
 _joy_BUTN_use657 custom/view/dial_center
 _joy_BUTN_use658 custom/view/dial_right
@@ -5892,9 +5894,9 @@ _joy_BUTN_use_desc666 DA62 lights: next ON (strobe, nav, taxi, landing)
 _joy_BUTN_use667 custom/da62/lights_step_off
 _joy_BUTN_use_desc667 DA62 lights: next OFF (landing, taxi, nav, strobe)
 _joy_BUTN_use668 custom/da62/fuel_left_detent
-_joy_BUTN_use_desc668 DA62 left fuel selector: OFF in the detent
+_joy_BUTN_use_desc668 DA62 left fuel selector: CROSSFEED in the detent
 _joy_BUTN_use669 custom/da62/fuel_right_detent
-_joy_BUTN_use_desc669 DA62 right fuel selector: OFF in the detent
+_joy_BUTN_use_desc669 DA62 right fuel selector: CROSSFEED in the detent
 _joy_BUTN_use670 custom/da62/ecu_test_detent
 _joy_BUTN_use_desc670 DA62 ECU TEST both engines while held, parking brake set
 _joy_BUTN_use671 sim/none/none
