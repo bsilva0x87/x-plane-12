@@ -11,8 +11,8 @@
  *              in between. So the plugin stops writing while something else turns the view (a view command, or the
  *              right mouse button), and then takes the result as the new base.
  *
- * It opens opentrack when it is turned on, starts by itself when a pose arrives and glides back to the base when
- * opentrack stops.
+ * It is off when X-Plane starts, and neither opentrack nor the camera runs. Turning it on opens opentrack, which turns the
+ * camera on. Turning it off, or closing X-Plane, closes opentrack and so turns the camera off.
  *
  * When it is turned on, a notice asks the pilot to look straight ahead. The view waits until the head has been still
  * for a moment, and that pose becomes the neutral one.
@@ -67,7 +67,7 @@
 #define STILL_CM 2.0
 #define LOST_S 10.0f                       /* hide the notice when there is no face for this long */
 #define DONE_S 6.0f                        /* leave the notice up after centering, long enough to read the tip */
-#define VERSION "1.2.0"
+#define VERSION "1.3.1"
 #define NOTICE_W 520 /* pixels, before X-Plane's own interface scale */
 #define NOTICE_PAD 20
 #define NOTICE_SHARP 2 /* image pixels per pixel, for scaled screens */
@@ -138,7 +138,7 @@ static float next_try, last_change, blend;
 static double seen[AXES], center[AXES], pose[AXES], raw_pose[AXES], last_raw[AXES], speed[AXES];
 static int filtering;
 static float base[AXES], written[AXES];
-static int enabled = 1, applied, stale = 1, tracking, turning, turned, view_set;
+static int enabled, applied, stale = 1, tracking, turning, turned, view_set;
 static pid_t opener;
 static int calibrating = 1; /* waiting for a still head */
 static float still_for, last_face = -LOST_S;
@@ -161,6 +161,16 @@ static void open_opentrack(void) {
         opener = 0;
         XPLMDebugString("X-Plane Head Tracking: could not run /usr/bin/open\n");
     }
+}
+
+/* Close opentrack, which turns the camera off. Left open, it would turn the camera on by itself the next time X-Plane
+ * starts, because X-Plane is in its list of programs to watch. */
+static void close_opentrack(void) {
+    pid_t closer;
+    char *const args[] = {"pkill", "-x", "opentrack", NULL};
+    char *const env[] = {"PATH=/usr/bin:/bin", NULL};
+    if (posix_spawn(&closer, "/usr/bin/pkill", NULL, NULL, args, env) == 0) waitpid(closer, NULL, 0);
+    else XPLMDebugString("X-Plane Head Tracking: could not close opentrack\n");
 }
 
 static void check_opener(void) {
@@ -338,14 +348,6 @@ static int speaks_portuguese(void) {
     return found;
 }
 
-/* Only the keyboard profiles of the two Cessnas have the H key. */
-static int has_key(void) {
-    char icao[41] = "";
-    XPLMDataRef ref = XPLMFindDataRef("sim/aircraft/view/acf_ICAO");
-    if (ref) XPLMGetDatab(ref, icao, 0, sizeof icao - 1);
-    return !strcmp(icao, "C152") || !strcmp(icao, "C172");
-}
-
 static void add_text(CFMutableAttributedStringRef text, CFStringRef part, CTFontUIFontType type, double size) {
     CTFontRef font = CTFontCreateUIFontForLanguage(type, size, NULL);
     CGFloat white[] = {1, 1, 1, 1};
@@ -382,18 +384,9 @@ static void render_notice(int state) {
         CFRelease(line);
     }
     add_text(text, pt ? CFSTR("Dica: ") : CFSTR("Tip: "), kCTFontUIFontEmphasizedSystem, TEXT_PX);
-    if (has_key())
-        add_text(text, pt ? CFSTR("A tecla H para o movimento da vista, mas a câmera continua ligada até você fechar o "
-                                  "X-Plane ou o OpenTrack.")
-                          : CFSTR("The H key stops the view, but the camera stays on until you close X-Plane or "
-                                  "OpenTrack."),
-                 kCTFontUIFontSystem, TEXT_PX);
-    else
-        add_text(text, pt ? CFSTR("O menu Plugins para o movimento da vista, mas a câmera continua ligada até você "
-                                  "fechar o X-Plane ou o OpenTrack.")
-                          : CFSTR("The Plugins menu stops the view, but the camera stays on until you close X-Plane or "
-                                  "OpenTrack."),
-                 kCTFontUIFontSystem, TEXT_PX);
+    add_text(text, pt ? CFSTR("Option + H, ou o menu Plugins, desliga o rastreamento e a câmera.")
+                      : CFSTR("Option + H, or the Plugins menu, turns off the tracking and the camera."),
+             kCTFontUIFontSystem, TEXT_PX);
 
     CTTextAlignment align = kCTTextAlignmentCenter;
     CGFloat space = 6;
@@ -660,6 +653,8 @@ static int on_toggle(XPLMCommandRef cmd, XPLMCommandPhase phase, void *ref) {
             calibrating = 1;
             load_curves();
             open_opentrack();
+        } else {
+            close_opentrack();
         }
     }
     return 0;
@@ -710,6 +705,7 @@ PLUGIN_API int XPluginEnable(void) {
     create_notice();
     load_curves();
     if (enabled) open_opentrack();
+    else close_opentrack(); /* one left open, by a crash for example, would turn the camera on */
     return 1;
 }
 
@@ -719,6 +715,7 @@ PLUGIN_API void XPluginDisable(void) {
     turning = 0;
     XPLMUnregisterDrawCallback(window_phase, xplm_Phase_Window, 1, NULL);
     XPLMDestroyFlightLoop(loop_id);
+    if (enabled) close_opentrack();
     if (notice) XPLMDestroyWindow(notice);
     notice = NULL;
     if (image.texture) glDeleteTextures(1, (GLuint *)&image.texture);

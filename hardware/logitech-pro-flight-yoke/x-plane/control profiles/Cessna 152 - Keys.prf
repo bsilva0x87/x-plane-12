@@ -105,8 +105,7 @@ Return <NONE> sim/operation/contact_atc
 Y <NONE> sim/operation/toggle_yoke
 ; CTRL sim/operation/reset_flight
 Return OPTION custom/flight/quick_reset Reset Flight, without reloading
-H <NONE> custom/head_tracking/toggle Head tracking: on or off
-H OPTION custom/head_tracking/center Head tracking: center on the current pose
+H OPTION custom/head_tracking/toggle Head tracking: on or off
 C <NONE> sim/view/free_camera
 W <NONE> sim/view/default_view
 W OPTION sim/view/forward_with_2d_panel
