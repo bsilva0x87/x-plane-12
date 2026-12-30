@@ -231,7 +231,7 @@ beacon or taxi light, a parking brake valve and a fuel-injected engine with a bo
 
 | Index | Control | Command |
 |---|---|---|
-| 649 | D | `custom/sr22/ap_toggle`: autopilot on; when it is on, A/P DISC. On the ground it engages only with the airplane stopped |
+| 649 | D | `custom/sr22/ap_toggle`: autopilot on, in flight with the yaw damper; when it is on, both off. On the ground it engages only with the airplane stopped |
 | 650 / 651 | A1 / A2 | Control wheel steering / go-around, as in the DA62 profile |
 | 652 / 653 | B1 / B2 | Flaps up / down one notch (`sim/flight_controls/flaps_up` / `flaps_down`): 0, 50 and 100 %, stopping at each end |
 | 654 / 655 | C1 / C2 | Fuel selector LEFT / RIGHT (`custom/sr22/fuel_left` / `fuel_right`), turning the cockpit selector |

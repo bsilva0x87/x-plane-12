@@ -5866,7 +5866,7 @@ _joy_BUTN_use646 custom/sr22/aileron_trim_left_fast
 _joy_BUTN_use647 sim/none/none
 _joy_BUTN_use648 sim/operation/contact_atc_ptt
 _joy_BUTN_use649 custom/sr22/ap_toggle
-_joy_BUTN_use_desc649 SR22 autopilot on / A/P disconnect
+_joy_BUTN_use_desc649 SR22 autopilot and yaw damper on / off
 _joy_BUTN_use650 sim/autopilot/control_wheel_steer
 _joy_BUTN_use651 sim/autopilot/take_off_go_around
 _joy_BUTN_use652 sim/flight_controls/flaps_up
