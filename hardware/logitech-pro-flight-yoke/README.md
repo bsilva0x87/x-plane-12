@@ -414,6 +414,9 @@ SELECTORS are OFF: pull the black and blue levers into their detents and out aga
 only crank. Going into the detent sets that selector to OFF, but only on the ground with its own engine stopped, because the
 detents can be reached by accident on landing. CROSSFEED stays on the mouse, for the taxi test and single engine operation.
 
+The script also copies the registration of the livery to the flight ID of the transponder, which X-Plane leaves at the
+default one.
+
 | Axis | Null zone | Response curve |
 |---|---|---|
 | Roll (100) | 2 % | 0.15 → 0.06, 0.50 → 0.30, 0.85 → 0.72, 1 → 1 |
