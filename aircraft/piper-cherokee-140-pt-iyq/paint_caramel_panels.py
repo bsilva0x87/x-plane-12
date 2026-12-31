@@ -2,9 +2,9 @@
 """Caramel instrument panels for the PT-IYQ livery of the vFlyteAir Piper Cherokee 140.
 
 Makes a copy of the finished livery with two of the aircraft's own panels in caramel: the simple training one (Panel
-Option 3) and the complete one with the Aspen E5 (Panel Option 1). Only the padded cover and the glove box door change
-color. Instruments, placards, screws and switches stay as and where vFlyteAir put them. The result has vFlyteAir
-textures and must not be shared.
+Option 3) and the complete one with the Aspen E5 (Panel Option 1). Only the padded cover, the glove box door and the
+gray vinyl of the side walls change color. Instruments, placards, screws and switches stay as and where vFlyteAir put
+them. The result has vFlyteAir textures and must not be shared.
 
 Usage: paint_caramel_panels.py <aircraft folder> <PT-IYQ livery folder> <output livery folder>
 """
@@ -55,6 +55,23 @@ ASPEN = {
                  (419, 288, 494, 446), (1599, 264, 1703, 346), (1040, 62, 1402, 754)],
     "corner": 9,
 }
+# The gray vinyl of the side walls and of the door, in pixels of the textures divided by SIDE_SCALE. The white pleats, the
+# carpet, the upper window frames and the headliner keep their colors.
+SIDE_SCALE = 4096 / 1400
+SIDES = {
+    "cabinlower": [
+        [(10, 55), (45, 55), (70, 185), (159, 185), (159, 37), (184, 36), (184, 767), (111, 767), (111, 773), (152, 773),
+         (182, 1085), (76, 1088), (76, 270), (36, 262)],
+        [(1205, 172), (1240, 42), (1264, 38), (1238, 137), (1237, 233), (1200, 240)],
+        [(997, 183), (1201, 183), (1201, 240), (1040, 237), (1020, 240), (1011, 247), (1000, 247)],
+        [(1131, 239), (1189, 239), (1237, 268), (1237, 297), (1194, 297), (1194, 350), (1207, 351), (1207, 624),
+         (1190, 624), (1237, 663), (1237, 684), (1131, 684)],
+        [(1019, 668), (1026, 668), (1036, 677), (1053, 686), (1160, 684), (1200, 683), (1200, 1089), (1089, 1089),
+         (1089, 763), (1160, 763), (1160, 757), (1021, 757)]],
+    "cabinupper": [
+        [(16, 851), (174, 907), (174, 1003), (16, 1003)],
+        [(791, 914), (939, 860), (939, 1003), (791, 1003)]],
+}
 CHAMFERED = {(1314, 458, 1472, 612), (1433, 438, 1590, 594)}        # the TAKEOFF placard has cut corners
 CUT = 26
 ROUND_TOP = {(620, 478, 782, 542), (1722, 516, 1884, 582), (622, 475, 784, 540), (1722, 532, 1883, 596)}
@@ -103,6 +120,21 @@ def paint_panel(aircraft, out, panel, grain=None):
              source.read_bytes()[84:88].decode())
 
 
+def paint_sides(aircraft, out, name):
+    """The side walls next to the panel, in the same caramel."""
+    source = aircraft / f"objects/interior/{name}.dds"
+    a = np.asarray(Image.open(source).convert("RGBA"), np.float32).copy()
+    mask = Image.new("L", (a.shape[1], a.shape[0]), 0)
+    for area in SIDES[name]:
+        ImageDraw.Draw(mask).polygon([(x * SIDE_SCALE, y * SIDE_SCALE) for x, y in area], fill=255)
+    mask = np.asarray(mask.filter(ImageFilter.GaussianBlur(0.8)), np.float32)[..., None] / 255
+    light = a[..., :3].mean(-1, keepdims=True)
+    gray = np.median(light[(mask > 0.99) & (light > 90)])
+    a[..., :3] += (np.array(CARAMEL, np.float32) * light / gray - a[..., :3]) * mask
+    save_dds(Image.fromarray(a.clip(0, 255).round().astype(np.uint8)), out / f"objects/interior/{name}.dds",
+             source.read_bytes()[84:88].decode())
+
+
 def leather_relief(aircraft, out):
     """The Aspen panel is smooth in white. Give its cover the relief and the shine of the leather on the black one."""
     folder = aircraft / "objects/interior"
@@ -129,6 +161,8 @@ def main():
     paint_panel(aircraft, out, SIMPLE)
     paint_panel(aircraft, out, ASPEN, grain)
     leather_relief(aircraft, out)
+    for name in SIDES:
+        paint_sides(aircraft, out, name)
 
 
 if __name__ == "__main__":

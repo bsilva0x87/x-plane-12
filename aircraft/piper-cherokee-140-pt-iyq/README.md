@@ -35,8 +35,9 @@ Pick one with **Panel Option** in the options menu:
 .venv/bin/python paint_caramel_panels.py "$C140" "$C140/liveries/13_PT-IYQ" "$C140/liveries/14_PT-IYQ_Caramel"
 ```
 
-Only the padded cover and the glove box door change color. The instruments, placards, screws and switches stay as and where
-vFlyteAir put them. `CARAMEL` is the color and `GRAIN` the leather grain of the Aspen panel, which is smooth in white.
+Only the padded cover, the glove box door and the gray vinyl of the side walls change color. The white pleats, instruments,
+placards, screws and switches stay as and where vFlyteAir put them. `CARAMEL` is the color and `GRAIN` the leather grain of the
+Aspen panel, which is smooth in white.
 
 The ATC call sign does not follow the livery. With X-Plane closed, set `atc/_acf_tailnumber_ PT-IYQ` in the aircraft's
 `Cherokee140_prefs.txt` (load the aircraft once first if the line is missing). It then applies to every livery.
