@@ -7,7 +7,6 @@
 --   custom/pa28/avionics_step_off  : Aspen E5 OFF -> AVIONICS MASTER OFF
 --   custom/pa28/lights_step_on     : next light ON, in order BEACON -> NAV -> STROBE
 --   custom/pa28/lights_step_off    : next light OFF, in order STROBE -> NAV -> BEACON
---   custom/pa28/fuel_select        : fuel tank selector OFF -> LEFT, then LEFT <-> RIGHT; it never goes to OFF
 --   (landing light excluded: it stays on its own buttons; the aircraft has no taxi light)
 --
 -- The electric fuel pump also goes off by itself once per engine start on the ground, PUMP_OFF_DELAY_S after the engine
@@ -26,7 +25,6 @@ simDR_strobe_on      = find_dataref("sim/cockpit2/switches/strobe_lights_on")
 simDR_engine_running = find_dataref("sim/flightmodel/engine/ENGN_running[0]")
 simDR_rpm            = find_dataref("sim/cockpit2/engine/indicators/engine_speed_rpm[0]")
 simDR_on_ground      = find_dataref("sim/flightmodel/failures/onground_any")
-simDR_fuel_selector  = find_dataref("sim/cockpit2/fuel/fuel_tank_selector")   -- 0 off, 1 left, 3 right
 e5DR_power           = find_dataref("VFLYTEAIR/E5/E5_Power")
 
 simCMD_battery_on   = find_command("sim/electrical/battery_1_on")
@@ -41,8 +39,6 @@ simCMD_beacon_on    = find_command("sim/lights/beacon_lights_on")
 simCMD_beacon_off   = find_command("sim/lights/beacon_lights_off")
 simCMD_strobe_on    = find_command("sim/lights/strobe_lights_on")
 simCMD_strobe_off   = find_command("sim/lights/strobe_lights_off")
-simCMD_fuel_left    = find_command("sim/fuel/fuel_selector_lft")
-simCMD_fuel_right   = find_command("sim/fuel/fuel_selector_rgt")
 e5CMD_power         = find_command("VFLYTEAIR/E5/cmd_REVButton")   -- on / off toggle
 
 function master_step_on_CMDhandler(phase, duration)
@@ -109,17 +105,6 @@ function lights_step_off_CMDhandler(phase, duration)
 	end
 end
 
-function fuel_select_CMDhandler(phase, duration)
-	if phase == 0 then
-		if simDR_fuel_selector == 1 then
-			simCMD_fuel_right:once()
-		else
-			simCMD_fuel_left:once()
-		end
-	end
-end
-
-create_command("custom/pa28/fuel_select",       "PA28 fuel tank selector: OFF to LEFT, then LEFT / RIGHT", fuel_select_CMDhandler)
 create_command("custom/pa28/master_step_on",    "PA28 master ON, then fuel pump ON",   master_step_on_CMDhandler)
 create_command("custom/pa28/master_step_off",   "PA28 fuel pump OFF, then master OFF", master_step_off_CMDhandler)
 create_command("custom/pa28/avionics_step_on",  "PA28 avionics master ON, then Aspen E5 ON",   avionics_step_on_CMDhandler)

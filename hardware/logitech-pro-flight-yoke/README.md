@@ -49,7 +49,7 @@ Slots 0–3 hold other controllers from the reference setup; their identifiers a
 | `x-plane/aircraft/be9l_default_view/` | the same King Air folder (default view 6 cm higher; delete `pilot_eye_up/` from it if it is there) |
 | `x-plane/aircraft/b58_switch_steps/`, `b58_default_view/` | `X-Plane 12/Aircraft/Laminar Research/Beechcraft Baron 58/plugins/xlua/scripts/` (see the Baron 58 profile below) |
 | `x-plane/aircraft/da62_switch_steps/`, `da62_arrow_hat/`, `da62_default_view/`, `yoke_view_dial/` | `X-Plane 12/Aircraft/Aerobask/Diamond DA62/plugins/xlua/scripts/` (see the Diamond DA62 profile below, which adds xlua to the aircraft) |
-| `x-plane/aircraft/pa28_*/` (six folders), `yoke_view_dial/` | `X-Plane 12/Aircraft/vFlyteAir_Cherokee140_v12/plugins/xlua/scripts/` (see the Piper Cherokee 140 profile below, which adds xlua to the aircraft) |
+| `x-plane/aircraft/pa28_*/` (five folders), `yoke_view_dial/` | `X-Plane 12/Aircraft/vFlyteAir_Cherokee140_v12/plugins/xlua/scripts/` (see the Piper Cherokee 140 profile below, which adds xlua to the aircraft) |
 | `x-plane/aircraft/pilot_eye_up/` | the `plugins/xlua/scripts/` folder of `Lancair Evolution` (eye raised three steps so the nose shows) |
 | `x-plane/aircraft/c172_default_view/` | `X-Plane 12/Aircraft/Laminar Research/Cessna 172 SP/plugins/xlua/scripts/` (172SP and G1000: default view 8 cm higher, 4.5° down, 78° wide; delete `pilot_eye_up/` from this folder if it is there) |
 | `x-plane/aircraft/cockpit_defaults/` | `X-Plane 12/Aircraft/Laminar Research/Cessna 172 SP/plugins/xlua/scripts/` (172SP and G1000: local time, °C and a 110 kg pilot at the start of a flight) |
@@ -216,9 +216,9 @@ Roll and pitch are **linear**, without the response curves of the Cessna profile
 | 652 / 653 | B1 / B2 | Landing light on / off |
 | 654 / 655 | C1 / C2 | COM1 / NAV1 active-standby swap |
 | 656 / 657 / 658 | Mode dial | Left wing / default view (W) / right wing (`yoke_view_dial.lua`) |
-| 659 | Function | `custom/pa28/fuel_select`: fuel tank selector from OFF to LEFT, then LEFT ↔ RIGHT; never to OFF. Pause stays on the P key |
+| 659 | Function | Fuel tank selector LEFT (`sim/fuel/fuel_selector_lft`). Pause stays on the P key |
 | 660 | Start/Stop | `custom/pa28/ignition_key`: short presses insert the key, then turn it to R, L and BOTH; held for half a second it pushes STARTER until released, with the key in any of the three |
-| 661 | Reset | Magnetos BOTH |
+| 661 | Reset | Fuel tank selector RIGHT (`sim/fuel/fuel_selector_rgt`) |
 | 662 | T1 | `custom/pa28/master_step_on`: master ON, then electric fuel pump ON |
 | 663 | T2 | `custom/pa28/master_step_off`: fuel pump OFF, then master OFF |
 | 664 | T3 | `custom/pa28/avionics_step_on`: avionics master ON, then Aspen E5 ON |
@@ -227,13 +227,14 @@ Roll and pitch are **linear**, without the response curves of the Cessna profile
 | 667 | T6 | `custom/pa28/lights_step_off`: strobe → nav → beacon, one per press |
 | 668 | Throttle lever detent | Parking brake toggle (hand lever) |
 | 669 | Middle lever detent | Carb heat toggle |
-| 670 | Mixture lever detent | `custom/pa28/primer_auto`: gives the strokes the temperature needs and stops; a second press cancels the rest |
+| 670 | Mixture lever detent | None |
 
-**Start:** with its "Realistic Engine Start" option on, the aircraft cuts the fuel if the start procedure is not followed.
-The detent follows its priming table: 1 stroke at 24 °C or more, 2 from 10 °C, 3 from 0 °C, 4 from −10 °C and
-5 below that, and none with a warm or running engine. Then mixture rich, throttle open about 1/4 inch, key on L, hold
-Start/Stop until it fires, and one more press for BOTH. The electric fuel pump goes off by itself 5 s after the engine
-runs, only on the ground and once per start; T1 turns it on again for takeoff and landing.
+**Start:** turn off **Realistic Engine Start** in the options menu of the aircraft; it keeps the choice. With it on, the
+aircraft checks the start and cuts the fuel, with no message, when the throttle is open less than about 15 % or the
+primer strokes do not match its temperature table. Too many strokes cannot be undone without reloading the flight. With
+it off, T1 twice, mixture rich, three presses of Start/Stop to BOTH after the key goes in, and hold it until the engine
+fires. The primer on D still works, but the engine starts without it. The electric fuel pump goes off by itself 5 s
+after the engine runs, only on the ground and once per start; T1 turns it on again for takeoff and landing.
 
 **Clock and temperature:** `pa28_cockpit_defaults.lua` starts the M800 clock on local time (BRT, UTC-3, around SBBI) and
 the Aspen E5 in °C. Their own buttons still change them.
