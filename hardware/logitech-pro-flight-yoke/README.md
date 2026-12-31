@@ -206,7 +206,9 @@ through the switches as in the Cessna profiles, speed up the pitch trim on the y
 temperature units. `Piper Cherokee 140 - Joysticks.prf` starts from the Cessna 152 profile and keeps the pedals
 (calibration, null zones and curves), the levers, the hat and push-to-talk (E). The keys profile is the C172SP one.
 
-Roll and pitch are **linear**, without the response curves of the Cessna profiles; only the null zone stays.
+Roll and pitch use the **Cessna curves** (0.5 → 0.33 and 0.5 → 0.26), with full deflection at the stops. The control
+surfaces of the model already match the type certificate (TCDS 2A13: ailerons 30° up / 15° down, stabilator 18° up / 2° ± 1°
+down, 3° in the model), so the curves compensate the short travel of this yoke, not the airplane.
 
 | Index | Control | Command |
 |---|---|---|
@@ -241,8 +243,8 @@ after the engine runs, only on the ground and once per start; T1 turns it on aga
 **Clock and temperature:** `pa28_cockpit_defaults.lua` starts the M800 clock on local time (BRT, UTC-3, around SBBI) and
 the Aspen E5 in °C. Their own buttons still change them.
 
-**View:** `pa28_default_view.lua` puts the eye 5 cm above, 20 cm behind and 12.5 cm to the right of the model's eye
-point, 6° down. The field of view stays as set in X-Plane. The aircraft ships only a SASL plugin, so copy `init.lua` and `mac_x64/` from
+**View:** `pa28_default_view.lua` puts the eye 7.5 cm above, 13.75 cm behind and 12.5 cm to the right of the model's eye
+point, 10° down. The field of view stays as set in X-Plane. The aircraft ships only a SASL plugin, so copy `init.lua` and `mac_x64/` from
 `Aircraft/Laminar Research/Beechcraft Baron 58/plugins/xlua/` to its `plugins/xlua/`, then the script folders to
 `plugins/xlua/scripts/`. No file of the aircraft changes.
 
