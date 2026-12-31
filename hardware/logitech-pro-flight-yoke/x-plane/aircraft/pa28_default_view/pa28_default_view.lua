@@ -7,10 +7,10 @@
 -- default view command (the W key and the centre of the yoke mode dial). It changes no setting shared with other aircraft.
 --
 
-local EYE_RAISE_M = 0.05    -- above the model's eye point: two taps of the up arrow
-local EYE_BACK_M  = 0.20    -- behind the model's eye point: eight taps of the comma key
+local EYE_RAISE_M = 0.075   -- above the model's eye point: three taps of the up arrow
+local EYE_BACK_M  = 0.1375  -- behind the model's eye point: five and a half taps of the comma key
 local EYE_RIGHT_M = 0.125   -- right of the model's eye point: five taps of the right arrow
-local PITCH_DEG   = -6      -- negative looks down
+local PITCH_DEG   = -10     -- negative looks down
 
 simDR_head_x   = find_dataref("sim/graphics/view/pilots_head_x")
 simDR_head_y   = find_dataref("sim/graphics/view/pilots_head_y")
