@@ -339,6 +339,13 @@ def panel_placard(aircraft, out):
     new.save(out / "objects/interior/tailnumbers.png")
 
 
+def black_panel(aircraft, out):
+    """The aircraft's own black textures for the Aspen E5 panel (Panel Option 1), copied as they are."""
+    for end in (".dds", "_LIT.dds", "_normal.png"):
+        shutil.copy2(aircraft / f"objects/interior/panel_PanelOptions_1_1a{end}",
+                     out / f"objects/interior/panel_PanelOptions_1_1a_white{end}")
+
+
 def main():
     aircraft, out = Path(sys.argv[1]), Path(sys.argv[2])
     shutil.copytree(aircraft / "liveries/11_PlainWhite", out, dirs_exist_ok=True)
@@ -353,6 +360,7 @@ def main():
             job.result()
     tint_glass(aircraft, out)
     panel_placard(aircraft, out)
+    black_panel(aircraft, out)
     (out / "tailnum.txt").write_text(REGISTRATION)
 
 
