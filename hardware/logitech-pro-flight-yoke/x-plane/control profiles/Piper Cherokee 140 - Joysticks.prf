@@ -5875,9 +5875,9 @@ _joy_BUTN_use655 sim/radios/nav1_standy_flip
 _joy_BUTN_use656 custom/view/dial_left
 _joy_BUTN_use657 custom/view/dial_center
 _joy_BUTN_use658 custom/view/dial_right
-_joy_BUTN_use659 custom/pa28/fuel_select
+_joy_BUTN_use659 sim/fuel/fuel_selector_lft
 _joy_BUTN_use660 custom/pa28/ignition_key
-_joy_BUTN_use661 sim/magnetos/magnetos_both_1
+_joy_BUTN_use661 sim/fuel/fuel_selector_rgt
 _joy_BUTN_use662 custom/pa28/master_step_on
 _joy_BUTN_use663 custom/pa28/master_step_off
 _joy_BUTN_use664 custom/pa28/avionics_step_on
@@ -5886,7 +5886,7 @@ _joy_BUTN_use666 custom/pa28/lights_step_on
 _joy_BUTN_use667 custom/pa28/lights_step_off
 _joy_BUTN_use668 sim/flight_controls/brakes_toggle_max
 _joy_BUTN_use669 sim/engines/carb_heat_toggle
-_joy_BUTN_use670 custom/pa28/primer_auto
+_joy_BUTN_use670 sim/none/none
 _joy_BUTN_use671 sim/none/none
 _joy_BUTN_use672 sim/none/none
 _joy_BUTN_use673 sim/none/none
