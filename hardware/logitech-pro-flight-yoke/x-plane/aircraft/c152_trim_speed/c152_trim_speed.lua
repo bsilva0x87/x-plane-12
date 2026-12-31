@@ -2,21 +2,24 @@
 -- Faster pitch trim for the Cessna 152 built by aircraft/cessna-152-aeroclube-pr, without touching the aircraft trim
 -- rate.
 --
---   custom/c152/pitch_trim_up_fast   : pitch trim up (nose up), FACTOR times the native rate
---   custom/c152/pitch_trim_down_fast : pitch trim down (nose down), FACTOR times the native rate
+--   custom/c152/pitch_trim_up_fast   : pitch trim up (nose up), stop to stop in TRAVEL_TIME_S
+--   custom/c152/pitch_trim_down_fast : pitch trim down (nose down), stop to stop in TRAVEL_TIME_S
 --
--- The .acf moves the elevator trim from stop to stop in 20 s (acf/_elev_trim_time 20), as the Laminar C172SP does, so
--- FACTOR matches the C172SP script and A1/A2 feel the same in both. Each command holds the native
--- sim/flight_controls/pitch_trim_up / pitch_trim_down while the button is down and, every frame, adds (FACTOR - 1)
--- times the movement the native command made since the last frame, so the stops and the sim speed still apply.
--- The keyboard trim keeps the native rate.
+-- The native trim moves 1 / acf_elev_trim_time of elevator travel per second (0.05 with the 20 s of the .acf), whatever
+-- the trim range is and at any flap setting. Each command holds the native sim/flight_controls/pitch_trim_up /
+-- pitch_trim_down while the button is down and, every frame, scales the movement it made since the last frame so the
+-- whole range takes TRAVEL_TIME_S. Scaling the native movement keeps its own rules: no trim when the native trim has
+-- no power or has failed, no movement past the stops, and the sim speed. The keyboard trim and the autopilot keep the
+-- native rate.
 --
 
-local FACTOR = 1.5
+-- The same as the SR22 and DA62 profiles.
+local TRAVEL_TIME_S = 5
 
 simDR_elevator_trim = find_dataref("sim/cockpit2/controls/elevator_trim")
 simDR_min_trim_elev = find_dataref("sim/aircraft/controls/acf_min_trim_elev")
 simDR_max_trim_elev = find_dataref("sim/aircraft/controls/acf_max_trim_elev")
+simDR_elev_trim_time = find_dataref("sim/aircraft/controls/acf_elev_trim_time")
 
 simCMD_pitch_trim_up   = find_command("sim/flight_controls/pitch_trim_up")
 simCMD_pitch_trim_down = find_command("sim/flight_controls/pitch_trim_down")
@@ -31,6 +34,12 @@ local function clamp_trim(value)
 	return value
 end
 
+-- How many times faster than the native trim the range has to run, never slower than native
+local function factor()
+	local range = simDR_min_trim_elev + simDR_max_trim_elev
+	return math.max(1, range * simDR_elev_trim_time / TRAVEL_TIME_S)
+end
+
 -- direction: 1 for nose up, -1 for nose down
 local function fast_trim(native_command, direction, phase)
 	if phase == 0 then
@@ -40,7 +49,7 @@ local function fast_trim(native_command, direction, phase)
 		local trim = simDR_elevator_trim
 		local moved = trim - last_trim
 		if moved * direction > 0 then
-			trim = clamp_trim(trim + moved * (FACTOR - 1))
+			trim = clamp_trim(trim + moved * (factor() - 1))
 			simDR_elevator_trim = trim
 		end
 		last_trim = trim
