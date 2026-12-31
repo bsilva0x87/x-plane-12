@@ -36,6 +36,8 @@ WHITE = (236, 236, 234)
 BLACK = (22, 22, 24)
 RED = (190, 30, 38)
 BLUE = (36, 44, 120)
+GLASS = (30, 84, 152)               # the panes seen from outside, at their average brightness
+GLASS_OPACITY = 1.12                # times the original
 
 # The side view: 300 units per meter, x forward from the tail, y down.
 UNIT, Z_TAIL, Y_TOP = 300, 4.7, 1.7
@@ -307,6 +309,21 @@ def paint(aircraft, out, name, canvases, depth, darkest=150):
     print(f"{name}: {base.shape[0]} px, {kind}")
 
 
+def tint_glass(aircraft, out):
+    """Blue panes from outside. The dark seals and the view from the cockpit, on another texture, stay as they are."""
+    source = aircraft / "objects/exterior/glass_ext.dds"
+    a = np.asarray(Image.open(source).convert("RGBA"), np.float32)
+    pane = np.clip((a[..., 2] - a[..., 0] - 4) / 16, 0, 1) * (a[..., 3] > 40) * (a[..., 3] < 200)
+    light = a[..., :3].mean(-1)
+    level = light / np.average(light, weights=pane)
+    blue = np.array(GLASS, np.float32) * (0.45 + 0.55 * level)[..., None]
+    result = a.copy()
+    result[..., :3] += (blue - a[..., :3]) * pane[..., None]
+    result[..., 3] *= 1 + (GLASS_OPACITY - 1) * pane
+    save_dds(Image.fromarray(result.clip(0, 255).round().astype(np.uint8)), out / "objects/exterior/glass_ext.dds",
+             source.read_bytes()[84:88].decode())
+
+
 def panel_placard(aircraft, out):
     """The registration on the instrument panel, in the size of the original."""
     old = Image.open(aircraft / "liveries/11_PlainWhite/objects/interior/tailnumbers.png").convert("RGBA")
@@ -334,6 +351,7 @@ def main():
                 pool.submit(paint, aircraft, out, "gear", [draw_main_pant, draw_nose_pant], None)]
         for job in jobs:
             job.result()
+    tint_glass(aircraft, out)
     panel_placard(aircraft, out)
     (out / "tailnum.txt").write_text(REGISTRATION)
 

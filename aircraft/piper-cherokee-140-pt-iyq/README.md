@@ -1,6 +1,6 @@
 # Piper Cherokee 140 PT-IYQ livery
 
-White with dark green and gold lines, the Aeroclube do Paraná eagle in black and the Piper logo on the fin, for the
+White with dark green and gold lines, the Aeroclube do Paraná eagle in black and the Piper logo on the fin and bluish windows, for the
 payware vFlyteAir Cherokee 140 v12. The layout was traced from side photos of the real PT-IYQ. The photos belong to
 their authors and are not in this repository.
 
@@ -20,6 +20,7 @@ livery loaded.
 | Constant | What it changes |
 |---|---|
 | `GREEN`, `GOLD`, `WHITE`, `BLACK` | The colors |
+| `GLASS`, `GLASS_OPACITY` | The bluish windows. They show only from outside; the view from the cockpit does not change |
 | `BAND`, `THIN_GREEN`, `THIN_GOLD` | The lines along the fuselage |
 | `FIN_GREEN`, `FIN_GOLD`, `MAIN_*`, `NOSE_*` | The arrows on the fin and on the wheel pants |
 | `LETTERS`, `TEXT_X`, `TEXT_DROP`, `SLANT`, `SHADOW` | The registration |
