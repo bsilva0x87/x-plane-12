@@ -36,8 +36,8 @@ WHITE = (236, 236, 234)
 BLACK = (22, 22, 24)
 RED = (190, 30, 38)
 BLUE = (36, 44, 120)
-GLASS = (30, 84, 152)               # the panes seen from outside, at their average brightness
-GLASS_OPACITY = 1.12                # times the original
+GLASS = (104, 122, 138)              # the panes seen from outside, at their average brightness
+GLASS_OPACITY = 1.0                 # times the original
 
 # The side view: 300 units per meter, x forward from the tail, y down.
 UNIT, Z_TAIL, Y_TOP = 300, 4.7, 1.7

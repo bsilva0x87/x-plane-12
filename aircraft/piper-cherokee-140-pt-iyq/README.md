@@ -23,7 +23,7 @@ The ATC call sign does not follow the livery. With X-Plane closed, set `atc/_acf
 | Constant | What it changes |
 |---|---|
 | `GREEN`, `GOLD`, `WHITE`, `BLACK` | The colors |
-| `GLASS`, `GLASS_OPACITY` | The bluish windows. They show only from outside; the view from the cockpit does not change |
+| `GLASS`, `GLASS_OPACITY` | The bluish windows. They show only from outside; the view from the cockpit does not change. X-Plane tints everything behind the glass, so a small step away from gray is enough |
 | `BAND`, `THIN_GREEN`, `THIN_GOLD` | The lines along the fuselage |
 | `FIN_GREEN`, `FIN_GOLD`, `MAIN_*`, `NOSE_*` | The arrows on the fin and on the wheel pants |
 | `LETTERS`, `TEXT_X`, `TEXT_DROP`, `SLANT`, `SHADOW` | The registration |
