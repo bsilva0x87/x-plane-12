@@ -209,7 +209,7 @@ def draw_fuselage(flip):
     c.paint(whole.filter(ImageFilter.MaxFilter(int(SHADOW_GAP * SS) * 2 + 1)), WHITE)
     c.paint(whole, GREEN)
 
-    c.picture(lettering("INSTRUÇÃO", FONTS + "Arial Bold Italic.ttf", BLACK), (1230, 517, 1346, 536))
+    c.picture(lettering("INSTRUÇÃO", FONTS + "Arial Bold Italic.ttf", BLACK), (1228, 516, 1348, 541))
     c.picture(lettering("Piper", FONTS + "SnellRoundhand.ttc" if Path(FONTS + "SnellRoundhand.ttc").exists()
                         else FONTS + "Brush Script.ttf", BLACK), (998, 447, 1044, 462))
     return c
