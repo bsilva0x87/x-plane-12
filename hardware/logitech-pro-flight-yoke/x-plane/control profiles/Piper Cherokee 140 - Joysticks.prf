@@ -5875,7 +5875,7 @@ _joy_BUTN_use655 sim/radios/nav1_standy_flip
 _joy_BUTN_use656 custom/view/dial_left
 _joy_BUTN_use657 custom/view/dial_center
 _joy_BUTN_use658 custom/view/dial_right
-_joy_BUTN_use659 sim/operation/pause_toggle
+_joy_BUTN_use659 custom/pa28/fuel_select
 _joy_BUTN_use660 custom/pa28/ignition_key
 _joy_BUTN_use661 sim/magnetos/magnetos_both_1
 _joy_BUTN_use662 custom/pa28/master_step_on

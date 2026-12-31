@@ -216,6 +216,7 @@ Roll and pitch are **linear**, without the response curves of the Cessna profile
 | 652 / 653 | B1 / B2 | Landing light on / off |
 | 654 / 655 | C1 / C2 | COM1 / NAV1 active-standby swap |
 | 656 / 657 / 658 | Mode dial | Left wing / default view (W) / right wing (`yoke_view_dial.lua`) |
+| 659 | Function | `custom/pa28/fuel_select`: fuel tank selector from OFF to LEFT, then LEFT ↔ RIGHT; never to OFF. Pause stays on the P key |
 | 660 | Start/Stop | `custom/pa28/ignition_key`: short presses insert the key, then turn it to R, L and BOTH; held for half a second it pushes STARTER until released, with the key in any of the three |
 | 661 | Reset | Magnetos BOTH |
 | 662 | T1 | `custom/pa28/master_step_on`: master ON, then electric fuel pump ON |
@@ -242,7 +243,7 @@ point, 6° down. The field of view stays as set in X-Plane. The aircraft ships o
 `Aircraft/Laminar Research/Beechcraft Baron 58/plugins/xlua/` to its `plugins/xlua/`, then the script folders to
 `plugins/xlua/scripts/`. No file of the aircraft changes.
 
-The magneto check, turning the key back to OFF and the fuel tank selector stay on the mouse.
+The magneto check, turning the key back to OFF and shutting the fuel selector OFF stay on the mouse.
 
 ## Robin DR401 profile (Aerobask)
 
