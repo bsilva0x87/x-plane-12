@@ -36,7 +36,7 @@ Slots 0–3 hold other controllers from the reference setup; their identifiers a
 | `x-plane/aircraft/c172_switch_steps/` | `X-Plane 12/Aircraft/Laminar Research/Cessna 172 SP/plugins/xlua/scripts/` (T1–T6 step-by-step switches and lights) |
 | `x-plane/aircraft/c172_park_brake/` | `X-Plane 12/Aircraft/Laminar Research/Cessna 172 SP/plugins/xlua/scripts/` (toe brakes no longer release the parking brake) |
 | `x-plane/aircraft/ignition_key/` | `X-Plane 12/Aircraft/Laminar Research/Cessna 172 SP/plugins/xlua/scripts/` (Start/Stop as the ignition key; the Cessna 152 build installs its own copy) |
-| `x-plane/aircraft/c172_trim_speed/` | `X-Plane 12/Aircraft/Laminar Research/Cessna 172 SP/plugins/xlua/scripts/` (faster pitch trim on A1/A2) |
+| `x-plane/aircraft/c172_trim_speed/` | `X-Plane 12/Aircraft/Laminar Research/Cessna 172 SP/plugins/xlua/scripts/` (pitch trim on A1/A2 from stop to stop in 5 s) |
 | `x-plane/aircraft/c152_switch_steps/`, `c152_trim_speed/` | nothing to copy: `aircraft/cessna-152-aeroclube-pr/install.sh` puts them in the aircraft it builds |
 | `x-plane/aircraft/dr401_switch_steps/` and `yoke_view_dial/` | `X-Plane 12/Aircraft/Robin DR401/plugins/xlua/scripts/` (see the Robin DR401 profile below) |
 | `x-plane/aircraft/sr22_switch_steps/` | `X-Plane 12/Aircraft/Laminar Research/Cirrus SR22/plugins/xlua/scripts/` (SR22 master, avionics, oxygen, ignition key and fuel selector commands) |
@@ -104,7 +104,7 @@ X-Plane button index = 648 + physical button number. The hat uses 640–647.
 | 640–647 | Hat (8-way) | View: hat switch (look around) |
 | 648 | E (yoke, left red button, back) | ATC push-to-talk, hold (`sim/operation/contact_atc_ptt`), on the left like the microphone switch of the real yoke |
 | 649 | D (yoke, right red button) | Autopilot disconnect (`sim/autopilot/servos_off_any`; the brakes are on the pedals) |
-| 650 / 651 | A1 / A2 (yoke buttons 2 / 3) | Pitch trim down / up. C172SP: `custom/c172/pitch_trim_down_fast` / `pitch_trim_up_fast`, 1.5 × the native rate. Other profiles: `sim/flight_controls/pitch_trim_down` / `pitch_trim_up` |
+| 650 / 651 | A1 / A2 (yoke buttons 2 / 3) | Pitch trim down / up. C172SP: `custom/c172/pitch_trim_down_fast` / `pitch_trim_up_fast`, 5 s stop to stop. Other profiles: `sim/flight_controls/pitch_trim_down` / `pitch_trim_up` |
 | 652 / 653 | B1 / B2 | Landing light on / off (the flaps are on the middle lever) |
 | 654 / 655 | C1 / C2 | C172SP: control wheel steering (`sim/autopilot/control_wheel_steer`) / go-around (`sim/autopilot/take_off_go_around`). Other profiles: COM1 / NAV1 active-standby swap (`sim/radios/com1_standy_flip` / `nav1_standy_flip`) |
 | 656 / 658 | Mode dial left / right | Left / right side window, wing in view (`custom/view/dial_left` / `dial_right`, fixed head angle) |
@@ -157,11 +157,12 @@ the script is missing, Start/Stop does nothing.
 
 The Laminar 172SP runs the elevator trim from stop to stop in 20 s (`acf/_elev_trim_time 20`, about 0.05 of trim per
 second). `c172_trim_speed.lua` adds `custom/c172/pitch_trim_up_fast` and `custom/c172/pitch_trim_down_fast` for
-A1/A2: each holds the native `sim/flight_controls/pitch_trim_up` / `pitch_trim_down` and adds half of the movement it
-makes every frame, so the trim runs 1.5 times as fast (about 13 s from stop to stop). Because it scales the native
-movement, the trim still needs electrical power and stops at its limits. The keyboard trim and the autopilot keep the
-native rate. `FACTOR` at the top of the script sets the speed. It covers the 172SP, G1000 and seaplane variants; copy
-it back if an X-Plane update removes it and A1/A2 stop trimming.
+A1/A2: each holds the native `sim/flight_controls/pitch_trim_up` / `pitch_trim_down` and scales the movement it
+makes every frame, so the trim runs from stop to stop in 5 s both ways, like the SR22 and DA62, at any flap setting.
+Because it scales the native movement, the trim keeps the native power and failure rules and stops at its limits. The
+keyboard trim and the autopilot keep the native rate. `TRAVEL_TIME_S` at the top of the script sets the time. It covers
+the 172SP, G1000 and seaplane variants; copy it back if an X-Plane update removes it and A1/A2 stop trimming.
+`c152_trim_speed.lua` does the same for the Cessna 152, whose trim range is shorter (-0.23 to 0.53).
 
 ## Cessna 152 profile
 
@@ -176,7 +177,7 @@ spring), not the airplane, whose response is in its `.acf`.
 | Index | Control | Command |
 |---|---|---|
 | 649 | D | None: the C152 has no autopilot |
-| 650 / 651 | A1 / A2 | `custom/c152/pitch_trim_down_fast` / `pitch_trim_up_fast`, 1.5 × the native rate (same trim time as the C172SP, 20 s stop to stop) |
+| 650 / 651 | A1 / A2 | `custom/c152/pitch_trim_down_fast` / `pitch_trim_up_fast`, 5 s stop to stop, as in the C172SP |
 | 654 / 655 | C1 / C2 | COM1 / NAV1 active-standby swap (`sim/radios/com1_standy_flip` / `nav1_standy_flip`), no G1000 or autopilot |
 | 660 | Start/Stop | `custom/yoke/ignition_key`: each press turns the key one position (first magneto, second magneto, BOTH); keep the third press held and after half a second it turns to START, springing back to BOTH on release |
 | 661 | Reset | Magnetos BOTH (`sim/magnetos/magnetos_both_1`) |
