@@ -49,6 +49,7 @@ Slots 0–3 hold other controllers from the reference setup; their identifiers a
 | `x-plane/aircraft/be9l_default_view/` | the same King Air folder (default view 6 cm higher; delete `pilot_eye_up/` from it if it is there) |
 | `x-plane/aircraft/b58_switch_steps/`, `b58_default_view/` | `X-Plane 12/Aircraft/Laminar Research/Beechcraft Baron 58/plugins/xlua/scripts/` (see the Baron 58 profile below) |
 | `x-plane/aircraft/da62_switch_steps/`, `da62_arrow_hat/`, `da62_default_view/`, `yoke_view_dial/` | `X-Plane 12/Aircraft/Aerobask/Diamond DA62/plugins/xlua/scripts/` (see the Diamond DA62 profile below, which adds xlua to the aircraft) |
+| `x-plane/aircraft/pa28_default_view/` | `X-Plane 12/Aircraft/vFlyteAir_Cherokee140_v12/plugins/xlua/scripts/` (see the Piper Cherokee 140 profile below, which adds xlua to the aircraft) |
 | `x-plane/aircraft/pilot_eye_up/` | the `plugins/xlua/scripts/` folder of `Lancair Evolution` (eye raised three steps so the nose shows) |
 | `x-plane/aircraft/c172_default_view/` | `X-Plane 12/Aircraft/Laminar Research/Cessna 172 SP/plugins/xlua/scripts/` (172SP and G1000: default view 8 cm higher, 4.5° down, 78° wide; delete `pilot_eye_up/` from this folder if it is there) |
 | `x-plane/aircraft/cockpit_defaults/` | `X-Plane 12/Aircraft/Laminar Research/Cessna 172 SP/plugins/xlua/scripts/` (172SP and G1000: local time, °C and a 110 kg pilot at the start of a flight) |
@@ -200,7 +201,7 @@ Link the profile once in **Settings → Joystick → profile** with the Cessna (
 ## Piper Cherokee 140 profile (vFlyteAir)
 
 For the paid vFlyteAir Cherokee 140 v12, listed as **vFlyteAir Cherokee 140**. It adjusts as little as possible: the
-flight model is untouched, no script is added to the aircraft, and every button runs the command of a control that
+flight model is untouched, the only script added sets the default view, and every button runs the command of a control that
 exists in its cockpit. `Piper Cherokee 140 - Joysticks.prf` starts from the Cessna 152 profile and keeps the pedals
 (calibration, null zones and curves), the levers, the hat and push-to-talk (E). The keys profile is the C172SP one.
 
@@ -213,7 +214,7 @@ Roll and pitch are **linear**, without the response curves of the Cessna profile
 | 650 / 651 | A1 / A2 | Native pitch trim down / up, at the 20 s of the aircraft (the real one is a hand crank) |
 | 652 / 653 | B1 / B2 | Landing light on / off |
 | 654 / 655 | C1 / C2 | COM1 / NAV1 active-standby swap |
-| 656 / 658 | Mode dial left / right | None: the side views need an xlua script, and this aircraft has no xlua |
+| 656 / 658 | Mode dial left / right | None: the side views need the `yoke_view_dial` script, which is not installed here |
 | 657 | Mode dial center | Default view |
 | 660 | Start/Stop | Starter button, held (`sim/starters/engage_starter_1`), separate from the magneto key as in the aircraft |
 | 661 | Reset | Magnetos BOTH |
@@ -223,6 +224,11 @@ Roll and pitch are **linear**, without the response curves of the Cessna profile
 | 668 | Throttle lever detent | Parking brake toggle (hand lever) |
 | 669 | Middle lever detent | Carb heat toggle |
 | 670 | Mixture lever detent | None |
+
+**View:** `pa28_default_view.lua` puts the eye 5 cm above and 30 cm behind the model's eye point, 4° down. The field of view
+stays as set in X-Plane. The aircraft ships only a SASL plugin, so copy `init.lua` and `mac_x64/` from
+`Aircraft/Laminar Research/Beechcraft Baron 58/plugins/xlua/` to its `plugins/xlua/`, then the script folder to
+`plugins/xlua/scripts/`. No file of the aircraft changes.
 
 The magneto check, the fuel tank selector, the avionics master and the other lights stay on the mouse. The magneto key
 has to be put in the switch first, with a click on the keys hanging from the airspeed indicator knob.
