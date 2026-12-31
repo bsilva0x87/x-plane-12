@@ -217,7 +217,7 @@ Roll and pitch are **linear**, without the response curves of the Cessna profile
 | 654 / 655 | C1 / C2 | COM1 / NAV1 active-standby swap |
 | 656 / 657 / 658 | Mode dial | Left wing / default view (W) / right wing (`yoke_view_dial.lua`) |
 | 659 | Function | Fuel tank selector LEFT (`sim/fuel/fuel_selector_lft`). Pause stays on the P key |
-| 660 | Start/Stop | `custom/pa28/ignition_key`: short presses insert the key, then turn it to R, L and BOTH; held for half a second it pushes STARTER until released, with the key in any of the three |
+| 660 | Start/Stop | `custom/pa28/ignition_key`: short presses turn the key to R, L and BOTH; held for half a second it pushes STARTER until released, with the key in any of the three |
 | 661 | Reset | Fuel tank selector RIGHT (`sim/fuel/fuel_selector_rgt`) |
 | 662 | T1 | `custom/pa28/master_step_on`: master ON, then electric fuel pump ON |
 | 663 | T2 | `custom/pa28/master_step_off`: fuel pump OFF, then master OFF |
@@ -232,9 +232,11 @@ Roll and pitch are **linear**, without the response curves of the Cessna profile
 **Start:** turn off **Realistic Engine Start** in the options menu of the aircraft; it keeps the choice. With it on, the
 aircraft checks the start and cuts the fuel, with no message, when the throttle is open less than about 15 % or the
 primer strokes do not match its temperature table. Too many strokes cannot be undone without reloading the flight. With
-it off, T1 twice, mixture rich, three presses of Start/Stop to BOTH after the key goes in, and hold it until the engine
+it off, T1 twice, mixture rich, three presses of Start/Stop to BOTH, and hold it until the engine
 fires. The primer on D still works, but the engine starts without it. The electric fuel pump goes off by itself 5 s
 after the engine runs, only on the ground and once per start; T1 turns it on again for takeoff and landing.
+
+**Key:** a flight that begins with the engine off begins with the key in the switch, in OFF.
 
 **Clock and temperature:** `pa28_cockpit_defaults.lua` starts the M800 clock on local time (BRT, UTC-3, around SBBI) and
 the Aspen E5 in °C. Their own buttons still change them.
