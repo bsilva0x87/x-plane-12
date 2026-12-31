@@ -1,6 +1,6 @@
 --
 -- Piper Cherokee 140 (vFlyteAir) default view: the eye slightly higher, further back, towards the center and looking
--- slightly down, so the instruments, the radios and the top of the yoke show. Same logic as sr22_default_view.lua.
+-- slightly down, so the instruments and the radios show. Same logic as sr22_default_view.lua.
 --
 -- The position is written directly, from the eye point that the default view command has just restored, so the
 -- result does not depend on the frame rate and never adds up. It runs once the flight has started and after every
@@ -8,7 +8,7 @@
 --
 
 local EYE_RAISE_M = 0.05    -- above the model's eye point: two taps of the up arrow
-local EYE_BACK_M  = 0.30    -- behind the model's eye point: twelve taps of the comma key
+local EYE_BACK_M  = 0.20    -- behind the model's eye point: eight taps of the comma key
 local EYE_RIGHT_M = 0.125   -- right of the model's eye point: five taps of the right arrow
 local PITCH_DEG   = -6      -- negative looks down
 
