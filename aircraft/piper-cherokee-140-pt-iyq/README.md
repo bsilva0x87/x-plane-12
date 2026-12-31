@@ -17,6 +17,9 @@ It uses Arial and Snell Roundhand, which come with macOS. Turn **Wheel Pants** o
 the painted wheel pants. The menu picture stays the white one until `sim/operation/make_single_icon` is run with the
 livery loaded.
 
+The ATC call sign does not follow the livery. With X-Plane closed, set `atc/_acf_tailnumber_ PT-IYQ` in the aircraft's
+`Cherokee140_prefs.txt` (load the aircraft once first if the line is missing). It then applies to every livery.
+
 | Constant | What it changes |
 |---|---|
 | `GREEN`, `GOLD`, `WHITE`, `BLACK` | The colors |
