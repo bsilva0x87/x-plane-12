@@ -37,6 +37,9 @@ BLACK = (22, 22, 24)
 RED = (190, 30, 38)
 BLUE = (36, 44, 120)
 GLASS = (104, 122, 138)              # the panes seen from outside, at their average brightness
+BLADE = (3717, 10, 3893, 1570)       # the back of the propeller in the 4096 px texture
+BLADE_BLACK = (30, 31, 33)
+BLADE_GLOSS = 50                     # of 255; the original has 166
 GLASS_OPACITY = 1.0                 # times the original
 
 # The side view: 300 units per meter, x forward from the tail, y down.
@@ -277,6 +280,33 @@ def save_dds(im, path, kind):
     path.write_bytes(bytes(header) + data)
 
 
+def blade_mask(size):
+    """The side of the propeller that the pilot sees, in the texture of the forward fuselage."""
+    mask = Image.new("L", size, 0)
+    ImageDraw.Draw(mask).rectangle(BLADE, fill=255)
+    return np.asarray(mask, np.float32) / 255
+
+
+def clean_blade(a):
+    """Even black paint, without the big light chips, which look like torn edges from the cockpit."""
+    x0, y0, x1, y1 = BLADE
+    part = a[y0:y1, x0:x1].mean(-1)
+    column = np.median(part[:, 40:100], 1)[:, None]           # the clean middle of the blade
+    shade = np.clip(part / column, 0.9, 1.1)
+    shade[part > 1.35 * column] = 1
+    a = a.copy()
+    a[y0:y1, x0:x1] = np.array(BLADE_BLACK, np.float32) * shade[..., None]
+    return a
+
+
+def matte_blade(aircraft, out):
+    """Less shine on the same side, as the anti-glare paint of a real propeller."""
+    name = "objects/exterior/fuse_fwd_normal.png"
+    a = np.asarray(Image.open(aircraft / name).convert("RGBA"), np.float32).copy()
+    a[..., 3] += (np.minimum(a[..., 3], BLADE_GLOSS) - a[..., 3]) * blade_mask((a.shape[1], a.shape[0]))
+    Image.fromarray(a.round().astype(np.uint8)).save(out / name)
+
+
 def paint(aircraft, out, name, canvases, depth, darkest=150):
     source = out / f"objects/exterior/{name}.dds"
     white = aircraft / f"liveries/11_PlainWhite/objects/exterior/{name}.dds"
@@ -304,6 +334,8 @@ def paint(aircraft, out, name, canvases, depth, darkest=150):
         for draw in canvases:
             c = draw(flip).sample(x, y) * (paintable * here)[..., None]
             result = result * (1 - c[..., 3:]) + c[..., :3] * 255 * shade
+    if name == "fuse_fwd":
+        result = clean_blade(result)
     im = np.dstack([result, base[..., 3]]).clip(0, 255).round().astype(np.uint8)
     save_dds(Image.fromarray(im), source, kind)
     print(f"{name}: {base.shape[0]} px, {kind}")
@@ -339,6 +371,13 @@ def panel_placard(aircraft, out):
     new.save(out / "objects/interior/tailnumbers.png")
 
 
+def black_panel(aircraft, out):
+    """The aircraft's own black textures for the Aspen E5 panel (Panel Option 1), copied as they are."""
+    for end in (".dds", "_LIT.dds", "_normal.png"):
+        shutil.copy2(aircraft / f"objects/interior/panel_PanelOptions_1_1a{end}",
+                     out / f"objects/interior/panel_PanelOptions_1_1a_white{end}")
+
+
 def main():
     aircraft, out = Path(sys.argv[1]), Path(sys.argv[2])
     shutil.copytree(aircraft / "liveries/11_PlainWhite", out, dirs_exist_ok=True)
@@ -353,6 +392,8 @@ def main():
             job.result()
     tint_glass(aircraft, out)
     panel_placard(aircraft, out)
+    black_panel(aircraft, out)
+    matte_blade(aircraft, out)
     (out / "tailnum.txt").write_text(REGISTRATION)
 
 

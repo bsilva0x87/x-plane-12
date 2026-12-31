@@ -18,6 +18,27 @@ the painted wheel pants. The menu picture stays
 the white one until `sim/operation/make_single_icon` is run with the livery loaded; hide the chocks, tie-downs and cowl
 plugs first, so that it matches the other liveries.
 
+The Aspen E5 panel (**Panel Option 1** in the options menu) is black in this livery, instead of white. The script copies
+the black textures that the aircraft already has. The other liveries keep the white panel.
+
+## Caramel panels
+
+`paint_caramel_panels.py` makes a second livery, the same outside, with two of the aircraft's panels in caramel leather.
+Pick one with **Panel Option** in the options menu:
+
+| Panel Option | Panel |
+|---|---|
+| 1 | Complete: Aspen E5, GNS 430 and autopilot |
+| 3 | Simple, for training: the basic instruments, one COM/NAV radio and a transponder |
+
+```bash
+.venv/bin/python paint_caramel_panels.py "$C140" "$C140/liveries/13_PT-IYQ" "$C140/liveries/14_PT-IYQ_Caramel"
+```
+
+Only the padded cover, the glove box door and the gray vinyl of the side walls change color. The white pleats, instruments,
+placards, screws and switches stay as and where vFlyteAir put them. `CARAMEL` is the color and `GRAIN` the leather grain of the
+Aspen panel, which is smooth in white.
+
 The ATC call sign does not follow the livery. With X-Plane closed, set `atc/_acf_tailnumber_ PT-IYQ` in the aircraft's
 `Cherokee140_prefs.txt` (load the aircraft once first if the line is missing). It then applies to every livery.
 
