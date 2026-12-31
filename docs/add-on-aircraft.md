@@ -8,6 +8,7 @@ repository holds only what this kit adds to them (control profiles, xlua scripts
 |---|---|---|---|---|---|---|
 | Robin DR401 CDI 155 | Aerobask | Free | CC BY-NC-ND 3.0 | [x-plane.org file 45373](https://forums.x-plane.org/index.php?/files/file/45373-aerobask-robin-dr401-cdi-155/), linked from [aerobask.com](https://www.aerobask.com/dr401.php) (x-plane.org account needed) | `$XPLANE_ROOT/Aircraft/Robin DR401` | Installed, yoke profile and script in `hardware/logitech-pro-flight-yoke` |
 | Boeing 737-800X (Zibo mod) | Zibo and contributors | Free | Freeware mod of the Laminar 737-800, author's terms | Zibo thread on the x-plane.org forums, the Zibo Discord or the Skunkcrafts Updater (account needed) | `$XPLANE_ROOT/Aircraft/` (folder from the package) | Planned, needs the Laminar Boeing 737-800 installed |
+| Piper Cherokee 140 v12 | vFlyteAir Simulations | Paid | Commercial, license key | [vflyteair.com](https://www.vflyteair.com/) or the [x-plane.org store](https://store.x-plane.org/) | `$XPLANE_ROOT/Aircraft/` | Installed, yoke profile in `hardware/logitech-pro-flight-yoke`; its SASL plugin is universal and notarized, so the quarantine flag can stay |
 | Diamond DA40NG | RealSimGear | Paid | Commercial | [realsimgear.com](https://www.realsimgear.com/) | `$XPLANE_ROOT/Aircraft/` | Planned |
 
 `$XPLANE_ROOT` is the X-Plane 12 folder (for a Steam install on macOS,

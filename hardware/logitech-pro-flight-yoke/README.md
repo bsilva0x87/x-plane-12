@@ -1,6 +1,6 @@
 # Logitech (Saitek) Pro Flight Yoke
 
-X-Plane 12 configuration for the Pro Flight Yoke with throttle quadrant, tuned for the Cessna 172SP, the Cessna 152 (Aeroclube), the Robin DR401 (Aerobask), the Cirrus SR22, the Lancair Evolution, the King Air C90B, the Baron 58 and the Diamond DA62 (Aerobask).
+X-Plane 12 configuration for the Pro Flight Yoke with throttle quadrant, tuned for the Cessna 172SP, the Cessna 152 (Aeroclube), the Robin DR401 (Aerobask), the Cirrus SR22, the Lancair Evolution, the King Air C90B, the Baron 58, the Diamond DA62 (Aerobask) and the Piper Cherokee 140 (vFlyteAir).
 
 ## Hardware
 
@@ -32,6 +32,7 @@ Slots 0–3 hold other controllers from the reference setup; their identifiers a
 | `x-plane/control profiles/King Air C90B - Joysticks.prf` / `- Keys.prf` | `X-Plane 12/Output/preferences/control profiles/` |
 | `x-plane/control profiles/Baron 58 - Joysticks.prf` / `- Keys.prf` | `X-Plane 12/Output/preferences/control profiles/` |
 | `x-plane/control profiles/Diamond DA62 - Joysticks.prf` / `- Keys.prf` | `X-Plane 12/Output/preferences/control profiles/` |
+| `x-plane/control profiles/Piper Cherokee 140 - Joysticks.prf` / `- Keys.prf` | `X-Plane 12/Output/preferences/control profiles/` |
 | `x-plane/X-Plane Keys.prf` | `X-Plane 12/Output/preferences/` |
 | `x-plane/aircraft/c172_switch_steps/` | `X-Plane 12/Aircraft/Laminar Research/Cessna 172 SP/plugins/xlua/scripts/` (T1–T6 step-by-step switches and lights) |
 | `x-plane/aircraft/c172_park_brake/` | `X-Plane 12/Aircraft/Laminar Research/Cessna 172 SP/plugins/xlua/scripts/` (toe brakes no longer release the parking brake) |
@@ -48,6 +49,7 @@ Slots 0–3 hold other controllers from the reference setup; their identifiers a
 | `x-plane/aircraft/be9l_default_view/` | the same King Air folder (default view 6 cm higher; delete `pilot_eye_up/` from it if it is there) |
 | `x-plane/aircraft/b58_switch_steps/`, `b58_default_view/` | `X-Plane 12/Aircraft/Laminar Research/Beechcraft Baron 58/plugins/xlua/scripts/` (see the Baron 58 profile below) |
 | `x-plane/aircraft/da62_switch_steps/`, `da62_arrow_hat/`, `da62_default_view/`, `yoke_view_dial/` | `X-Plane 12/Aircraft/Aerobask/Diamond DA62/plugins/xlua/scripts/` (see the Diamond DA62 profile below, which adds xlua to the aircraft) |
+| `x-plane/aircraft/pa28_*/` (six folders), `yoke_view_dial/` | `X-Plane 12/Aircraft/vFlyteAir_Cherokee140_v12/plugins/xlua/scripts/` (see the Piper Cherokee 140 profile below, which adds xlua to the aircraft) |
 | `x-plane/aircraft/pilot_eye_up/` | the `plugins/xlua/scripts/` folder of `Lancair Evolution` (eye raised three steps so the nose shows) |
 | `x-plane/aircraft/c172_default_view/` | `X-Plane 12/Aircraft/Laminar Research/Cessna 172 SP/plugins/xlua/scripts/` (172SP and G1000: default view 8 cm higher, 4.5° down, 78° wide; delete `pilot_eye_up/` from this folder if it is there) |
 | `x-plane/aircraft/cockpit_defaults/` | `X-Plane 12/Aircraft/Laminar Research/Cessna 172 SP/plugins/xlua/scripts/` (172SP and G1000: local time, °C and a 110 kg pilot at the start of a flight) |
@@ -195,6 +197,53 @@ profile (`c152_switch_steps.lua`, `c152_trim_speed.lua`, `ignition_key.lua`, `yo
 switch in the cockpit.
 
 Link the profile once in **Settings → Joystick → profile** with the Cessna (C152) loaded.
+
+## Piper Cherokee 140 profile (vFlyteAir)
+
+For the paid vFlyteAir Cherokee 140 v12, listed as **vFlyteAir Cherokee 140**. It adjusts as little as possible: the
+flight model is untouched and every button works a control that exists in its cockpit. The scripts add the views, step
+through the switches as in the Cessna profiles, speed up the pitch trim on the yoke and set the clock and the
+temperature units. `Piper Cherokee 140 - Joysticks.prf` starts from the Cessna 152 profile and keeps the pedals
+(calibration, null zones and curves), the levers, the hat and push-to-talk (E). The keys profile is the C172SP one.
+
+Roll and pitch are **linear**, without the response curves of the Cessna profiles; only the null zone stays.
+
+| Index | Control | Command |
+|---|---|---|
+| Axis 103 | Middle lever (blue) | Flap lever, 0/10/25/40° |
+| 649 | D | Primer, one stroke per press (`VFLYTEAIR/PA28-140/CMD_EnginePrimer`) |
+| 650 / 651 | A1 / A2 | `custom/pa28/pitch_trim_down_fast` / `pitch_trim_up_fast`: 6 s from neutral, the takeoff setting, to either stop (20 s native). Like the native commands, they need the master ON |
+| 652 / 653 | B1 / B2 | Landing light on / off |
+| 654 / 655 | C1 / C2 | COM1 / NAV1 active-standby swap |
+| 656 / 657 / 658 | Mode dial | Left wing / default view (W) / right wing (`yoke_view_dial.lua`) |
+| 659 | Function | `custom/pa28/fuel_select`: fuel tank selector from OFF to LEFT, then LEFT ↔ RIGHT; never to OFF. Pause stays on the P key |
+| 660 | Start/Stop | `custom/pa28/ignition_key`: short presses insert the key, then turn it to R, L and BOTH; held for half a second it pushes STARTER until released, with the key in any of the three |
+| 661 | Reset | Magnetos BOTH |
+| 662 | T1 | `custom/pa28/master_step_on`: master ON, then electric fuel pump ON |
+| 663 | T2 | `custom/pa28/master_step_off`: fuel pump OFF, then master OFF |
+| 664 | T3 | `custom/pa28/avionics_step_on`: avionics master ON, then Aspen E5 ON |
+| 665 | T4 | `custom/pa28/avionics_step_off`: Aspen E5 OFF, then avionics master OFF |
+| 666 | T5 | `custom/pa28/lights_step_on`: beacon → nav → strobe, one per press |
+| 667 | T6 | `custom/pa28/lights_step_off`: strobe → nav → beacon, one per press |
+| 668 | Throttle lever detent | Parking brake toggle (hand lever) |
+| 669 | Middle lever detent | Carb heat toggle |
+| 670 | Mixture lever detent | `custom/pa28/primer_auto`: gives the strokes the temperature needs and stops; a second press cancels the rest |
+
+**Start:** with its "Realistic Engine Start" option on, the aircraft cuts the fuel if the start procedure is not followed.
+The detent follows its priming table: 1 stroke at 24 °C or more, 2 from 10 °C, 3 from 0 °C, 4 from −10 °C and
+5 below that, and none with a warm or running engine. Then mixture rich, throttle open about 1/4 inch, key on L, hold
+Start/Stop until it fires, and one more press for BOTH. The electric fuel pump goes off by itself 5 s after the engine
+runs, only on the ground and once per start; T1 turns it on again for takeoff and landing.
+
+**Clock and temperature:** `pa28_cockpit_defaults.lua` starts the M800 clock on local time (BRT, UTC-3, around SBBI) and
+the Aspen E5 in °C. Their own buttons still change them.
+
+**View:** `pa28_default_view.lua` puts the eye 5 cm above, 20 cm behind and 12.5 cm to the right of the model's eye
+point, 6° down. The field of view stays as set in X-Plane. The aircraft ships only a SASL plugin, so copy `init.lua` and `mac_x64/` from
+`Aircraft/Laminar Research/Beechcraft Baron 58/plugins/xlua/` to its `plugins/xlua/`, then the script folders to
+`plugins/xlua/scripts/`. No file of the aircraft changes.
+
+The magneto check, turning the key back to OFF and shutting the fuel selector OFF stay on the mouse.
 
 ## Robin DR401 profile (Aerobask)
 
