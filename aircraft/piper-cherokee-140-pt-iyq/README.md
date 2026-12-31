@@ -14,8 +14,9 @@ C140="/path/to/X-Plane 12/Aircraft/vFlyteAir_Cherokee140_v12"
 ```
 
 It uses Arial and Snell Roundhand, which come with macOS. Turn **Wheel Pants** on in the aircraft's options menu to see
-the painted wheel pants. The menu picture stays the white one until `sim/operation/make_single_icon` is run with the
-livery loaded.
+the painted wheel pants. The menu picture stays
+the white one until `sim/operation/make_single_icon` is run with the livery loaded; hide the chocks, tie-downs and cowl
+plugs first, so that it matches the other liveries.
 
 The ATC call sign does not follow the livery. With X-Plane closed, set `atc/_acf_tailnumber_ PT-IYQ` in the aircraft's
 `Cherokee140_prefs.txt` (load the aircraft once first if the line is missing). It then applies to every livery.
