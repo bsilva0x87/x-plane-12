@@ -225,8 +225,8 @@ Roll and pitch are **linear**, without the response curves of the Cessna profile
 | 669 | Middle lever detent | Carb heat toggle |
 | 670 | Mixture lever detent | None |
 
-**View:** `pa28_default_view.lua` puts the eye 5 cm above and 30 cm behind the model's eye point, 4° down. The field of view
-stays as set in X-Plane. The aircraft ships only a SASL plugin, so copy `init.lua` and `mac_x64/` from
+**View:** `pa28_default_view.lua` puts the eye 5 cm above, 30 cm behind and 12.5 cm to the right of the model's eye
+point, 6° down. The field of view stays as set in X-Plane. The aircraft ships only a SASL plugin, so copy `init.lua` and `mac_x64/` from
 `Aircraft/Laminar Research/Beechcraft Baron 58/plugins/xlua/` to its `plugins/xlua/`, then the script folder to
 `plugins/xlua/scripts/`. No file of the aircraft changes.
 
