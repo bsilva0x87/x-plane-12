@@ -4820,7 +4820,7 @@ _joy_AXIS_use100 2
 _joy_AXIS_use101 1
 _joy_AXIS_use102 20
 _joy_AXIS_use103 21
-_joy_AXIS_use104 11
+_joy_AXIS_use104 0
 _joy_AXIS_use105 0
 _joy_AXIS_use106 0
 _joy_AXIS_use107 0
@@ -5856,13 +5856,17 @@ _joy_BUTN_use636 sim/none/none
 _joy_BUTN_use637 sim/none/none
 _joy_BUTN_use638 sim/none/none
 _joy_BUTN_use639 sim/none/none
-_joy_BUTN_use640 sim/flight_controls/pitch_trim_down
+_joy_BUTN_use640 custom/da62/hat_trim_down
+_joy_BUTN_use_desc640 DA62 yoke hat trim: nose down
 _joy_BUTN_use641 sim/none/none
-_joy_BUTN_use642 sim/flight_controls/rudder_trim_right
+_joy_BUTN_use642 custom/da62/hat_trim_right
+_joy_BUTN_use_desc642 DA62 yoke hat trim: rudder right
 _joy_BUTN_use643 sim/none/none
-_joy_BUTN_use644 sim/flight_controls/pitch_trim_up
+_joy_BUTN_use644 custom/da62/hat_trim_up
+_joy_BUTN_use_desc644 DA62 yoke hat trim: nose up
 _joy_BUTN_use645 sim/none/none
-_joy_BUTN_use646 sim/flight_controls/rudder_trim_left
+_joy_BUTN_use646 custom/da62/hat_trim_left
+_joy_BUTN_use_desc646 DA62 yoke hat trim: rudder left
 _joy_BUTN_use647 sim/none/none
 _joy_BUTN_use648 sim/operation/contact_atc_ptt
 _joy_BUTN_use649 custom/da62/ap_toggle
@@ -5877,10 +5881,12 @@ _joy_BUTN_use_desc655 DA62 right fuel selector ON, red lock closed
 _joy_BUTN_use656 custom/view/dial_left
 _joy_BUTN_use657 custom/view/dial_center
 _joy_BUTN_use658 custom/view/dial_right
-_joy_BUTN_use659 sim/flight_controls/landing_gear_toggle
+_joy_BUTN_use659 custom/da62/fuel_left_xfeed
+_joy_BUTN_use_desc659 DA62 left fuel selector CROSSFEED
 _joy_BUTN_use660 custom/da62/start_both
 _joy_BUTN_use_desc660 DA62 START LEFT and START RIGHT together, hold
-_joy_BUTN_use661 sim/ice/pitot_heat0_tog
+_joy_BUTN_use661 custom/da62/fuel_right_xfeed
+_joy_BUTN_use_desc661 DA62 right fuel selector CROSSFEED
 _joy_BUTN_use662 custom/da62/master_step_on
 _joy_BUTN_use_desc662 DA62 master: ELECT, ENGINE L, ENGINE R
 _joy_BUTN_use663 custom/da62/master_step_off
@@ -5893,10 +5899,8 @@ _joy_BUTN_use666 custom/da62/lights_step_on
 _joy_BUTN_use_desc666 DA62 lights: next ON (strobe, nav, taxi, landing)
 _joy_BUTN_use667 custom/da62/lights_step_off
 _joy_BUTN_use_desc667 DA62 lights: next OFF (landing, taxi, nav, strobe)
-_joy_BUTN_use668 custom/da62/fuel_left_detent
-_joy_BUTN_use_desc668 DA62 left fuel selector: CROSSFEED in the detent
-_joy_BUTN_use669 custom/da62/fuel_right_detent
-_joy_BUTN_use_desc669 DA62 right fuel selector: CROSSFEED in the detent
+_joy_BUTN_use668 sim/none/none
+_joy_BUTN_use669 sim/none/none
 _joy_BUTN_use670 custom/da62/ecu_test_detent
 _joy_BUTN_use_desc670 DA62 ECU TEST both engines while held, parking brake set
 _joy_BUTN_use671 sim/none/none
@@ -8505,7 +8509,7 @@ axis_response_curve100 INTERP_MODE CATMULL_ROM | 0.000000 0.000000  | 0.150000 0
 axis_response_curve101 INTERP_MODE CATMULL_ROM | 0.000000 0.000000  | 0.150000 0.040000  | 0.300000 0.100000  | 0.500000 0.220000  | 0.750000 0.500000  | 1.000000 1.000000 
 axis_response_curve102 INTERP_MODE LINEAR | 0.000000 0.000000  | 0.030000 0.000000  | 0.970000 1.000000  | 1.000000 1.000000 
 axis_response_curve103 INTERP_MODE LINEAR | 0.000000 0.000000  | 0.030000 0.000000  | 0.970000 1.000000  | 1.000000 1.000000 
-axis_response_curve104 INTERP_MODE LINEAR | 0.000000 0.000000  | 0.240000 0.000000  | 0.260000 0.500000  | 0.740000 0.500000  | 0.760000 1.000000  | 1.000000 1.000000 
+axis_response_curve104 INTERP_MODE LINEAR | 0.000000 0.000000  | 1.000000 1.000000 
 axis_response_curve125 INTERP_MODE CATMULL_ROM | 0.000000 0.000000  | 0.250000 0.050000  | 0.500000 0.180000  | 0.750000 0.450000  | 1.000000 1.000000 
 axis_response_curve126 INTERP_MODE CATMULL_ROM | 0.000000 0.000000  | 0.250000 0.050000  | 0.500000 0.180000  | 0.750000 0.450000  | 1.000000 1.000000 
 axis_response_curve127 INTERP_MODE CATMULL_ROM | 0.000000 0.000000  | 0.150000 0.060000  | 0.500000 0.280000  | 0.850000 0.740000  | 1.000000 1.000000 
