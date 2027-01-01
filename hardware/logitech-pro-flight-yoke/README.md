@@ -445,25 +445,24 @@ The real airplane has one power lever per engine (FADEC, no propeller or mixture
 |---|---|---|
 | Axis 102 | Left lever (black) | Left POWER lever (throttle 1) |
 | Axis 103 | Middle lever (blue) | Right POWER lever (throttle 2) |
-| Axis 104 | Right lever (red) | FLAPS selector, three fixed positions: forward quarter UP, middle half T/O, rear quarter LDG |
-| 640 / 644 | Hat up / down | Electric pitch trim, nose down / up, 5 s stop to stop: three times the model's rate, set by `da62_switch_steps.lua` |
-| 646 / 642 | Hat left / right | Rudder trim left / right (the trim on the centre console) |
+| Axis 104 | Right lever (red) | Landing gear lever: UP forward of half travel, DOWN behind it. No axis function: `da62_switch_steps.lua` reads the lever |
+| 640 / 644 | Hat up / down | `custom/da62/hat_trim_down` / `hat_trim_up`: electric pitch trim, nose down / up, about 4 s stop to stop |
+| 646 / 642 | Hat left / right | `custom/da62/hat_trim_left` / `hat_trim_right`: rudder trim (the trim on the centre console), about 7 s stop to stop |
 | 648 | E | ATC push-to-talk |
 | 649 | D | `custom/da62/ap_toggle`: autopilot on, in flight with the yaw damper; when it is on, AP DISC (autopilot and yaw damper off, electric trim interrupted while held). On the ground it engages only with the parking brake set |
 | 650 / 651 | A1 / A2 | Control wheel steering / go-around (on the left power lever in the real airplane) |
 | 652 / 653 | B1 / B2 | Flaps one position up / down: UP, T/O, LDG |
 | 654 / 655 | C1 / C2 | `custom/da62/fuel_left_on` / `fuel_right_on`: left / right FUEL SELECTOR ON with its red lock closed |
-| 659 | Function | Landing gear lever |
+| 659 | Function | `custom/da62/fuel_left_xfeed`: left FUEL SELECTOR CROSSFEED |
 | 660 | Start/Stop | `custom/da62/start_both`: START LEFT and START RIGHT together, hold until both engines run (the checklist starts them one at a time) |
-| 661 | Reset | PITOT HEAT on / off (`sim/ice/pitot_heat0_tog`) |
+| 661 | Reset | `custom/da62/fuel_right_xfeed`: right FUEL SELECTOR CROSSFEED |
 | 662 | T1 | `custom/da62/master_step_on`: ELECT. MASTER → ENGINE MASTER L → ENGINE MASTER R |
 | 663 | T2 | `custom/da62/master_step_off`: ENGINE MASTER R → L → ELECT. MASTER, on the ground only |
 | 664 | T3 | `custom/da62/avionics_step_on`: AVIONIC MASTER → both FUEL PUMPS (before take-off) |
 | 665 | T4 | `custom/da62/avionics_step_off`: both FUEL PUMPS → AVIONIC MASTER (the master on the ground only) |
 | 666 / 667 | T5 / T6 | `lights_step_on`: strobe → nav → taxi → landing / `lights_step_off`: the reverse |
 | 656 / 657 / 658 | Mode dial | Left window / default view / right window |
-| 668 | Black lever detent | `custom/da62/fuel_left_detent`: left FUEL SELECTOR, CROSSFEED in the detent while taxiing out, ON out of it |
-| 669 | Blue lever detent | `custom/da62/fuel_right_detent`: right FUEL SELECTOR, the same way |
+| 668 / 669 | Black / blue lever detent | None |
 | 670 | Red lever detent | `custom/da62/ecu_test_detent`: ECU TEST while held, only on the ground with the parking brake set |
 
 Do not use `sim/autopilot/servos_yawd_trim_off_any` for AP DISC here: it leaves the electric trim switch off, and the DA62
@@ -472,12 +471,16 @@ cockpit has no switch to turn it back on, so the hat stops trimming. The script 
 An ENGINE MASTER stops its engine and feathers the propeller, so T2 does nothing in flight; use the cockpit switch for an
 engine-out exercise. The space bar toggles the parking brake (`aerobask/parkbrake_tog`). From cold and dark the FUEL
 SELECTORS are OFF: press C1 and C2 to set each one to ON, or the engines only crank. The closed red lock then keeps a
-selector from going back past CROSSFEED. OFF takes the mouse: open the lock, then pull the selector back. The checklist
-allows CROSSFEED on both engines only for the taxi test before take-off and asks for ON on landing. So the detents select it
-only on the ground, below 30 kt, and after a flight not until the airplane is parked with both engines stopped. In flight, for single engine
-operation, CROSSFEED takes the mouse.
+selector from going back past CROSSFEED. OFF takes the mouse: open the lock, then pull the selector back. CROSSFEED is
+for single engine operation; the checklist allows it on both engines only for the taxi test before take-off and asks for ON on
+landing. PITOT HEAT takes the mouse.
 
-The flaps follow whichever moved last, the red lever or B1/B2.
+The gear moves only when the red lever crosses half travel, so a lever left in any position does nothing when the flight
+starts. On the ground UP is ignored: if the lever is already forward at take-off, pull it back and push it forward again.
+X-Plane reads a lever only after its first movement. The `G` key still works the gear.
+
+Only the hat trims at 1.5 times the normal rate (`HAT_TRIM_FACTOR`). The keyboard keeps the previous one, about 6 s from stop to
+stop in pitch and 10 s in yaw.
 
 As in the SR22 profile, looking around moves to the arrow keys (`da62_arrow_hat.lua`), and the hat diagonals do nothing. With
 Shift or Ctrl the arrows still move the head.
@@ -495,7 +498,9 @@ default one.
 
 - **Yoke:** the C172SP curves, slightly softer around the centre. The control travel is close to the C172SP one (elevator
   27° up / 22° down, ailerons 25° / 15°), but the DA62 cruises much faster, and this yoke's spring does not get heavier with
-  speed as the real stick does.
+  speed as the real stick does. The real airplane has the same aileron and rudder travel but less elevator, 18° up / 15° down
+  ([EASA TCDS IM.A.629](https://www.easa.europa.eu/sites/default/files/dfu/TCDS_EASA_IM.A.629_DA62-issue-5.pdf)), so the pitch
+  centre is the softest one.
 - **Power levers:** the flat ends make idle and MAX exact and equal on both levers, whatever the potentiometers read.
 - **Rudder:** softer around the centre, because the model steers the nosewheel up to 30° at low speed (10° in the C172SP).
   The stops still give the full 30° of rudder for an engine failure.

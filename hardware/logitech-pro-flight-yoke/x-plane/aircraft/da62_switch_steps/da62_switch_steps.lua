@@ -11,13 +11,15 @@
 --   custom/da62/start_both        : START LEFT and START RIGHT together while held; an engine already running is left alone
 --   custom/da62/ap_toggle         : autopilot ON, in flight with the yaw damper; or, when it is ON, AP DISC with the yaw damper off
 --   custom/da62/ecu_test_detent   : ECU TEST of both engines while held, only on the ground with the parking brake set
+--   custom/da62/hat_trim_up, _down, _left, _right : pitch and rudder trim on the yoke hat, faster than the native ones
 --   custom/da62/fuel_left_on      : left FUEL SELECTOR ON with its red lock closed
 --   custom/da62/fuel_right_on     : the same for the right engine
---   custom/da62/fuel_left_detent  : left FUEL SELECTOR in CROSSFEED while its power lever is in the detent, taxiing out only; ON out of it
---   custom/da62/fuel_right_detent : the same for the right engine
+--   custom/da62/fuel_left_xfeed   : left FUEL SELECTOR in CROSSFEED
+--   custom/da62/fuel_right_xfeed  : the same for the right engine
 --
--- The last two are on the lever detents, which can be reached by accident on landing, so they never select OFF. That takes
--- the mouse: open the red lock, then pull the selector back.
+-- No button selects OFF. That takes the mouse: open the red lock, then pull the selector back.
+--
+-- The red quadrant lever is the landing gear lever: forward of half travel UP, behind it DOWN (see update_gear_lever).
 --
 -- An ENGINE MASTER stops its engine and feathers the propeller, so the buttons never turn one off in flight, and
 -- neither the electric nor the avionic master. For an engine-out exercise use the switch in the cockpit.
@@ -35,7 +37,6 @@ simDR_landing_on   = find_dataref("sim/cockpit2/switches/landing_lights_on")
 simDR_engine_running = find_dataref("sim/flightmodel/engine/ENGN_running")
 simDR_park_brake   = find_dataref("sim/flightmodel/controls/parkbrake")
 simDR_on_ground    = find_dataref("sim/flightmodel/failures/onground_any")
-simDR_groundspeed  = find_dataref("sim/flightmodel/position/groundspeed")
 
 simCMD_battery_on      = find_command("sim/electrical/battery_1_on")
 simCMD_battery_off     = find_command("sim/electrical/battery_1_off")
@@ -223,7 +224,7 @@ local function fuel_lock(n)
 	if n == 1 then da62CMD_lock_L_on:once() else da62CMD_lock_R_on:once() end
 end
 
--- The selectors move only when a lever enters or leaves its detent, so CROSSFEED stays available with the mouse.
+-- The selectors move only after a button press, so the mouse still works on them.
 function update_fuel_selectors()
 	find_aerobask()
 	for n = 1, 2 do
@@ -243,43 +244,20 @@ function update_fuel_selectors()
 	end
 end
 
--- The checklist allows CROSSFEED on both engines only for the taxi test before take-off, and asks for ON on landing, so the
--- detents select it only on the ground, at taxi speed, and not after a flight until the airplane is parked, engines stopped.
-local TAXI_MAX_MS = 15		-- about 30 kt
-local AIRBORNE_S  = 3		-- longer than the airplane takes to settle on its wheels after loading
-local airborne_time = 0
-local flown = false
-
-local function watch_flight()
-	if simDR_on_ground == 0 then
-		airborne_time = airborne_time + SIM_PERIOD
-		if airborne_time > AIRBORNE_S then flown = true end
-	else
-		airborne_time = 0
-		if flown and simDR_groundspeed < 1 and simDR_engine_running[0] == 0 and simDR_engine_running[1] == 0 then
-			flown = false
-		end
-	end
-end
-
-local function taxiing_out()
-	return simDR_on_ground == 1 and simDR_groundspeed < TAXI_MAX_MS and not flown
-end
-
-local function fuel_detent(n, phase)
+-- CROSSFEED feeds an engine from the other wing's tank, for single engine operation. The checklist allows it on both engines
+-- only for the taxi test before take-off.
+function fuel_left_xfeed_CMDhandler(phase, duration)
 	if phase == 0 then
-		if taxiing_out() then fuel[n].target = 1 end
-	elseif phase == 2 then
-		fuel[n].target = 2
+		fuel[1].target = 1
+		fuel[1].lock = false
 	end
 end
 
-function fuel_left_detent_CMDhandler(phase, duration)
-	fuel_detent(1, phase)
-end
-
-function fuel_right_detent_CMDhandler(phase, duration)
-	fuel_detent(2, phase)
+function fuel_right_xfeed_CMDhandler(phase, duration)
+	if phase == 0 then
+		fuel[2].target = 1
+		fuel[2].lock = false
+	end
 end
 
 -- The closed red lock keeps a selector from going back past CROSSFEED to OFF. The model only closes it with the selector
@@ -335,14 +313,126 @@ function ap_toggle_CMDhandler(phase, duration)
 	end
 end
 
--- The pitch trim runs at three times the model's rate: 5 s from stop to stop instead of 15 s, the owner's preference.
+-- The red quadrant lever has no function in the profile, and its raw value (0 = forward) is read here. Only a move across
+-- half travel works the gear, so a lever left in any position does nothing when the flight starts. On the ground UP is
+-- ignored: after take-off, a lever that is already forward has to go back and forward again. The lever has no slot of its
+-- own to look for, so it is found next to the blue one, the only axis assigned to the second throttle.
+simDR_axis_assignment = find_dataref("sim/joystick/joystick_axis_assignments")
+simDR_axis_value      = find_dataref("sim/joystick/joystick_axis_values")
+simCMD_gear_up        = find_command("sim/flight_controls/landing_gear_up")
+simCMD_gear_down      = find_command("sim/flight_controls/landing_gear_down")
+
+local AXIS_THROTTLE_2 = 21
+local AXIS_LAST       = 498
+local GEAR_UP_BELOW   = 0.47		-- a small gap around half travel, so a lever resting there does not flicker
+local GEAR_DOWN_ABOVE = 0.53
+
+local red_axis = nil
+local red_axis_wait = 0
+local gear_lever = nil
+
+local function find_red_axis()
+	red_axis_wait = red_axis_wait - SIM_PERIOD
+	if red_axis_wait > 0 then return end
+	red_axis_wait = 1
+	for i = 0, AXIS_LAST do
+		if simDR_axis_assignment[i] == AXIS_THROTTLE_2 then
+			red_axis = i + 1
+			return
+		end
+	end
+end
+
+function update_gear_lever()
+	if red_axis == nil then
+		find_red_axis()
+		return
+	end
+	local value = simDR_axis_value[red_axis]
+	if value < 0 then return end		-- X-Plane has not read the lever yet
+	local position = gear_lever
+	if value < GEAR_UP_BELOW then
+		position = "up"
+	elseif value > GEAR_DOWN_ABOVE then
+		position = "down"
+	end
+	if gear_lever ~= nil and position ~= gear_lever then
+		if position == "down" then
+			simCMD_gear_down:once()
+		elseif simDR_on_ground == 0 then
+			simCMD_gear_up:once()
+		end
+	end
+	gear_lever = position
+end
+
+-- The pitch trim runs at three times the model's rate, the owner's preference. It also applies to the keyboard.
 local ELEV_TRIM_TIME_S = 5
 simDR_elev_trim_time = find_dataref("sim/aircraft/controls/acf_elev_trim_time")
 
+-- The yoke hat trims faster than that, and only the hat: the keyboard and the autopilot keep their rate. Each command holds
+-- the native one and, every frame, adds to the movement it made since the last frame, which keeps its own rules: no trim
+-- without electrical power or while AP DISC is held, and no movement past the stops.
+local HAT_TRIM_FACTOR = 1.5
+
+simDR_elevator_trim = find_dataref("sim/cockpit2/controls/elevator_trim")
+simDR_rudder_trim   = find_dataref("sim/cockpit2/controls/rudder_trim")
+simDR_min_trim_elev = find_dataref("sim/aircraft/controls/acf_min_trim_elev")
+simDR_max_trim_elev = find_dataref("sim/aircraft/controls/acf_max_trim_elev")
+simDR_min_trim_rudd = find_dataref("sim/aircraft/controls/acf_min_trim_rudd")
+simDR_max_trim_rudd = find_dataref("sim/aircraft/controls/acf_max_trim_rudd")
+
+simCMD_pitch_trim_up     = find_command("sim/flight_controls/pitch_trim_up")
+simCMD_pitch_trim_down   = find_command("sim/flight_controls/pitch_trim_down")
+simCMD_rudder_trim_left  = find_command("sim/flight_controls/rudder_trim_left")
+simCMD_rudder_trim_right = find_command("sim/flight_controls/rudder_trim_right")
+
+-- Each hat direction keeps its own last position, since the pitch and rudder trims can run together.
+local last_trim = {}
+
+-- The new trim value, or nil when the native command did not move it in this direction (1 or -1)
+local function faster(name, trim, direction, lower, upper)
+	local moved = trim - last_trim[name]
+	if moved * direction > 0 then
+		trim = math.max(lower, math.min(upper, trim + moved * (HAT_TRIM_FACTOR - 1)))
+		last_trim[name] = trim
+		return trim
+	end
+	last_trim[name] = trim
+	return nil
+end
+
+local function pitch_hat(name, native_command, direction, phase)
+	if phase == 0 then
+		last_trim[name] = simDR_elevator_trim
+		native_command:start()
+	elseif phase == 1 then
+		local trim = faster(name, simDR_elevator_trim, direction, -simDR_min_trim_elev, simDR_max_trim_elev)
+		if trim then simDR_elevator_trim = trim end
+	elseif phase == 2 then
+		native_command:stop()
+	end
+end
+
+local function rudder_hat(name, native_command, direction, phase)
+	if phase == 0 then
+		last_trim[name] = simDR_rudder_trim
+		native_command:start()
+	elseif phase == 1 then
+		local trim = faster(name, simDR_rudder_trim, direction, -simDR_min_trim_rudd, simDR_max_trim_rudd)
+		if trim then simDR_rudder_trim = trim end
+	elseif phase == 2 then
+		native_command:stop()
+	end
+end
+
+function hat_trim_up_CMDhandler(phase, duration)    pitch_hat("up", simCMD_pitch_trim_up, 1, phase) end
+function hat_trim_down_CMDhandler(phase, duration)  pitch_hat("down", simCMD_pitch_trim_down, -1, phase) end
+function hat_trim_left_CMDhandler(phase, duration)  rudder_hat("left", simCMD_rudder_trim_left, -1, phase) end
+function hat_trim_right_CMDhandler(phase, duration) rudder_hat("right", simCMD_rudder_trim_right, 1, phase) end
+
 -- The electric trim has no switch in this cockpit. Other commands can leave it off, and the trim buttons then do nothing.
 function flight_start()
-	airborne_time = 0
-	flown = false
 	simCMD_electric_trim_on:once()
 	simDR_elev_trim_time = ELEV_TRIM_TIME_S
 end
@@ -350,9 +440,13 @@ end
 create_command("custom/da62/ap_toggle",         "DA62 autopilot on / AP DISC with yaw damper off", ap_toggle_CMDhandler)
 create_command("custom/da62/ecu_test_detent",   "DA62 ECU TEST both engines while held, parking brake set", ecu_test_detent_CMDhandler)
 create_command("custom/da62/fuel_left_on", "DA62 left fuel selector ON, red lock closed", fuel_left_on_CMDhandler)
-create_command("custom/da62/fuel_left_detent", "DA62 left fuel selector: CROSSFEED in the detent", fuel_left_detent_CMDhandler)
+create_command("custom/da62/fuel_left_xfeed", "DA62 left fuel selector CROSSFEED", fuel_left_xfeed_CMDhandler)
 create_command("custom/da62/fuel_right_on", "DA62 right fuel selector ON, red lock closed", fuel_right_on_CMDhandler)
-create_command("custom/da62/fuel_right_detent", "DA62 right fuel selector: CROSSFEED in the detent", fuel_right_detent_CMDhandler)
+create_command("custom/da62/fuel_right_xfeed", "DA62 right fuel selector CROSSFEED", fuel_right_xfeed_CMDhandler)
+create_command("custom/da62/hat_trim_up", "DA62 yoke hat trim: nose up", hat_trim_up_CMDhandler)
+create_command("custom/da62/hat_trim_down", "DA62 yoke hat trim: nose down", hat_trim_down_CMDhandler)
+create_command("custom/da62/hat_trim_left", "DA62 yoke hat trim: rudder left", hat_trim_left_CMDhandler)
+create_command("custom/da62/hat_trim_right", "DA62 yoke hat trim: rudder right", hat_trim_right_CMDhandler)
 create_command("custom/da62/master_step_on",    "DA62 master: ELECT, ENGINE L, ENGINE R",            master_step_on_CMDhandler)
 create_command("custom/da62/master_step_off",   "DA62 master: ENGINE R, ENGINE L, ELECT (ground)",   master_step_off_CMDhandler)
 create_command("custom/da62/avionics_step_on",  "DA62 avionic master on, then fuel pumps on",        avionics_step_on_CMDhandler)
@@ -376,7 +470,7 @@ function update_flight_id()
 end
 
 function after_physics()
-	watch_flight()
+	update_gear_lever()
 	update_fuel_selectors()
 	update_flight_id()
 end
